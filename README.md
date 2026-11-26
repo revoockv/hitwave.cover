@@ -152,3 +152,10 @@ flutter test integration_test/narrow_layout_test.dart -d macos \
 Git: `develop` collects the work; every change has its own branch — `feature/NNN-name`,
 `fix/NNN-name`, `refactor/NNN-name`, `docs/NNN-name` — with commits `[TYPE-NNN] …`, merged into
 `develop` with `--no-ff`.
+
+## License
+
+[MIT](LICENSE): free to use, change and share, also commercially, keeping the copyright notice.
+
+The fixed-width font of the tablatures, Roboto Mono, is under the
+[Apache License 2.0](assets/fonts/LICENSE-RobotoMono.txt); the packages the app uses keep their own licenses.
