@@ -194,9 +194,13 @@
       "violet": "Violet"
     },
     "data": "Data",
+    "donate": "Support the project",
     "language": "Language",
     "open": "Settings",
+    "openDonationFailed": "Could not open the donation page",
+    "openMailFailed": "Could not open the mail app",
     "saveFailed": "Could not save the settings",
+    "support": "Support",
     "theme": "Theme",
     "themes": {
       "glassDark": "Dark glass",
@@ -204,7 +208,8 @@
       "neumorphicDark": "Dark neumorphism",
       "neumorphicLight": "Light neumorphism"
     },
-    "title": "Settings"
+    "title": "Settings",
+    "writeToSupport": "Write to support"
   },
   "song": {
     "actions": "Actions",

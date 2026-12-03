@@ -1,6 +1,10 @@
+<img src="assets/icon/app_icon.svg" alt="Hitwave Cover" width="128">
+
 # Hitwave Cover
 
 **English** · [Меджусловјанскы](README.isv.md)
+
+[![Support the project](https://img.shields.io/badge/%E2%99%A5_Support_the_project-3B9EFF?style=for-the-badge)](https://donatello.to/revoockv)
 
 Hitwave Cover keeps your song lyrics and your cover recordings in one place. Open a song, let the
 lyrics scroll at your pace, sing along and record a take — the app cleans up the sound on the
@@ -81,6 +85,7 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Language**: English (default) or Interslavic (Medžuslovjansky, written in Cyrillic).
 - **Theme**: light or dark glass, light or dark neumorphism.
 - **Accent color**: one of fifteen.
+- **Support**: write to the author or [support the project](https://donatello.to/revoockv).
 
 ## Getting started
 
