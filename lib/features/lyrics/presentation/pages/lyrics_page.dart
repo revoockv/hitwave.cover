@@ -37,7 +37,7 @@ import '../../../tuner/presentation/pages/tuner_page.dart';
 ///
 /// Shows the song title, author, and lyrics with a speed-controlled
 /// auto-scroll feature. Controls auto-hide after inactivity. The lyrics can be
-/// edited in place: they are saved when the field loses focus (done, start of
+/// edited in place: they are saved when the field loses focus (a tap outside, start of
 /// scrolling) and when the page closes. The speed and the space above the
 /// lyrics are saved with the song.
 ///
@@ -167,6 +167,7 @@ final class LyricsPage extends WatchingWidget {
                             // A tap on a chord turns it into a word and back, without the keyboard.
                             builder: (BuildContext context, BoxConstraints constraints) => ChordTapLayerWrapper(
                               fieldKey: lyricsPageController.lyricsFieldKey,
+                              fieldFocusNode: lyricsPageController.lyricsFocusNode,
                               listenable: lyricsPageController.lyricsTextController,
                               rangesOf: () => _tapRangesOf(lyricsPageController),
                               onRangeTapped: (int index) => _onTapRangeTapped(lyricsPageController, index),
@@ -176,8 +177,9 @@ final class LyricsPage extends WatchingWidget {
                                 onChanged: (String lyrics) => _onLyricsChanged(lyricsPageController, lyrics),
                                 focusNode: lyricsPageController.lyricsFocusNode,
                                 readOnly: isScrolling,
-                                textInputAction: TextInputAction.done,
-                                onEditingComplete: lyricsPageController.hideKeyboard,
+                                // Enter starts a new line; a tap outside the lyrics ends the editing.
+                                textInputAction: TextInputAction.newline,
+                                onTapOutside: (PointerDownEvent event) => lyricsPageController.hideKeyboard(),
                                 maxLines: null,
                                 decoration: const InputDecoration(
                                   filled: false,
