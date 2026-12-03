@@ -257,10 +257,16 @@ class _Translations$settings$isv extends Translations$settings$en {
 	@override String get data => 'Дане';
 	@override String get language => 'Језык';
 	@override String get open => 'Наставјења';
+	@override String get openMailFailed => 'Не удало се отворити поштову апликацију';
+	@override String get openProjectFailed => 'Не удало се отворити страницу пројекта';
+	@override String get project => 'Пројект на GitHub';
+	@override String get projectHint => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу';
 	@override String get saveFailed => 'Не удало се схранити наставјења';
+	@override String get support => 'Поддржка';
 	@override String get theme => 'Тема';
 	@override late final _Translations$settings$themes$isv themes = _Translations$settings$themes$isv._(_root);
 	@override String get title => 'Наставјења';
+	@override String get writeToSupport => 'Написати в поддржку';
 }
 
 // Path: song
@@ -597,7 +603,7 @@ class _Translations$sync$step$isv extends Translations$sync$step$en {
 	@override String get applying => 'Примєњајемо рєшења…';
 	@override String get choosing => 'избира, что дєлати с разликами…';
 	@override String get connecting => 'Подкључајемо се…';
-	@override String downloading({required Object done, required Object total}) => 'Доставајемо каверы ${done} из ${total}';
+	@override String downloading({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}';
 	@override String get joined => 'подкључило се, обмєњајемо дане…';
 	@override String get merging => 'Сједињајемо дане…';
 	@override String get reading => 'Доставајемо спис пєснеј и каверов…';
@@ -807,13 +813,19 @@ extension on TranslationsIsv {
 			'settings.data' => 'Дане',
 			'settings.language' => 'Језык',
 			'settings.open' => 'Наставјења',
+			'settings.openMailFailed' => 'Не удало се отворити поштову апликацију',
+			'settings.openProjectFailed' => 'Не удало се отворити страницу пројекта',
+			'settings.project' => 'Пројект на GitHub',
+			'settings.projectHint' => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу',
 			'settings.saveFailed' => 'Не удало се схранити наставјења',
+			'settings.support' => 'Поддржка',
 			'settings.theme' => 'Тема',
 			'settings.themes.glassDark' => 'Темно стекло',
 			'settings.themes.glassLight' => 'Свєтло стекло',
 			'settings.themes.neumorphicDark' => 'Темны неуморфизм',
 			'settings.themes.neumorphicLight' => 'Свєтлы неуморфизм',
 			'settings.title' => 'Наставјења',
+			'settings.writeToSupport' => 'Написати в поддржку',
 			'song.actions' => 'Дєјања',
 			'song.add' => 'Додати',
 			'song.addSong' => 'Додати пєсњу',
@@ -933,7 +945,7 @@ extension on TranslationsIsv {
 			'sync.step.applying' => 'Примєњајемо рєшења…',
 			'sync.step.choosing' => 'избира, что дєлати с разликами…',
 			'sync.step.connecting' => 'Подкључајемо се…',
-			'sync.step.downloading' => ({required Object done, required Object total}) => 'Доставајемо каверы ${done} из ${total}',
+			'sync.step.downloading' => ({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}',
 			'sync.step.joined' => 'подкључило се, обмєњајемо дане…',
 			'sync.step.merging' => 'Сједињајемо дане…',
 			'sync.step.reading' => 'Доставајемо спис пєснеј и каверов…',

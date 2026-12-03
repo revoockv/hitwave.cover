@@ -435,8 +435,23 @@ class Translations$settings$en {
 	/// en: 'Settings'
 	String get open => 'Settings';
 
+	/// en: 'Could not open the mail app'
+	String get openMailFailed => 'Could not open the mail app';
+
+	/// en: 'Could not open the project page'
+	String get openProjectFailed => 'Could not open the project page';
+
+	/// en: 'Project on GitHub'
+	String get project => 'Project on GitHub';
+
+	/// en: 'To learn more about the project or support it, visit its page'
+	String get projectHint => 'To learn more about the project or support it, visit its page';
+
 	/// en: 'Could not save the settings'
 	String get saveFailed => 'Could not save the settings';
+
+	/// en: 'Support'
+	String get support => 'Support';
 
 	/// en: 'Theme'
 	String get theme => 'Theme';
@@ -445,6 +460,9 @@ class Translations$settings$en {
 
 	/// en: 'Settings'
 	String get title => 'Settings';
+
+	/// en: 'Write to support'
+	String get writeToSupport => 'Write to support';
 }
 
 // Path: song
@@ -1143,8 +1161,8 @@ class Translations$sync$step$en {
 	/// en: 'Connecting…'
 	String get connecting => 'Connecting…';
 
-	/// en: 'Downloading covers {done} of {total}'
-	String downloading({required Object done, required Object total}) => 'Downloading covers ${done} of ${total}';
+	/// en: 'Receiving covers {done} of {total}'
+	String downloading({required Object done, required Object total}) => 'Receiving covers ${done} of ${total}';
 
 	/// en: 'connected, exchanging data…'
 	String get joined => 'connected, exchanging data…';
@@ -1388,13 +1406,19 @@ extension on Translations {
 			'settings.data' => 'Data',
 			'settings.language' => 'Language',
 			'settings.open' => 'Settings',
+			'settings.openMailFailed' => 'Could not open the mail app',
+			'settings.openProjectFailed' => 'Could not open the project page',
+			'settings.project' => 'Project on GitHub',
+			'settings.projectHint' => 'To learn more about the project or support it, visit its page',
 			'settings.saveFailed' => 'Could not save the settings',
+			'settings.support' => 'Support',
 			'settings.theme' => 'Theme',
 			'settings.themes.glassDark' => 'Dark glass',
 			'settings.themes.glassLight' => 'Light glass',
 			'settings.themes.neumorphicDark' => 'Dark neumorphism',
 			'settings.themes.neumorphicLight' => 'Light neumorphism',
 			'settings.title' => 'Settings',
+			'settings.writeToSupport' => 'Write to support',
 			'song.actions' => 'Actions',
 			'song.add' => 'Add',
 			'song.addSong' => 'Add song',
@@ -1514,7 +1538,7 @@ extension on Translations {
 			'sync.step.applying' => 'Applying the decisions…',
 			'sync.step.choosing' => 'is choosing what to do with the differences…',
 			'sync.step.connecting' => 'Connecting…',
-			'sync.step.downloading' => ({required Object done, required Object total}) => 'Downloading covers ${done} of ${total}',
+			'sync.step.downloading' => ({required Object done, required Object total}) => 'Receiving covers ${done} of ${total}',
 			'sync.step.joined' => 'connected, exchanging data…',
 			'sync.step.merging' => 'Merging the data…',
 			'sync.step.reading' => 'Getting the list of songs and covers…',

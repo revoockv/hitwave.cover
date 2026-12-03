@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:watch_it/watch_it.dart';
@@ -42,97 +41,93 @@ final class SyncPage extends WatchingWidget {
     );
     final ThemeData theme = Theme.of(context);
 
+    final Widget content = switch (state) {
+      HostingSyncState(:final String code) => SyncQrWidget(
+        code: code,
+        texts: t.syncQr,
+        onCopyPressed: () => _copy(ScaffoldMessenger.of(context), t, code),
+        onCancelPressed: stopSyncUseCase.call,
+      ),
+      final SyncingSyncState syncing => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          LinearProgressIndicator(value: syncing.fraction),
+          const SizedBox(height: AppTheme.spacingMedium),
+          Text(syncing.text(t), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+        ],
+      ),
+      ReviewSyncState(:final List<SyncChange> changes, :final String peerName) => SyncChangesWidget(
+        changes: changes,
+        chosen: chosen,
+        texts: t.syncChanges(peerName.isEmpty ? t.sync.anotherDevice : peerName),
+        onChosenChanged: syncPageController.setChosen,
+        onAllChosenChanged: syncPageController.setAllChosen,
+        onApplyPressed: () => _apply(syncPageController),
+        onCancelPressed: stopSyncUseCase.call,
+      ),
+      DoneSyncState(:final summary) => SyncSummaryWidget(
+        texts: t.syncSummary(summary),
+        onDonePressed: () => _onDonePressed(context),
+      ),
+      IdleSyncState() || FailedSyncState() => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Icon(Icons.sync, size: _iconSize, color: theme.colorScheme.primary),
+          const SizedBox(height: AppTheme.spacingMedium),
+          Text(t.sync.intro, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+          if (state case final FailedSyncState failed) ...<Widget>[
+            const SizedBox(height: AppTheme.spacingMedium),
+            Text(
+              failed.text(context.t),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: AppTheme.spacingLarge),
+          FilledButton.icon(
+            onPressed: startSyncHostingUseCase.call,
+            icon: const Icon(Icons.qr_code_2),
+            label: Text(t.sync.showQr),
+          ),
+          const SizedBox(height: AppTheme.spacingSmall),
+          OutlinedButton.icon(
+            onPressed: () => _scan(context),
+            icon: const Icon(Icons.qr_code_scanner),
+            label: Text(t.sync.scanQr),
+          ),
+          const SizedBox(height: AppTheme.spacingLarge),
+          Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
+          const SizedBox(height: AppTheme.spacingSmall),
+          TextField(
+            controller: syncPageController.codeController,
+            decoration: const InputDecoration(hintText: _codeHint, border: OutlineInputBorder()),
+          ),
+          const SizedBox(height: AppTheme.spacingSmall),
+          OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
+        ],
+      ),
+    };
+
     return PopScope(
       onPopInvokedWithResult: _onPopped,
       child: Scaffold(
         appBar: AppBar(title: Text(t.sync.title)),
-        body: Center(
-          child: SingleChildScrollView(
-            padding: AppTheme.clearOfSystemBar(context, const EdgeInsets.all(AppTheme.spacingLarge)),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppTheme.maxContentWidth),
-              child: switch (state) {
-                HostingSyncState(:final String code) => SyncQrWidget(
-                  code: code,
-                  texts: t.syncQr,
-                  onCopyPressed: () => _copy(ScaffoldMessenger.of(context), t, code),
-                  onCancelPressed: stopSyncUseCase.call,
+        // The changes scroll on their own: there may be thousands.
+        body: state is ReviewSyncState
+            ? content
+            : Center(
+                child: SingleChildScrollView(
+                  padding: AppTheme.clearOfSystemBar(context, const EdgeInsets.all(AppTheme.spacingLarge)),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppTheme.maxContentWidth),
+                    child: content,
+                  ),
                 ),
-                final SyncingSyncState syncing => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    LinearProgressIndicator(value: syncing.fraction),
-                    const SizedBox(height: AppTheme.spacingMedium),
-                    Text(syncing.text(t), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
-                  ],
-                ),
-                ReviewSyncState(:final List<SyncChange> changes, :final String peerName) => SyncChangesWidget(
-                  changes: changes,
-                  chosen: chosen,
-                  texts: t.syncChanges(peerName.isEmpty ? t.sync.anotherDevice : peerName),
-                  onChosenChanged: syncPageController.setChosen,
-                  onAllChosenChanged: syncPageController.setAllChosen,
-                  onApplyPressed: () => _apply(syncPageController),
-                  onCancelPressed: stopSyncUseCase.call,
-                ),
-                DoneSyncState(:final summary) => SyncSummaryWidget(
-                  texts: t.syncSummary(summary),
-                  onDonePressed: () => _onDonePressed(context),
-                ),
-                IdleSyncState() || FailedSyncState() => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Icon(Icons.sync, size: _iconSize, color: theme.colorScheme.primary),
-                    const SizedBox(height: AppTheme.spacingMedium),
-                    Text(t.sync.intro, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
-                    if (state case final FailedSyncState failed) ...<Widget>[
-                      const SizedBox(height: AppTheme.spacingMedium),
-                      Text(
-                        failed.text(context.t),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-                      ),
-                    ],
-                    const SizedBox(height: AppTheme.spacingLarge),
-                    FilledButton.icon(
-                      onPressed: startSyncHostingUseCase.call,
-                      icon: const Icon(Icons.qr_code_2),
-                      label: Text(t.sync.showQr),
-                    ),
-                    if (_canScan) ...<Widget>[
-                      const SizedBox(height: AppTheme.spacingSmall),
-                      OutlinedButton.icon(
-                        onPressed: () => _scan(context),
-                        icon: const Icon(Icons.qr_code_scanner),
-                        label: Text(t.sync.scanQr),
-                      ),
-                    ],
-                    const SizedBox(height: AppTheme.spacingLarge),
-                    Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
-                    const SizedBox(height: AppTheme.spacingSmall),
-                    TextField(
-                      controller: syncPageController.codeController,
-                      decoration: const InputDecoration(hintText: _codeHint, border: OutlineInputBorder()),
-                    ),
-                    const SizedBox(height: AppTheme.spacingSmall),
-                    OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
-                  ],
-                ),
-              },
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }
-
-  /// The camera scanner exists on phones and on the Mac.
-  static bool get _canScan =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS);
 
   static SyncPageController _createSyncPageController() => SyncPageController();
 

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:flutter_zxing/scanner.dart';
 import 'package:watch_it/watch_it.dart';
 
 import '../../../../core/presentation/l10n/app_translations.dart';
@@ -14,30 +14,30 @@ final class SyncScannerPage extends WatchingWidget {
   @override
   Widget build(BuildContext context) {
     final Translations t = context.t;
-    final MobileScannerController scannerController = createOnce(
+    final ScannerController scannerController = createOnce(
       _createScannerController,
       dispose: _disposeScannerController,
     );
     return Scaffold(
       appBar: AppBar(title: Text(t.sync.scanTitle)),
-      body: MobileScanner(
+      body: BarcodeScanner(
         controller: scannerController,
         onDetect: (BarcodeCapture capture) => _onDetect(context, capture),
       ),
     );
   }
 
-  static MobileScannerController _createScannerController() =>
-      MobileScannerController(formats: <BarcodeFormat>[BarcodeFormat.qrCode]);
+  static ScannerController _createScannerController() =>
+      ScannerController(formats: <BarcodeFormat>{BarcodeFormat.qrCode});
 
-  static void _disposeScannerController(MobileScannerController scannerController) => scannerController.dispose();
+  static void _disposeScannerController(ScannerController scannerController) => scannerController.dispose();
 
   /// Closes with the first sync code seen; other QR codes are ignored.
   void _onDetect(BuildContext context, BarcodeCapture capture) {
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     for (final Barcode barcode in capture.barcodes) {
-      final String? value = barcode.rawValue;
-      if (value != null && value.startsWith(_codePrefix)) {
+      final String value = barcode.text;
+      if (value.startsWith(_codePrefix)) {
         Navigator.of(context).pop(value);
         return;
       }

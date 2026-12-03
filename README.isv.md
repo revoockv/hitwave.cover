@@ -1,6 +1,10 @@
+<img src="assets/icon/app_icon.svg" alt="Hitwave Cover" width="128">
+
 # Hitwave Cover
 
 [English](README.md) · **Меджусловјанскы**
+
+[![Поддржати пројект](https://img.shields.io/badge/%E2%99%A5_%D0%9F%D0%BE%D0%B4%D0%B4%D1%80%D0%B6%D0%B0%D1%82%D0%B8_%D0%BF%D1%80%D0%BE%D1%98%D0%B5%D0%BA%D1%82-3B9EFF?style=for-the-badge)](https://donatello.to/revoockv)
 
 Hitwave Cover држи тексты ваших пєснеј и ваше каверы на једном мєсту. Отворите пєсњу, пустите текст течи в вашем темпу, појте и запишите запис — апликација очисти звук на устројству, држи всакы запис при јего пєсњи и рахује, колико вы тренујете. Тјунер јест внутри.
 
@@ -66,10 +70,11 @@ Hitwave Cover држи тексты ваших пєснеј и ваше каве
 - **Језык**: англијскы (по умолчању) или меджусловјанскы (писаны кирилицоју).
 - **Тема**: свєтло или темно стекло, свєтлы или темны неуморфизм.
 - **Барва акцента**: једна из петнадсет.
+- **Поддржка**: напишите автору или отворите страницу пројекта на GitHub.
 
 ## Како почети
 
-Трєбује се: Flutter (Dart `^3.12`); Xcode за iOS и macOS, Android Studio за Android.
+Трєбује се: Flutter (Dart `^3.12`); Xcode за iOS и macOS, Android Studio за Android. На Linux скенер QR-кода трєбује такоже GStreamer: `sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`.
 
 ```bash
 flutter pub get
@@ -105,3 +110,9 @@ flutter test integration_test/narrow_layout_test.dart -d macos \
 ```
 
 Git: `develop` сбира работу; всака измєна имаје своју вєтву — `feature/NNN-name`, `fix/NNN-name`, `refactor/NNN-name`, `docs/NNN-name` — с комитами `[TYPE-NNN] …`, слита в `develop` с `--no-ff`.
+
+## Лиценција
+
+[MIT](LICENSE): свободно за употрєбу, измєны и дєлење, такоже комерцијално, ако копирајт остане.
+
+Шрифт табулатур с једнакоју ширином, Roboto Mono, јест под [Apache License 2.0](assets/fonts/LICENSE-RobotoMono.txt); пакеты, кторе апликација употрєбјаје, имајут своје лиценције.

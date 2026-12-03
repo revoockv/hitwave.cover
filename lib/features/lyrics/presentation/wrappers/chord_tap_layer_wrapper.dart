@@ -5,12 +5,16 @@ import 'package:watch_it/watch_it.dart';
 
 /// Lays a tap target over every range of the text field's text ([rangesOf], e.g. the chords): a tap there calls
 /// [onRangeTapped] with the index of the range and never reaches the field, so it does not focus it or open the
-/// keyboard. Taps elsewhere go to the field as before.
+/// keyboard. Taps elsewhere go to the field as before; while the field is edited ([fieldFocusNode]) all of them do, so
+/// the cursor can be put in and beside a range.
 ///
 /// The targets follow the text: they are measured again after every change of [listenable] and every layout.
 final class ChordTapLayerWrapper extends WatchingStatefulWidget {
   /// The key of the field whose text holds the ranges.
   final GlobalKey fieldKey;
+
+  /// The focus of the field.
+  final FocusNode fieldFocusNode;
 
   /// Changes when the text or its ranges change (the field's controller).
   final Listenable listenable;
@@ -27,6 +31,7 @@ final class ChordTapLayerWrapper extends WatchingStatefulWidget {
   /// Creates the layer.
   const ChordTapLayerWrapper({
     required this.fieldKey,
+    required this.fieldFocusNode,
     required this.listenable,
     required this.rangesOf,
     required this.onRangeTapped,
@@ -122,14 +127,16 @@ final class _ChordTapLayerWrapperState extends State<ChordTapLayerWrapper> {
     // A new layout (another width, another font size) moves the text: measure after it.
     _scheduleMeasure();
     final List<({int index, Rect rect})> targets = watch(_targetsController).value;
+    final bool isEdited = watch(widget.fieldFocusNode).hasFocus;
     return Stack(
       children: <Widget>[
         widget.child,
-        for (final ({int index, Rect rect}) target in targets)
-          Positioned.fromRect(
-            rect: target.rect,
-            child: _TapTargetWrapper(index: target.index, onTapped: widget.onRangeTapped),
-          ),
+        if (!isEdited)
+          for (final ({int index, Rect rect}) target in targets)
+            Positioned.fromRect(
+              rect: target.rect,
+              child: _TapTargetWrapper(index: target.index, onTapped: widget.onRangeTapped),
+            ),
       ],
     );
   }

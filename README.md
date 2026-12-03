@@ -1,6 +1,10 @@
+<img src="assets/icon/app_icon.svg" alt="Hitwave Cover" width="128">
+
 # Hitwave Cover
 
 **English** · [Меджусловјанскы](README.isv.md)
+
+[![Support the project](https://img.shields.io/badge/%E2%99%A5_Support_the_project-3B9EFF?style=for-the-badge)](https://donatello.to/revoockv)
 
 Hitwave Cover keeps your song lyrics and your cover recordings in one place. Open a song, let the
 lyrics scroll at your pace, sing along and record a take — the app cleans up the sound on the
@@ -81,10 +85,12 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Language**: English (default) or Interslavic (Medžuslovjansky, written in Cyrillic).
 - **Theme**: light or dark glass, light or dark neumorphism.
 - **Accent color**: one of fifteen.
+- **Support**: write to the author or open the page of the project on GitHub.
 
 ## Getting started
 
-Requirements: Flutter (Dart `^3.12`); Xcode for iOS and macOS, Android Studio for Android.
+Requirements: Flutter (Dart `^3.12`); Xcode for iOS and macOS, Android Studio for Android. On Linux the QR scanner
+also needs GStreamer: `sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`.
 
 ```bash
 flutter pub get
@@ -152,3 +158,10 @@ flutter test integration_test/narrow_layout_test.dart -d macos \
 Git: `develop` collects the work; every change has its own branch — `feature/NNN-name`,
 `fix/NNN-name`, `refactor/NNN-name`, `docs/NNN-name` — with commits `[TYPE-NNN] …`, merged into
 `develop` with `--no-ff`.
+
+## License
+
+[MIT](LICENSE): free to use, change and share, also commercially, keeping the copyright notice.
+
+The fixed-width font of the tablatures, Roboto Mono, is under the
+[Apache License 2.0](assets/fonts/LICENSE-RobotoMono.txt); the packages the app uses keep their own licenses.

@@ -37,15 +37,15 @@ import '../../../tuner/presentation/pages/tuner_page.dart';
 ///
 /// Shows the song title, author, and lyrics with a speed-controlled
 /// auto-scroll feature. Controls auto-hide after inactivity. The lyrics can be
-/// edited in place: they are saved when the field loses focus (done, start of
+/// edited in place: they are saved when the field loses focus (a tap outside, start of
 /// scrolling) and when the page closes. The speed and the space above the
 /// lyrics are saved with the song.
 ///
 /// With "record" checked, start also records a take; the take goes on after
 /// the lyrics end and stops only with the stop button or when the page closes,
 /// then it is kept on the device and enhanced. The checkboxes are remembered.
-/// With "practice" checked, the time between start and the end of both the
-/// scrolling and the take is counted as practice; unchecked, the lyrics only scroll. The recordings button opens the takes of this song.
+/// With "practice" checked, the time between start and pause (or the end of the
+/// take) is counted as practice, also after the lyrics end; unchecked, the lyrics only scroll. The recordings button opens the takes of this song.
 final class LyricsPage extends WatchingWidget {
   /// Font size for lyrics text.
   static const double _lyricsFontSize = 20;
@@ -167,6 +167,7 @@ final class LyricsPage extends WatchingWidget {
                             // A tap on a chord turns it into a word and back, without the keyboard.
                             builder: (BuildContext context, BoxConstraints constraints) => ChordTapLayerWrapper(
                               fieldKey: lyricsPageController.lyricsFieldKey,
+                              fieldFocusNode: lyricsPageController.lyricsFocusNode,
                               listenable: lyricsPageController.lyricsTextController,
                               rangesOf: () => _tapRangesOf(lyricsPageController),
                               onRangeTapped: (int index) => _onTapRangeTapped(lyricsPageController, index),
@@ -176,8 +177,9 @@ final class LyricsPage extends WatchingWidget {
                                 onChanged: (String lyrics) => _onLyricsChanged(lyricsPageController, lyrics),
                                 focusNode: lyricsPageController.lyricsFocusNode,
                                 readOnly: isScrolling,
-                                textInputAction: TextInputAction.done,
-                                onEditingComplete: lyricsPageController.hideKeyboard,
+                                // Enter starts a new line; a tap outside the lyrics ends the editing.
+                                textInputAction: TextInputAction.newline,
+                                onTapOutside: (PointerDownEvent event) => lyricsPageController.hideKeyboard(),
                                 maxLines: null,
                                 decoration: const InputDecoration(
                                   filled: false,

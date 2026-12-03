@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.1.0+3
+version: 1.2.0+4
 
 environment:
   sdk: ^3.12.0
@@ -59,7 +59,9 @@ dependencies:
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
   qr_flutter: ^4.1.0
-  mobile_scanner: ^7.5.0
+  # QR scanner without Google services (F-Droid); camera_desktop is its camera on macOS, Windows and Linux.
+  flutter_zxing: ^4.0.0
+  camera_desktop: ^2.0.0
   glint_audio_pure: ^0.7.0
   slang: ^4.19.2
   slang_flutter: ^4.19.0
