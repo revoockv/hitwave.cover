@@ -105,3 +105,9 @@ flutter test integration_test/narrow_layout_test.dart -d macos \
 ```
 
 Git: `develop` сбира работу; всака измєна имаје своју вєтву — `feature/NNN-name`, `fix/NNN-name`, `refactor/NNN-name`, `docs/NNN-name` — с комитами `[TYPE-NNN] …`, слита в `develop` с `--no-ff`.
+
+## Лиценција
+
+[MIT](LICENSE): свободно за употрєбу, измєны и дєлење, такоже комерцијално, ако копирајт остане.
+
+Шрифт табулатур с једнакоју ширином, Roboto Mono, јест под [Apache License 2.0](assets/fonts/LICENSE-RobotoMono.txt); пакеты, кторе апликација употрєбјаје, имајут своје лиценције.
