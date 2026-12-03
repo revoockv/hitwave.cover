@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:watch_it/watch_it.dart';
@@ -100,14 +99,12 @@ final class SyncPage extends WatchingWidget {
                       icon: const Icon(Icons.qr_code_2),
                       label: Text(t.sync.showQr),
                     ),
-                    if (_canScan) ...<Widget>[
-                      const SizedBox(height: AppTheme.spacingSmall),
-                      OutlinedButton.icon(
-                        onPressed: () => _scan(context),
-                        icon: const Icon(Icons.qr_code_scanner),
-                        label: Text(t.sync.scanQr),
-                      ),
-                    ],
+                    const SizedBox(height: AppTheme.spacingSmall),
+                    OutlinedButton.icon(
+                      onPressed: () => _scan(context),
+                      icon: const Icon(Icons.qr_code_scanner),
+                      label: Text(t.sync.scanQr),
+                    ),
                     const SizedBox(height: AppTheme.spacingLarge),
                     Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
                     const SizedBox(height: AppTheme.spacingSmall),
@@ -126,13 +123,6 @@ final class SyncPage extends WatchingWidget {
       ),
     );
   }
-
-  /// The camera scanner exists on phones and on the Mac.
-  static bool get _canScan =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS);
 
   static SyncPageController _createSyncPageController() => SyncPageController();
 
