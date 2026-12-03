@@ -89,7 +89,8 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 
 ## Getting started
 
-Requirements: Flutter (Dart `^3.12`); Xcode for iOS and macOS, Android Studio for Android.
+Requirements: Flutter (Dart `^3.12`); Xcode for iOS and macOS, Android Studio for Android. On Linux the QR scanner
+also needs GStreamer: `sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`.
 
 ```bash
 flutter pub get

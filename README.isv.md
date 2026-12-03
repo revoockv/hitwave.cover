@@ -74,7 +74,7 @@ Hitwave Cover држи тексты ваших пєснеј и ваше каве
 
 ## Како почети
 
-Трєбује се: Flutter (Dart `^3.12`); Xcode за iOS и macOS, Android Studio за Android.
+Трєбује се: Flutter (Dart `^3.12`); Xcode за iOS и macOS, Android Studio за Android. На Linux скенер QR-кода трєбује такоже GStreamer: `sudo apt install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good`.
 
 ```bash
 flutter pub get
