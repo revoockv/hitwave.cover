@@ -3,13 +3,13 @@ enum SupportLink {
   /// A letter to the author.
   email(_emailAddress),
 
-  /// The page for donations.
-  donation(_donationAddress);
+  /// The page of the project, where one can read about it and support it.
+  project(_projectAddress);
 
   static const String _emailAddress = 'revoockv@gmail.com';
-  static const String _donationAddress = 'donatello.to/revoockv';
+  static const String _projectAddress = 'github.com/revoockv/hitwave.cover';
 
-  /// The email address or the page (without `https://`), as shown to the user.
+  /// The email address or the page (without `https://`).
   final String address;
 
   /// Creates a link to [address].

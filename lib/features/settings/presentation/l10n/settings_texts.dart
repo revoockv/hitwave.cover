@@ -24,7 +24,7 @@ extension SupportFailureText on SupportFailure {
   /// The text of this failure in the language of [t].
   String text(Translations t) => switch (this) {
     SupportFailure.openMail => t.settings.openMailFailed,
-    SupportFailure.openDonation => t.settings.openDonationFailed,
+    SupportFailure.openProject => t.settings.openProjectFailed,
   };
 }
 

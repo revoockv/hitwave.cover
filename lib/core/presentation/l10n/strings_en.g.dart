@@ -429,20 +429,23 @@ class Translations$settings$en {
 	/// en: 'Data'
 	String get data => 'Data';
 
-	/// en: 'Support the project'
-	String get donate => 'Support the project';
-
 	/// en: 'Language'
 	String get language => 'Language';
 
 	/// en: 'Settings'
 	String get open => 'Settings';
 
-	/// en: 'Could not open the donation page'
-	String get openDonationFailed => 'Could not open the donation page';
-
 	/// en: 'Could not open the mail app'
 	String get openMailFailed => 'Could not open the mail app';
+
+	/// en: 'Could not open the project page'
+	String get openProjectFailed => 'Could not open the project page';
+
+	/// en: 'Project on GitHub'
+	String get project => 'Project on GitHub';
+
+	/// en: 'To learn more about the project or support it, visit its page'
+	String get projectHint => 'To learn more about the project or support it, visit its page';
 
 	/// en: 'Could not save the settings'
 	String get saveFailed => 'Could not save the settings';
@@ -1401,11 +1404,12 @@ extension on Translations {
 			'settings.colors.teal' => 'Teal',
 			'settings.colors.violet' => 'Violet',
 			'settings.data' => 'Data',
-			'settings.donate' => 'Support the project',
 			'settings.language' => 'Language',
 			'settings.open' => 'Settings',
-			'settings.openDonationFailed' => 'Could not open the donation page',
 			'settings.openMailFailed' => 'Could not open the mail app',
+			'settings.openProjectFailed' => 'Could not open the project page',
+			'settings.project' => 'Project on GitHub',
+			'settings.projectHint' => 'To learn more about the project or support it, visit its page',
 			'settings.saveFailed' => 'Could not save the settings',
 			'settings.support' => 'Support',
 			'settings.theme' => 'Theme',

@@ -3,6 +3,6 @@ enum SupportFailure {
   /// No mail app could be opened.
   openMail,
 
-  /// The donation page could not be opened.
-  openDonation,
+  /// The page of the project could not be opened.
+  openProject,
 }

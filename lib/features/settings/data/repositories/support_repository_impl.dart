@@ -23,7 +23,7 @@ final class SupportRepositoryImpl implements SupportRepository {
   Future<Result<void, SupportFailure>> openLink(SupportLink link) async {
     final (Uri uri, SupportFailure failure) = switch (link) {
       SupportLink.email => (Uri.parse('$_mailPrefix${link.address}$_mailSubject'), SupportFailure.openMail),
-      SupportLink.donation => (Uri.parse('$_pagePrefix${link.address}'), SupportFailure.openDonation),
+      SupportLink.project => (Uri.parse('$_pagePrefix${link.address}'), SupportFailure.openProject),
     };
     try {
       return await _links.open(uri) ? Result.ok : Result.failure(failure);
