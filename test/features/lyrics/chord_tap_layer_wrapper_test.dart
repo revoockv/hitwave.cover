@@ -20,6 +20,7 @@ void main() {
             padding: const EdgeInsets.all(40),
             child: ChordTapLayerWrapper(
               fieldKey: fieldKey,
+              fieldFocusNode: focus,
               listenable: controller,
               rangesOf: () => <({int start, int end})>[(start: 0, end: 2)],
               onRangeTapped: tapped.add,
@@ -41,5 +42,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(tapped, <int>[0]);
     expect(focus.hasFocus, isTrue);
+
+    // While the text is edited, a tap on the range puts the cursor there.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tapAt(field.topLeft + const Offset(2, 10));
+    await tester.pumpAndSettle();
+    expect(tapped, <int>[0]);
+    expect(focus.hasFocus, isTrue);
+    expect(controller.selection.baseOffset, lessThanOrEqualTo(2));
   });
 }
