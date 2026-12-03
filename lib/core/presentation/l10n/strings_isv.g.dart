@@ -603,7 +603,7 @@ class _Translations$sync$step$isv extends Translations$sync$step$en {
 	@override String get applying => 'Примєњајемо рєшења…';
 	@override String get choosing => 'избира, что дєлати с разликами…';
 	@override String get connecting => 'Подкључајемо се…';
-	@override String downloading({required Object done, required Object total}) => 'Доставајемо каверы ${done} из ${total}';
+	@override String downloading({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}';
 	@override String get joined => 'подкључило се, обмєњајемо дане…';
 	@override String get merging => 'Сједињајемо дане…';
 	@override String get reading => 'Доставајемо спис пєснеј и каверов…';
@@ -945,7 +945,7 @@ extension on TranslationsIsv {
 			'sync.step.applying' => 'Примєњајемо рєшења…',
 			'sync.step.choosing' => 'избира, что дєлати с разликами…',
 			'sync.step.connecting' => 'Подкључајемо се…',
-			'sync.step.downloading' => ({required Object done, required Object total}) => 'Доставајемо каверы ${done} из ${total}',
+			'sync.step.downloading' => ({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}',
 			'sync.step.joined' => 'подкључило се, обмєњајемо дане…',
 			'sync.step.merging' => 'Сједињајемо дане…',
 			'sync.step.reading' => 'Доставајемо спис пєснеј и каверов…',

@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hitwave.cover/core/presentation/l10n/app_translations.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/song_difference.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_change.dart';
+import 'package:hitwave.cover/features/sync/domain/entities/sync_state.dart';
+import 'package:hitwave.cover/features/sync/domain/entities/sync_step.dart';
 import 'package:hitwave.cover/features/sync/presentation/l10n/sync_texts.dart';
+import 'package:hitwave.cover/features/sync/presentation/widgets/sync_change_widget.dart';
 import 'package:hitwave.cover/features/sync/presentation/widgets/sync_changes_widget.dart';
 
 void main() {
@@ -64,18 +67,15 @@ void main() {
             FallbackCupertinoLocalizationsDelegate(),
           ],
           home: Scaffold(
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Builder(
-                builder: (BuildContext context) => SyncChangesWidget(
-                  changes: changes,
-                  chosen: const <String>{'a', 'd', 'p'},
-                  texts: context.t.syncChanges('Galaxy A07'),
-                  onChosenChanged: (SyncChange change, bool isChosen) => ticked.add((change.id, isChosen)),
-                  onAllChosenChanged: (List<SyncChange> _, bool _) {},
-                  onApplyPressed: () {},
-                  onCancelPressed: () {},
-                ),
+            body: Builder(
+              builder: (BuildContext context) => SyncChangesWidget(
+                changes: changes,
+                chosen: const <String>{'a', 'd', 'p'},
+                texts: context.t.syncChanges('Galaxy A07'),
+                onChosenChanged: (SyncChange change, bool isChosen) => ticked.add((change.id, isChosen)),
+                onAllChosenChanged: (List<SyncChange> _, bool _) {},
+                onApplyPressed: () {},
+                onCancelPressed: () {},
               ),
             ),
           ),
@@ -88,4 +88,55 @@ void main() {
       expect(ticked, <(String, bool)>[('u', true)]);
     });
   }
+
+  testWidgets('thousands of changes build only those on the screen and keep the buttons in reach', (
+    WidgetTester tester,
+  ) async {
+    const int changesCount = 5000;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const <LocalizationsDelegate<Object>>[
+          TranslationsDelegate(),
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: Builder(
+            builder: (BuildContext context) => SyncChangesWidget(
+              changes: <SyncChange>[
+                for (int i = 0; i < changesCount; i++)
+                  SyncChange(
+                    id: '$i',
+                    kind: SyncChangeKind.add,
+                    direction: i.isEven ? SyncDirection.toHere : SyncDirection.toThere,
+                    subject: SyncSubject.song,
+                    songTitle: 'Song $i',
+                  ),
+              ],
+              chosen: const <String>{},
+              texts: context.t.syncChanges('Galaxy A07'),
+              onChosenChanged: (SyncChange _, bool _) {},
+              onAllChosenChanged: (List<SyncChange> _, bool _) {},
+              onApplyPressed: () {},
+              onCancelPressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SyncChangeWidget, skipOffstage: false).evaluate().length, lessThan(30));
+    expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
+  });
+
+  test('the device that waits tells its own side: it sends what the other one downloads', () {
+    final Translations t = AppLocale.en.buildSync();
+    String step(SyncStep step, {required bool isPeer}) =>
+        SyncingSyncState(step: step, fraction: null, done: 2, total: 5, isPeer: isPeer, peerName: 'Galaxy').text(t);
+
+    expect(step(SyncStep.downloading, isPeer: false), 'Receiving covers 2 of 5');
+    expect(step(SyncStep.downloading, isPeer: true), 'Sending covers 2 of 5');
+    expect(step(SyncStep.uploading, isPeer: false), 'Sending covers 2 of 5');
+    expect(step(SyncStep.uploading, isPeer: true), 'Receiving covers 2 of 5');
+  });
 }

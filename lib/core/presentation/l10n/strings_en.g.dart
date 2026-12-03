@@ -1161,8 +1161,8 @@ class Translations$sync$step$en {
 	/// en: 'Connecting…'
 	String get connecting => 'Connecting…';
 
-	/// en: 'Downloading covers {done} of {total}'
-	String downloading({required Object done, required Object total}) => 'Downloading covers ${done} of ${total}';
+	/// en: 'Receiving covers {done} of {total}'
+	String downloading({required Object done, required Object total}) => 'Receiving covers ${done} of ${total}';
 
 	/// en: 'connected, exchanging data…'
 	String get joined => 'connected, exchanging data…';
@@ -1538,7 +1538,7 @@ extension on Translations {
 			'sync.step.applying' => 'Applying the decisions…',
 			'sync.step.choosing' => 'is choosing what to do with the differences…',
 			'sync.step.connecting' => 'Connecting…',
-			'sync.step.downloading' => ({required Object done, required Object total}) => 'Downloading covers ${done} of ${total}',
+			'sync.step.downloading' => ({required Object done, required Object total}) => 'Receiving covers ${done} of ${total}',
 			'sync.step.joined' => 'connected, exchanging data…',
 			'sync.step.merging' => 'Merging the data…',
 			'sync.step.reading' => 'Getting the list of songs and covers…',

@@ -4,7 +4,8 @@ import '../../domain/entities/sync_change.dart';
 import 'sync_change_widget.dart';
 import 'sync_changes_widget.dart';
 
-/// The changes made on one device, under a heading with "all" checkbox.
+/// The changes made on one device, under a heading with "all" checkbox; a sliver that builds only the changes on
+/// the screen, as there may be thousands.
 final class SyncChangeGroupWidget extends StatelessWidget {
   /// Title of the group ("to here", "to there").
   final String title;
@@ -44,34 +45,40 @@ final class SyncChangeGroupWidget extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final int ticked = changes.where((SyncChange change) => chosen.contains(change.id)).length;
     final bool? all = ticked == 0 ? false : (ticked == changes.length ? true : null);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppTheme.spacingLarge),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(icon, size: AppTheme.spacingMedium + AppTheme.spacingTiny, color: theme.colorScheme.primary),
-              const SizedBox(width: AppTheme.spacingSmall),
-              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
-              Text(texts.allLabel, style: theme.textTheme.labelMedium),
-              Checkbox(
-                tristate: true,
-                value: all,
-                onChanged: (bool? value) => onAllChosenChanged(changes, all != true),
-              ),
-            ],
+    return SliverMainAxisGroup(
+      slivers: <Widget>[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: AppTheme.spacingLarge, bottom: AppTheme.spacingSmall),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: AppTheme.spacingMedium + AppTheme.spacingTiny, color: theme.colorScheme.primary),
+                const SizedBox(width: AppTheme.spacingSmall),
+                Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+                Text(texts.allLabel, style: theme.textTheme.labelMedium),
+                Checkbox(
+                  tristate: true,
+                  value: all,
+                  onChanged: (bool? value) => onAllChosenChanged(changes, all != true),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: AppTheme.spacingSmall),
-          for (final SyncChange change in changes)
-            SyncChangeWidget(
+        ),
+        SliverList.builder(
+          itemCount: changes.length,
+          itemBuilder: (BuildContext context, int index) {
+            final SyncChange change = changes[index];
+            return SyncChangeWidget(
+              key: ValueKey<String>(change.id),
               change: change,
               isChosen: chosen.contains(change.id),
               texts: texts,
               onChanged: (bool? value) => onChosenChanged(change, value ?? false),
-            ),
-        ],
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

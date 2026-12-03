@@ -52,7 +52,8 @@ final class SyncChangesTexts {
 }
 
 /// The changes of a synchronisation, in two groups (to this device, to the other one), each with a
-/// checkbox and a coloured badge (add, delete, change), and the buttons that go on or cancel.
+/// checkbox and a coloured badge (add, delete, change), and under the list the buttons that go on or cancel.
+/// Fills the height it is given.
 /// Knows nothing about use cases.
 final class SyncChangesWidget extends StatelessWidget {
   /// Every change.
@@ -93,37 +94,64 @@ final class SyncChangesWidget extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final List<SyncChange> toHere = changes.where(_isToHere).toList();
     final List<SyncChange> toThere = changes.where(_isToThere).toList();
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(texts.titleText, style: theme.textTheme.titleLarge),
-        const SizedBox(height: AppTheme.spacingSmall),
-        Text(texts.messageText, style: theme.textTheme.bodyMedium),
-        if (toHere.isNotEmpty)
-          SyncChangeGroupWidget(
-            title: texts.toHereTitle,
-            icon: Icons.south,
-            changes: toHere,
-            chosen: chosen,
-            texts: texts,
-            onChosenChanged: onChosenChanged,
-            onAllChosenChanged: onAllChosenChanged,
-          ),
-        if (toThere.isNotEmpty)
-          SyncChangeGroupWidget(
-            title: texts.toThereTitle,
-            icon: Icons.north,
-            changes: toThere,
-            chosen: chosen,
-            texts: texts,
-            onChosenChanged: onChosenChanged,
-            onAllChosenChanged: onAllChosenChanged,
-          ),
-        const SizedBox(height: AppTheme.spacingMedium),
-        FilledButton(onPressed: onApplyPressed, child: Text(texts.applyLabel(chosen.length))),
-        TextButton(onPressed: onCancelPressed, child: Text(texts.cancelLabel)),
-      ],
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppTheme.maxContentWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(
+              child: CustomScrollView(
+                slivers: <Widget>[
+                  SliverPadding(
+                    padding: const EdgeInsets.all(AppTheme.spacingLarge),
+                    sliver: SliverMainAxisGroup(
+                      slivers: <Widget>[
+                        SliverToBoxAdapter(child: Text(texts.titleText, style: theme.textTheme.titleLarge)),
+                        const SliverToBoxAdapter(child: SizedBox(height: AppTheme.spacingSmall)),
+                        SliverToBoxAdapter(child: Text(texts.messageText, style: theme.textTheme.bodyMedium)),
+                        if (toHere.isNotEmpty)
+                          SyncChangeGroupWidget(
+                            title: texts.toHereTitle,
+                            icon: Icons.south,
+                            changes: toHere,
+                            chosen: chosen,
+                            texts: texts,
+                            onChosenChanged: onChosenChanged,
+                            onAllChosenChanged: onAllChosenChanged,
+                          ),
+                        if (toThere.isNotEmpty)
+                          SyncChangeGroupWidget(
+                            title: texts.toThereTitle,
+                            icon: Icons.north,
+                            changes: toThere,
+                            chosen: chosen,
+                            texts: texts,
+                            onChosenChanged: onChosenChanged,
+                            onAllChosenChanged: onAllChosenChanged,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: AppTheme.clearOfSystemBar(
+                context,
+                const EdgeInsets.symmetric(horizontal: AppTheme.spacingLarge, vertical: AppTheme.spacingSmall),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  FilledButton(onPressed: onApplyPressed, child: Text(texts.applyLabel(chosen.length))),
+                  TextButton(onPressed: onCancelPressed, child: Text(texts.cancelLabel)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

@@ -39,14 +39,19 @@ extension FailedSyncStateText on FailedSyncState {
 
 /// The text of a running sync step shown to the user.
 extension SyncingSyncStateText on SyncingSyncState {
-  /// The step in the language of [t]; a step of the other device names that device.
+  /// The step in the language of [t], as this device sees it: covers the other device downloads are sent from here,
+  /// covers it uploads are received here. Its other steps name that device.
   String text(Translations t) {
+    final int done = this.done ?? 0;
+    final int total = this.total ?? 0;
+    if (isPeer && step == SyncStep.downloading) return t.sync.step.uploading(done: done, total: total);
+    if (isPeer && step == SyncStep.uploading) return t.sync.step.downloading(done: done, total: total);
     final String text = switch (step) {
       SyncStep.connecting => t.sync.step.connecting,
       SyncStep.reading => t.sync.step.reading,
       SyncStep.applying => t.sync.step.applying,
-      SyncStep.downloading => t.sync.step.downloading(done: done ?? 0, total: total ?? 0),
-      SyncStep.uploading => t.sync.step.uploading(done: done ?? 0, total: total ?? 0),
+      SyncStep.downloading => t.sync.step.downloading(done: done, total: total),
+      SyncStep.uploading => t.sync.step.uploading(done: done, total: total),
       SyncStep.merging => t.sync.step.merging,
       SyncStep.joined => t.sync.step.joined,
       SyncStep.choosing => t.sync.step.choosing,
