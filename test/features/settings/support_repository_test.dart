@@ -32,12 +32,12 @@ void main() {
     );
   });
 
-  test('opens a letter to the author and the donation page', () async {
+  test('opens a letter to the author and the project page', () async {
     expect(await repository.openLink(SupportLink.email), isA<SuccessResult<void, SupportFailure>>());
-    expect(await repository.openLink(SupportLink.donation), isA<SuccessResult<void, SupportFailure>>());
+    expect(await repository.openLink(SupportLink.project), isA<SuccessResult<void, SupportFailure>>());
     expect(links.opened, <String>[
       'mailto:revoockv@gmail.com?subject=Hitwave%20Cover',
-      'https://donatello.to/revoockv',
+      'https://github.com/revoockv/hitwave.cover',
     ]);
   });
 
@@ -47,7 +47,7 @@ void main() {
     expect((refused as FailureResult<void, SupportFailure>).failure, SupportFailure.openMail);
 
     links.error = PlatformException(code: 'no_app');
-    final Result<void, SupportFailure> thrown = await repository.openLink(SupportLink.donation);
-    expect((thrown as FailureResult<void, SupportFailure>).failure, SupportFailure.openDonation);
+    final Result<void, SupportFailure> thrown = await repository.openLink(SupportLink.project);
+    expect((thrown as FailureResult<void, SupportFailure>).failure, SupportFailure.openProject);
   });
 }

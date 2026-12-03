@@ -85,7 +85,7 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Language**: English (default) or Interslavic (Medžuslovjansky, written in Cyrillic).
 - **Theme**: light or dark glass, light or dark neumorphism.
 - **Accent color**: one of fifteen.
-- **Support**: write to the author or [support the project](https://donatello.to/revoockv).
+- **Support**: write to the author or open the page of the project on GitHub.
 
 ## Getting started
 
