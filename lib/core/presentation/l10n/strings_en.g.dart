@@ -435,8 +435,23 @@ class Translations$settings$en {
 	/// en: 'Settings'
 	String get open => 'Settings';
 
+	/// en: 'Could not open the mail app'
+	String get openMailFailed => 'Could not open the mail app';
+
+	/// en: 'Could not open the project page'
+	String get openProjectFailed => 'Could not open the project page';
+
+	/// en: 'Project on GitHub'
+	String get project => 'Project on GitHub';
+
+	/// en: 'To learn more about the project or support it, visit its page'
+	String get projectHint => 'To learn more about the project or support it, visit its page';
+
 	/// en: 'Could not save the settings'
 	String get saveFailed => 'Could not save the settings';
+
+	/// en: 'Support'
+	String get support => 'Support';
 
 	/// en: 'Theme'
 	String get theme => 'Theme';
@@ -445,6 +460,9 @@ class Translations$settings$en {
 
 	/// en: 'Settings'
 	String get title => 'Settings';
+
+	/// en: 'Write to support'
+	String get writeToSupport => 'Write to support';
 }
 
 // Path: song
@@ -1388,13 +1406,19 @@ extension on Translations {
 			'settings.data' => 'Data',
 			'settings.language' => 'Language',
 			'settings.open' => 'Settings',
+			'settings.openMailFailed' => 'Could not open the mail app',
+			'settings.openProjectFailed' => 'Could not open the project page',
+			'settings.project' => 'Project on GitHub',
+			'settings.projectHint' => 'To learn more about the project or support it, visit its page',
 			'settings.saveFailed' => 'Could not save the settings',
+			'settings.support' => 'Support',
 			'settings.theme' => 'Theme',
 			'settings.themes.glassDark' => 'Dark glass',
 			'settings.themes.glassLight' => 'Light glass',
 			'settings.themes.neumorphicDark' => 'Dark neumorphism',
 			'settings.themes.neumorphicLight' => 'Light neumorphism',
 			'settings.title' => 'Settings',
+			'settings.writeToSupport' => 'Write to support',
 			'song.actions' => 'Actions',
 			'song.add' => 'Add',
 			'song.addSong' => 'Add song',

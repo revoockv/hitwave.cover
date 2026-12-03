@@ -196,7 +196,12 @@
     "data": "Data",
     "language": "Language",
     "open": "Settings",
+    "openMailFailed": "Could not open the mail app",
+    "openProjectFailed": "Could not open the project page",
+    "project": "Project on GitHub",
+    "projectHint": "To learn more about the project or support it, visit its page",
     "saveFailed": "Could not save the settings",
+    "support": "Support",
     "theme": "Theme",
     "themes": {
       "glassDark": "Dark glass",
@@ -204,7 +209,8 @@
       "neumorphicDark": "Dark neumorphism",
       "neumorphicLight": "Light neumorphism"
     },
-    "title": "Settings"
+    "title": "Settings",
+    "writeToSupport": "Write to support"
   },
   "song": {
     "actions": "Actions",

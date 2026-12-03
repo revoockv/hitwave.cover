@@ -3,9 +3,13 @@ import 'package:watch_it/watch_it.dart';
 
 import '../../../../core/data/data_sources/local_storage_service.dart';
 import '../../../../core/presentation/di/core_di.dart';
+import '../../data/data_sources/external_links_data_source.dart';
 import '../../data/data_sources/hive_settings_service.dart';
 import '../../data/repositories/settings_repository_impl.dart';
+import '../../data/repositories/support_repository_impl.dart';
 import '../../domain/repositories/settings_repository.dart';
+import '../../domain/repositories/support_repository.dart';
+import '../../domain/use_cases/open_support_link_use_case.dart';
 import '../../domain/use_cases/set_accent_color_use_case.dart';
 import '../../domain/use_cases/set_language_use_case.dart';
 import '../../domain/use_cases/set_theme_style_use_case.dart';
@@ -18,6 +22,7 @@ void registerAndInitSettings() {
     () => HiveSettingsService(storage: di<LocalStorageService>()).init(),
     dependsOn: <Type>[LocalStorageService],
   );
+  di.registerLazySingleton<ExternalLinksDataSource>(UrlLauncherLinksDataSource.new);
 
   // 2. repositories
   di.registerSingletonWithDependencies<SettingsRepository>(
@@ -25,10 +30,14 @@ void registerAndInitSettings() {
     dependsOn: <Type>[HiveSettingsService],
     dispose: disposeResource,
   );
+  di.registerLazySingleton<SupportRepository>(
+    () => SupportRepositoryImpl(links: di<ExternalLinksDataSource>(), logger: di<Logger>()),
+  );
 
   // 3. use cases
   di.registerLazySingleton<WatchSettingsUseCase>(() => WatchSettingsUseCase(di<SettingsRepository>()));
   di.registerLazySingleton<SetLanguageUseCase>(() => SetLanguageUseCase(di<SettingsRepository>()));
   di.registerLazySingleton<SetThemeStyleUseCase>(() => SetThemeStyleUseCase(di<SettingsRepository>()));
   di.registerLazySingleton<SetAccentColorUseCase>(() => SetAccentColorUseCase(di<SettingsRepository>()));
+  di.registerLazySingleton<OpenSupportLinkUseCase>(() => OpenSupportLinkUseCase(di<SupportRepository>()));
 }

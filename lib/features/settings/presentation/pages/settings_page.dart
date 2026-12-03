@@ -34,6 +34,8 @@ import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/app_theme_style.dart';
 import '../../domain/entities/settings_failure.dart';
 import '../../domain/entities/clearable_data.dart';
+import '../../domain/entities/support_failure.dart';
+import '../../domain/entities/support_link.dart';
 import '../di/settings_getters.dart';
 import '../l10n/settings_texts.dart';
 import '../widgets/accent_color_picker_widget.dart';
@@ -42,7 +44,7 @@ import '../widgets/language_picker_widget.dart';
 import '../widgets/theme_picker_widget.dart';
 
 /// The app settings: the look, the main color and the language of the app, the data (backup,
-/// sync, clearing).
+/// sync, clearing), the support links.
 final class SettingsPage extends WatchingWidget {
   /// Backup status while songs are exported.
   static const String _backupStatusExporting = 'exporting';
@@ -126,6 +128,19 @@ final class SettingsPage extends WatchingWidget {
             title: Text(t.settings.clearData, style: TextStyle(color: theme.colorScheme.error)),
             enabled: !isBackupRunning,
             onTap: () => _onClearDataPressed(context),
+          ),
+          ListTile(title: Text(t.settings.support, style: sectionStyle)),
+          ListTile(
+            leading: const Icon(Icons.mail_outline),
+            title: Text(t.settings.writeToSupport),
+            subtitle: Text(SupportLink.email.address),
+            onTap: () => _onSupportLinkPressed(context, SupportLink.email),
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(t.settings.project),
+            subtitle: Text(t.settings.projectHint),
+            onTap: () => _onSupportLinkPressed(context, SupportLink.project),
           ),
         ],
       ),
@@ -244,6 +259,15 @@ final class SettingsPage extends WatchingWidget {
 
   void _onSyncPressed(BuildContext context) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext context) => const SyncPage()));
+  }
+
+  Future<void> _onSupportLinkPressed(BuildContext context, SupportLink link) async {
+    final Translations t = context.t;
+    final Result<void, SupportFailure> result = await openSupportLinkUseCase(link);
+    if (!context.mounted) return;
+    if (result case FailureResult<void, SupportFailure>(:final SupportFailure failure)) {
+      _showMessage(ScaffoldMessenger.of(context), failure.text(t));
+    }
   }
 
   /// Asks what to clear, then clears it; the first failure stops and is shown.

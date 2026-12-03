@@ -6,6 +6,7 @@ import '../../domain/entities/accent_color.dart';
 import '../../domain/entities/app_language.dart';
 import '../../domain/entities/app_theme_style.dart';
 import '../../domain/entities/settings_failure.dart';
+import '../../domain/entities/support_failure.dart';
 import '../../domain/entities/clearable_data.dart';
 import '../widgets/clear_data_dialog_widget.dart';
 import '../widgets/accent_color_picker_widget.dart';
@@ -15,6 +16,15 @@ extension SettingsFailureText on SettingsFailure {
   /// The text of this failure in the language of [t].
   String text(Translations t) => switch (this) {
     SettingsFailure.save => t.settings.saveFailed,
+  };
+}
+
+/// The text of a [SupportFailure] shown to the user.
+extension SupportFailureText on SupportFailure {
+  /// The text of this failure in the language of [t].
+  String text(Translations t) => switch (this) {
+    SupportFailure.openMail => t.settings.openMailFailed,
+    SupportFailure.openProject => t.settings.openProjectFailed,
   };
 }
 

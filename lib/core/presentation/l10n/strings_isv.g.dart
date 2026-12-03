@@ -257,10 +257,16 @@ class _Translations$settings$isv extends Translations$settings$en {
 	@override String get data => 'Дане';
 	@override String get language => 'Језык';
 	@override String get open => 'Наставјења';
+	@override String get openMailFailed => 'Не удало се отворити поштову апликацију';
+	@override String get openProjectFailed => 'Не удало се отворити страницу пројекта';
+	@override String get project => 'Пројект на GitHub';
+	@override String get projectHint => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу';
 	@override String get saveFailed => 'Не удало се схранити наставјења';
+	@override String get support => 'Поддржка';
 	@override String get theme => 'Тема';
 	@override late final _Translations$settings$themes$isv themes = _Translations$settings$themes$isv._(_root);
 	@override String get title => 'Наставјења';
+	@override String get writeToSupport => 'Написати в поддржку';
 }
 
 // Path: song
@@ -807,13 +813,19 @@ extension on TranslationsIsv {
 			'settings.data' => 'Дане',
 			'settings.language' => 'Језык',
 			'settings.open' => 'Наставјења',
+			'settings.openMailFailed' => 'Не удало се отворити поштову апликацију',
+			'settings.openProjectFailed' => 'Не удало се отворити страницу пројекта',
+			'settings.project' => 'Пројект на GitHub',
+			'settings.projectHint' => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу',
 			'settings.saveFailed' => 'Не удало се схранити наставјења',
+			'settings.support' => 'Поддржка',
 			'settings.theme' => 'Тема',
 			'settings.themes.glassDark' => 'Темно стекло',
 			'settings.themes.glassLight' => 'Свєтло стекло',
 			'settings.themes.neumorphicDark' => 'Темны неуморфизм',
 			'settings.themes.neumorphicLight' => 'Свєтлы неуморфизм',
 			'settings.title' => 'Наставјења',
+			'settings.writeToSupport' => 'Написати в поддржку',
 			'song.actions' => 'Дєјања',
 			'song.add' => 'Додати',
 			'song.addSong' => 'Додати пєсњу',
