@@ -253,6 +253,8 @@ final class LyricsPageController {
   /// Continues after a pause or from the place the user scrolled to; starts
   /// from the top again when the end was already reached. Scrolls by
   /// [_scrollIncrementMultiplier] times the speed every [_scrollIntervalMs] ms.
+  /// Waits while the user scrolls by hand and at the end of the lyrics: only
+  /// [stopScrolling] ends it, so the practice goes on until the user pauses.
   void startScrolling() {
     if (scrollingController.value) return;
 
@@ -266,13 +268,13 @@ final class LyricsPageController {
     scrollTimer = Timer.periodic(const Duration(milliseconds: _scrollIntervalMs), (_) {
       if (!lyricsScrollController.hasClients) return;
 
+      // The user scrolls by hand: a jump now would take the lyrics out of their fingers.
+      if (lyricsScrollController.position.isScrollingNotifier.value) return;
+
       final maxScroll = lyricsScrollController.position.maxScrollExtent;
       final currentScroll = lyricsScrollController.offset;
 
-      if (currentScroll >= maxScroll) {
-        stopScrolling();
-        return;
-      }
+      if (currentScroll >= maxScroll) return;
 
       final scrollIncrement = speedController.value * _scrollIncrementMultiplier;
       final newOffset = (currentScroll + scrollIncrement).clamp(0.0, maxScroll);

@@ -44,8 +44,8 @@ import '../../../tuner/presentation/pages/tuner_page.dart';
 /// With "record" checked, start also records a take; the take goes on after
 /// the lyrics end and stops only with the stop button or when the page closes,
 /// then it is kept on the device and enhanced. The checkboxes are remembered.
-/// With "practice" checked, the time between start and the end of both the
-/// scrolling and the take is counted as practice; unchecked, the lyrics only scroll. The recordings button opens the takes of this song.
+/// With "practice" checked, the time between start and pause (or the end of the
+/// take) is counted as practice, also after the lyrics end; unchecked, the lyrics only scroll. The recordings button opens the takes of this song.
 final class LyricsPage extends WatchingWidget {
   /// Font size for lyrics text.
   static const double _lyricsFontSize = 20;
