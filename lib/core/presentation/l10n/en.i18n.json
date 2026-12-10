@@ -419,7 +419,7 @@
       },
       "loudness": {
         "label": "Loudness only",
-        "hint": "No colouring: only the loudness, to compare with the raw take."
+        "hint": "No coloring: only the loudness, to compare with the raw take."
       },
       "classic": {
         "label": "Classic",
@@ -468,7 +468,7 @@
       "compressionKnee": "Knee",
       "expanderRatio": "Pause quieting",
       "expanderBelow": "Works below the voice by",
-      "expanderFloor": "Most lowering",
+      "expanderFloor": "Strongest quieting",
       "expanderOpen": "Opening time",
       "expanderClose": "Closing time",
       "monoWidth": "Width level",

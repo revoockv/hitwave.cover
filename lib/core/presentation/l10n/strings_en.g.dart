@@ -1440,8 +1440,8 @@ class Translations$enhance$controls$en {
 	/// en: 'Works below the voice by'
 	String get expanderBelow => 'Works below the voice by';
 
-	/// en: 'Most lowering'
-	String get expanderFloor => 'Most lowering';
+	/// en: 'Strongest quieting'
+	String get expanderFloor => 'Strongest quieting';
 
 	/// en: 'Opening time'
 	String get expanderOpen => 'Opening time';
@@ -1587,8 +1587,8 @@ class Translations$enhance$presets$loudness$en {
 	/// en: 'Loudness only'
 	String get label => 'Loudness only';
 
-	/// en: 'No colouring: only the loudness, to compare with the raw take.'
-	String get hint => 'No colouring: only the loudness, to compare with the raw take.';
+	/// en: 'No coloring: only the loudness, to compare with the raw take.'
+	String get hint => 'No coloring: only the loudness, to compare with the raw take.';
 }
 
 // Path: enhance.presets.classic
@@ -1953,7 +1953,7 @@ extension on Translations {
 			'enhance.presets.studio.label' => 'Studio',
 			'enhance.presets.studio.hint' => 'Closer and denser: less noise, softer “s”, more even, louder.',
 			'enhance.presets.loudness.label' => 'Loudness only',
-			'enhance.presets.loudness.hint' => 'No colouring: only the loudness, to compare with the raw take.',
+			'enhance.presets.loudness.hint' => 'No coloring: only the loudness, to compare with the raw take.',
 			'enhance.presets.classic.label' => 'Classic',
 			'enhance.presets.classic.hint' => 'The first sound of the app: fixed tone and a stronger compressor.',
 			'enhance.main' => 'Main',
@@ -1995,7 +1995,7 @@ extension on Translations {
 			'enhance.controls.compressionKnee' => 'Knee',
 			'enhance.controls.expanderRatio' => 'Pause quieting',
 			'enhance.controls.expanderBelow' => 'Works below the voice by',
-			'enhance.controls.expanderFloor' => 'Most lowering',
+			'enhance.controls.expanderFloor' => 'Strongest quieting',
 			'enhance.controls.expanderOpen' => 'Opening time',
 			'enhance.controls.expanderClose' => 'Closing time',
 			'enhance.controls.monoWidth' => 'Width level',

@@ -719,7 +719,7 @@ class _Translations$enhance$controls$isv extends Translations$enhance$controls$e
 	// Translations
 	@override String get noiseReduction => 'Снижење шума';
 	@override String get clarity => 'Јасност';
-	@override String get brightness => 'Воздух';
+	@override String get brightness => 'Блєск';
 	@override String get boom => 'Низкы тон';
 	@override String get sibilance => 'Смекчење «с»';
 	@override String get evenness => 'Изравњање';
@@ -732,7 +732,7 @@ class _Translations$enhance$controls$isv extends Translations$enhance$controls$e
 	@override String get toneNoBoostBelow => 'Баланс тона: без усиљења под';
 	@override String get boomFrequency => 'Честота низкого тона';
 	@override String get clarityFrequency => 'Честота јасности';
-	@override String get brightnessFrequency => 'Честота воздуха';
+	@override String get brightnessFrequency => 'Честота блєска';
 	@override String get deEssLow => '«С»: честота од';
 	@override String get deEssHigh => '«С»: честота до';
 	@override String get deEssAboveVoice => '«С»: чутливост';
@@ -744,7 +744,7 @@ class _Translations$enhance$controls$isv extends Translations$enhance$controls$e
 	@override String get compressionKnee => 'Меккост прага';
 	@override String get expanderRatio => 'Утишење пауз';
 	@override String get expanderBelow => 'Работаје под гласом на';
-	@override String get expanderFloor => 'Највече снижење';
+	@override String get expanderFloor => 'Највече утишење';
 	@override String get expanderOpen => 'Час отварјања';
 	@override String get expanderClose => 'Час затварјања';
 	@override String get monoWidth => 'Гласност ширины';
@@ -769,10 +769,10 @@ class _Translations$enhance$hints$isv extends Translations$enhance$hints$en {
 	final TranslationsIsv _root; // ignore: unused_field
 
 	// Translations
-	@override String get noiseReduction => 'Колико шум међу нотами се снижаје.';
-	@override String get clarity => 'Слова звучат јаснєје; много звучи остро.';
-	@override String get brightness => 'Додаје воздух высокым тонам.';
-	@override String get boom => 'Снизите, ако в гласу јест много баса.';
+	@override String get noiseReduction => 'Колико се снижаје шум међу нотами.';
+	@override String get clarity => 'Слова звучат јаснєје; прємного звучи остро.';
+	@override String get brightness => 'Додаје воздух и блєск высокым тонам.';
+	@override String get boom => 'Снизите, ако глас звучи глухо или в њем јест много баса.';
 	@override String get sibilance => 'Смекчаје остре звукы «с» и «ш».';
 	@override String get evenness => 'Приближаје тихе и гласне мєста.';
 	@override String get loudness => 'Колико гласны јест резултат; −14 јест обычна гласност музикы в интернету.';
@@ -786,7 +786,7 @@ class _Translations$enhance$sample$isv extends Translations$enhance$sample$en {
 
 	// Translations
 	@override String get title => 'Приклад';
-	@override String get hint => 'Кратки глас с шумом: послушајте јего како јест и улєпшены с наставјењами ниже.';
+	@override String get hint => 'Краткы глас с шумом: послушајте јего како јест и улєпшены с наставјењами ниже.';
 	@override String get original => 'Оригинал';
 	@override String get enhanced => 'Улєпшены';
 	@override String get stop => 'Зауставити';
@@ -823,7 +823,7 @@ class _Translations$enhance$presets$loudness$isv extends Translations$enhance$pr
 
 	// Translations
 	@override String get label => 'Само гласност';
-	@override String get hint => 'Без барвења: само гласност, за сравњење с оригиналом.';
+	@override String get hint => 'Без барвјења: само гласност, за сравњење с оригиналом.';
 }
 
 // Path: enhance.presets.classic
@@ -1184,7 +1184,7 @@ extension on TranslationsIsv {
 			'enhance.presets.studio.label' => 'Студио',
 			'enhance.presets.studio.hint' => 'Ближе и густєје: менше шума, смекчене «с», вече изравњања, гласнєје.',
 			'enhance.presets.loudness.label' => 'Само гласност',
-			'enhance.presets.loudness.hint' => 'Без барвења: само гласност, за сравњење с оригиналом.',
+			'enhance.presets.loudness.hint' => 'Без барвјења: само гласност, за сравњење с оригиналом.',
 			'enhance.presets.classic.label' => 'Класичны',
 			'enhance.presets.classic.hint' => 'Први звук апликације: постојанны тон и силнєјше изравњање.',
 			'enhance.main' => 'Главне',
@@ -1201,7 +1201,7 @@ extension on TranslationsIsv {
 			'enhance.stages.trim' => 'Одрєзање тишины',
 			'enhance.controls.noiseReduction' => 'Снижење шума',
 			'enhance.controls.clarity' => 'Јасност',
-			'enhance.controls.brightness' => 'Воздух',
+			'enhance.controls.brightness' => 'Блєск',
 			'enhance.controls.boom' => 'Низкы тон',
 			'enhance.controls.sibilance' => 'Смекчење «с»',
 			'enhance.controls.evenness' => 'Изравњање',
@@ -1214,7 +1214,7 @@ extension on TranslationsIsv {
 			'enhance.controls.toneNoBoostBelow' => 'Баланс тона: без усиљења под',
 			'enhance.controls.boomFrequency' => 'Честота низкого тона',
 			'enhance.controls.clarityFrequency' => 'Честота јасности',
-			'enhance.controls.brightnessFrequency' => 'Честота воздуха',
+			'enhance.controls.brightnessFrequency' => 'Честота блєска',
 			'enhance.controls.deEssLow' => '«С»: честота од',
 			'enhance.controls.deEssHigh' => '«С»: честота до',
 			'enhance.controls.deEssAboveVoice' => '«С»: чутливост',
@@ -1226,7 +1226,7 @@ extension on TranslationsIsv {
 			'enhance.controls.compressionKnee' => 'Меккост прага',
 			'enhance.controls.expanderRatio' => 'Утишење пауз',
 			'enhance.controls.expanderBelow' => 'Работаје под гласом на',
-			'enhance.controls.expanderFloor' => 'Највече снижење',
+			'enhance.controls.expanderFloor' => 'Највече утишење',
 			'enhance.controls.expanderOpen' => 'Час отварјања',
 			'enhance.controls.expanderClose' => 'Час затварјања',
 			'enhance.controls.monoWidth' => 'Гласност ширины',
@@ -1242,15 +1242,15 @@ extension on TranslationsIsv {
 			'enhance.controls.trimBelowLoud' => 'Звук под најгласнєјшим највече на',
 			'enhance.controls.trimSilenceBelowLoud' => 'Тишина под најгласнєјшим најменше на',
 			'enhance.controls.trimFade' => 'Угасање при одрєзу',
-			'enhance.hints.noiseReduction' => 'Колико шум међу нотами се снижаје.',
-			'enhance.hints.clarity' => 'Слова звучат јаснєје; много звучи остро.',
-			'enhance.hints.brightness' => 'Додаје воздух высокым тонам.',
-			'enhance.hints.boom' => 'Снизите, ако в гласу јест много баса.',
+			'enhance.hints.noiseReduction' => 'Колико се снижаје шум међу нотами.',
+			'enhance.hints.clarity' => 'Слова звучат јаснєје; прємного звучи остро.',
+			'enhance.hints.brightness' => 'Додаје воздух и блєск высокым тонам.',
+			'enhance.hints.boom' => 'Снизите, ако глас звучи глухо или в њем јест много баса.',
 			'enhance.hints.sibilance' => 'Смекчаје остре звукы «с» и «ш».',
 			'enhance.hints.evenness' => 'Приближаје тихе и гласне мєста.',
 			'enhance.hints.loudness' => 'Колико гласны јест резултат; −14 јест обычна гласност музикы в интернету.',
 			'enhance.sample.title' => 'Приклад',
-			'enhance.sample.hint' => 'Кратки глас с шумом: послушајте јего како јест и улєпшены с наставјењами ниже.',
+			'enhance.sample.hint' => 'Краткы глас с шумом: послушајте јего како јест и улєпшены с наставјењами ниже.',
 			'enhance.sample.original' => 'Оригинал',
 			'enhance.sample.enhanced' => 'Улєпшены',
 			'enhance.sample.stop' => 'Зауставити',
