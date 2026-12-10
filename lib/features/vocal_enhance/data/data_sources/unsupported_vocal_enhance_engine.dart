@@ -12,6 +12,9 @@ final class _UnsupportedVocalEnhanceDataSource implements VocalEnhanceDataSource
   const _UnsupportedVocalEnhanceDataSource();
 
   @override
+  Map<String, double> presetValues(String preset) => const <String, double>{};
+
+  @override
   Future<RecordingAnalysisModel> analyze(String inputPath) =>
       Future<RecordingAnalysisModel>.error(const VocalEnhanceEngineException(_unavailableError, isUnavailable: true));
 

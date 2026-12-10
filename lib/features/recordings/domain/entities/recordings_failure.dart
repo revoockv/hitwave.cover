@@ -41,4 +41,7 @@ enum RecordingsFailure {
 
   /// The recording options could not be remembered.
   savePreferences,
+
+  /// The test clip of the enhancement settings could not be prepared.
+  enhanceSample,
 }

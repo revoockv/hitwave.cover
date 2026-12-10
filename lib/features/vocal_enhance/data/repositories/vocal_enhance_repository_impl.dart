@@ -3,12 +3,15 @@ import 'package:logger/logger.dart';
 
 import '../../../../core/domain/entities/disposable_resource.dart';
 import '../../../../core/domain/entities/result.dart';
+import '../../domain/entities/enhance_options.dart';
 import '../../domain/entities/enhance_preset.dart';
 import '../../domain/entities/enhance_progress.dart';
 import '../../domain/entities/enhance_report.dart';
 import '../../domain/entities/recording_analysis.dart';
 import '../../domain/repositories/vocal_enhance_repository.dart';
+import '../data_sources/hive_enhance_options_service.dart';
 import '../data_sources/vocal_enhance_data_source.dart';
+import '../models/enhance_options_model.dart';
 import '../models/enhance_progress_model.dart';
 import '../models/enhance_report_model.dart';
 import '../models/recording_analysis_model.dart';
@@ -30,19 +33,56 @@ final class VocalEnhanceRepositoryImpl implements VocalEnhanceRepository, Dispos
   static const String _secondsLog = 's, ';
   static const String _colonLog = ': ';
   static const String _commaLog = ', ';
+  static const String _saveOptionsLog = 'SaveEnhanceOptions: failure — ';
 
   final VocalEnhanceDataSource _dataSource;
+  final HiveEnhanceOptionsService _store;
   final Logger _logger;
   final ValueNotifier<EnhanceProgress?> _progress = ValueNotifier<EnhanceProgress?>(null);
+  final ValueNotifier<EnhanceOptions> _options = ValueNotifier<EnhanceOptions>(EnhanceOptions.initial);
 
   /// Creates a [VocalEnhanceRepositoryImpl].
-  VocalEnhanceRepositoryImpl({required this._dataSource, required this._logger});
+  VocalEnhanceRepositoryImpl({required this._dataSource, required this._store, required this._logger});
 
-  /// Releases the progress state.
+  /// Loads the stored options; returns this for `registerSingletonWithDependencies`.
+  VocalEnhanceRepositoryImpl init() {
+    final EnhanceOptionsModel? stored = _store.read();
+    final EnhancePreset preset = stored == null
+        ? EnhanceOptions.initial.preset
+        : EnhancePreset.values.asNameMap()[stored.preset] ?? EnhanceOptions.initial.preset;
+    _options.value =
+        stored?.toEntity(presetValues: _presetValuesOf(preset)) ??
+        EnhanceOptions.initial.copyWith(presetValues: _presetValuesOf(preset));
+    return this;
+  }
+
+  /// Releases the progress and the options state.
   @override
   void dispose() {
     _progress.dispose();
+    _options.dispose();
   }
+
+  @override
+  ValueListenable<EnhanceOptions> watchOptions() => _options;
+
+  @override
+  Future<Result<void, VocalEnhanceFailure>> saveOptions(EnhanceOptions options) async {
+    final EnhanceOptions saved = options.copyWith(presetValues: _presetValuesOf(options.preset));
+    _options.value = saved;
+    try {
+      await _store.write(EnhanceOptionsModel.fromEntity(saved));
+      return Result.ok;
+    } on Exception catch (e) {
+      _logger.e('$_saveOptionsLog$e');
+      return const Result.failure(VocalEnhanceFailure.saveOptions);
+    }
+  }
+
+  List<EnhanceSetting> _presetValuesOf(EnhancePreset preset) => <EnhanceSetting>[
+    for (final MapEntry<String, double> entry in _dataSource.presetValues(preset.name).entries)
+      EnhanceSetting(entry.key, entry.value),
+  ];
 
   @override
   ValueListenable<EnhanceProgress?> watchProgress() => _progress;

@@ -17,4 +17,7 @@ enum VocalEnhanceFailure {
 
   /// The lead-in before the singing is negative.
   negativeLeadIn,
+
+  /// The enhancement settings could not be stored.
+  saveOptions,
 }

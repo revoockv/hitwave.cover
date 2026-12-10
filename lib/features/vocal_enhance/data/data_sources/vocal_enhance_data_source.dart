@@ -24,6 +24,9 @@ abstract interface class VocalEnhanceDataSource {
   /// Measures the WAV file at [inputPath].
   Future<RecordingAnalysisModel> analyze(String inputPath);
 
+  /// Every setting of the engine's [preset] by its engine name; empty where the engine does not run.
+  Map<String, double> presetValues(String preset);
+
   /// Enhances [inputPath] into [outputPath] with the engine's [preset] name and [settings].
   ///
   /// [onProgress] is called when every step starts.

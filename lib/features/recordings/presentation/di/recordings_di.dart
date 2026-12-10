@@ -1,6 +1,12 @@
 import 'package:logger/logger.dart';
 import 'package:watch_it/watch_it.dart';
 
+import '../../data/data_sources/enhance_sample_service.dart';
+import '../../data/repositories/enhance_sample_repository_impl.dart';
+import '../../domain/repositories/enhance_sample_repository.dart';
+import '../../domain/use_cases/play_enhance_sample_use_case.dart';
+import '../../domain/use_cases/prepare_enhance_sample_use_case.dart';
+import '../../domain/use_cases/watch_enhance_sample_preparing_use_case.dart';
 import '../../../../core/data/data_sources/local_storage_service.dart';
 import '../../../../core/data/data_sources/system_files_data_source.dart';
 import '../../../../core/presentation/di/core_di.dart';
@@ -55,6 +61,7 @@ void registerAndInitRecordings() {
   di.registerLazySingleton<RecorderDataSource>(RecordRecorderDataSource.new);
   di.registerLazySingleton<AudioPlayerDataSource>(JustAudioPlayerDataSource.new);
   di.registerLazySingleton<Mp3EncoderService>(Mp3EncoderService.new);
+  di.registerLazySingleton<EnhanceSampleService>(EnhanceSampleService.new);
   di.registerLazySingleton<StereoTakeService>(StereoTakeService.new);
 
   // 2. repositories
@@ -68,7 +75,7 @@ void registerAndInitRecordings() {
       songs: di<SongRepository>(),
       logger: di<Logger>(),
     ).init(),
-    dependsOn: <Type>[HiveRecordingService, SongRepository],
+    dependsOn: <Type>[HiveRecordingService, SongRepository, VocalEnhanceRepository],
     dispose: disposeResource,
   );
   di.registerSingletonWithDependencies<RecordingPreferencesRepository>(
@@ -78,6 +85,15 @@ void registerAndInitRecordings() {
   );
   di.registerLazySingleton<PlaybackRepository>(
     () => PlaybackRepositoryImpl(player: di<AudioPlayerDataSource>(), logger: di<Logger>()),
+    dispose: disposeResource,
+  );
+
+  di.registerLazySingleton<EnhanceSampleRepository>(
+    () => EnhanceSampleRepositoryImpl(
+      files: di<EnhanceSampleService>(),
+      engine: di<VocalEnhanceRepository>(),
+      logger: di<Logger>(),
+    ),
     dispose: disposeResource,
   );
 
@@ -107,6 +123,13 @@ void registerAndInitRecordings() {
   di.registerLazySingleton<TogglePlaybackPauseUseCase>(() => TogglePlaybackPauseUseCase(di<PlaybackRepository>()));
   di.registerLazySingleton<StopPlaybackUseCase>(() => StopPlaybackUseCase(di<PlaybackRepository>()));
   di.registerLazySingleton<WatchPlaybackUseCase>(() => WatchPlaybackUseCase(di<PlaybackRepository>()));
+  di.registerLazySingleton<PlayEnhanceSampleUseCase>(() => PlayEnhanceSampleUseCase(di<PlaybackRepository>()));
+  di.registerLazySingleton<PrepareEnhanceSampleUseCase>(
+    () => PrepareEnhanceSampleUseCase(di<EnhanceSampleRepository>()),
+  );
+  di.registerLazySingleton<WatchEnhanceSamplePreparingUseCase>(
+    () => WatchEnhanceSamplePreparingUseCase(di<EnhanceSampleRepository>()),
+  );
   di.registerLazySingleton<WatchRecordingPreferencesUseCase>(
     () => WatchRecordingPreferencesUseCase(di<RecordingPreferencesRepository>()),
   );

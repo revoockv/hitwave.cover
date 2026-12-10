@@ -1,5 +1,8 @@
 import 'package:watch_it/watch_it.dart';
 
+import '../../domain/use_cases/play_enhance_sample_use_case.dart';
+import '../../domain/use_cases/prepare_enhance_sample_use_case.dart';
+import '../../domain/use_cases/watch_enhance_sample_preparing_use_case.dart';
 import '../../domain/use_cases/can_show_recording_in_folder_use_case.dart';
 import '../../domain/use_cases/delete_all_recordings_use_case.dart';
 import '../../domain/use_cases/delete_recording_use_case.dart';
@@ -72,3 +75,12 @@ ListMicrophonesUseCase get listMicrophonesUseCase => di<ListMicrophonesUseCase>(
 
 /// The use case that deletes every take of every song.
 DeleteAllRecordingsUseCase get deleteAllRecordingsUseCase => di<DeleteAllRecordingsUseCase>();
+
+/// The use case that plays the test clip of the enhancement settings.
+PlayEnhanceSampleUseCase get playEnhanceSampleUseCase => di<PlayEnhanceSampleUseCase>();
+
+/// The use case that readies the test clip, enhanced with the current settings when asked.
+PrepareEnhanceSampleUseCase get prepareEnhanceSampleUseCase => di<PrepareEnhanceSampleUseCase>();
+
+/// The use case that tells whether the test clip is being enhanced; call it to get the [ValueListenable].
+WatchEnhanceSamplePreparingUseCase get watchEnhanceSamplePreparingUseCase => di<WatchEnhanceSamplePreparingUseCase>();

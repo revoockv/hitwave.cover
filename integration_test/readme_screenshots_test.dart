@@ -17,6 +17,7 @@ import 'package:hitwave.cover/features/settings/domain/entities/accent_color.dar
 import 'package:hitwave.cover/features/settings/domain/entities/app_settings.dart';
 import 'package:hitwave.cover/features/settings/domain/entities/app_theme_style.dart';
 import 'package:hitwave.cover/features/settings/presentation/di/settings_getters.dart';
+import 'package:hitwave.cover/features/vocal_enhance/presentation/di/vocal_enhance_getters.dart';
 import 'package:hitwave.cover/features/song/domain/entities/lyrics_layout.dart';
 import 'package:hitwave.cover/features/song/domain/entities/song.dart';
 import 'package:hitwave.cover/features/song/presentation/di/song_getters.dart';
@@ -24,6 +25,7 @@ import 'package:hitwave.cover/main.dart' as app;
 import 'demo_data.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'frames.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -44,7 +46,7 @@ void main() {
 
     Future<void> settle() async {
       for (int i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
+        await pumpFrame(tester, const Duration(milliseconds: 50));
       }
     }
 
@@ -67,7 +69,7 @@ void main() {
       settings: AppSettings.initial.copyWith(themeStyle: AppThemeStyle.glassDark),
     );
     // The root widget of the first start still watches the old settings, so it goes before the app starts again.
-    await tester.pumpWidget(const SizedBox());
+    await pumpWidgetFrame(tester, const SizedBox());
     await app.main();
     await settle();
     for (int i = 2; i >= 0; i--) {
@@ -101,6 +103,21 @@ void main() {
     await shot('phone_tuner');
     await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await shot('phone_settings');
+    // The vocal-enhance settings, with one slider moved so the "changed" mark shows.
+    // Dragged step by step: scrollUntilVisible waits for every animation to end, and some never do.
+    for (int i = 0; i < 40 && find.text('Vocal enhancement').evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await settle();
+    }
+    await tester.ensureVisible(find.text('Vocal enhancement'));
+    await settle();
+    await tester.tap(find.text('Vocal enhancement'));
+    await settle();
+    await saveEnhanceOptionsUseCase(watchEnhanceOptionsUseCase().value.withValue('noise_reduction_db', 20));
+    await shot('phone_enhance');
+    await resetEnhanceOptionsUseCase();
+    await tester.pageBack();
+    await settle();
     await tester.pageBack();
     await settle();
 

@@ -14,9 +14,9 @@ Built with Flutter for Android, iOS, macOS, Windows, Linux and the web.
 
 ## Screenshots
 
-| Home                                     | Lyrics                                       | My covers                                       | Statistics                                      | Tuner                                      |
-| ---------------------------------------- | -------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
-| ![Home](docs/screenshots/phone_home.png) | ![Lyrics](docs/screenshots/phone_lyrics.png) | ![My covers](docs/screenshots/phone_covers.png) | ![Statistics](docs/screenshots/phone_stats.png) | ![Tuner](docs/screenshots/phone_tuner.png) |
+| Home | Lyrics | My covers | Statistics | Tuner | Vocal enhancement |
+| --- | --- | --- | --- | --- | --- |
+| ![Home](docs/screenshots/phone_home.png) | ![Lyrics](docs/screenshots/phone_lyrics.png) | ![My covers](docs/screenshots/phone_covers.png) | ![Statistics](docs/screenshots/phone_stats.png) | ![Tuner](docs/screenshots/phone_tuner.png) | ![Vocal enhancement](docs/screenshots/phone_enhance.png) |
 
 ![Home on a wide screen](docs/screenshots/wide_home.png)
 
@@ -52,6 +52,11 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
   ([revoockv_audio_enhance](https://pub.dev/packages/revoockv_audio_enhance)): it removes rumble and steady noise,
   evens out the loudness and, optionally, trims the silence before and after the singing. The
   original and the enhanced take are both kept.
+- **Your own sound**: Settings → Recording → **Vocal enhancement**. Pick a starting point (Natural, Studio,
+  Loudness only, Classic), move the seven main sliders (noise reduction, clarity, brightness, boom, soft “s”,
+  evenness, loudness) or any of the 37 values under **Advanced**, and listen to a test clip as it is and
+  enhanced before you record. New takes and **Enhance again** use these settings; **Reset to default** brings
+  back the original sound.
 - Listen to the takes, share one as MP3 (with a ready caption) or show it in its folder.
 - **My covers**: every take of every song in one list, with search.
 
@@ -85,6 +90,7 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Language**: English (default) or Interslavic (Medžuslovjansky, written in Cyrillic).
 - **Theme**: light or dark glass, light or dark neumorphism.
 - **Accent color**: one of fifteen.
+- **Recording → Vocal enhancement**: how takes are cleaned and mastered, with a test clip (see Recording covers).
 - **Support**: write to the author or open the page of the project on GitHub.
 
 ## Getting started
