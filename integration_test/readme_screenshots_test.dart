@@ -103,7 +103,13 @@ void main() {
     await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await shot('phone_settings');
     // The vocal-enhance settings, with one slider moved so the "changed" mark shows.
-    await tester.scrollUntilVisible(find.text('Vocal enhancement'), 200, scrollable: find.byType(Scrollable).first);
+    // Dragged step by step: scrollUntilVisible waits for every animation to end, and some never do.
+    for (int i = 0; i < 40 && find.text('Vocal enhancement').evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await settle();
+    }
+    await tester.ensureVisible(find.text('Vocal enhancement'));
+    await settle();
     await tester.tap(find.text('Vocal enhancement'));
     await settle();
     await saveEnhanceOptionsUseCase(watchEnhanceOptionsUseCase().value.withValue('noise_reduction_db', 20));
