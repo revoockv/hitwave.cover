@@ -161,7 +161,7 @@ class _Translations$practice$isv extends Translations$practice$en {
 	];
 	@override String get nextMonth => 'Слєдујучи мєсец';
 	@override String get noPracticeThisDay => 'Того дња не было тренинга.';
-	@override String get noPracticeYet => 'Јешче нема тренингов. Отворите пєсњу и притисните «Старт».';
+	@override String get noPracticeYet => 'Јешче нема тренингов. Отворите пєсњу и притискните «Старт».';
 	@override String get previousMonth => 'Прєдходны мєсец';
 	@override String get saveFailed => 'Не удало се схранити тренинг';
 	@override String sessions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n,
@@ -186,7 +186,7 @@ class _Translations$practice$isv extends Translations$practice$en {
 	@override String get week => 'Тыдењ';
 	@override List<String> get weekdayLetters => [
 		'П',
-		'У',
+		'В',
 		'С',
 		'Ч',
 		'П',
@@ -195,11 +195,11 @@ class _Translations$practice$isv extends Translations$practice$en {
 	];
 	@override List<String> get weekdayNames => [
 		'Пон',
-		'Уто',
-		'Сре',
+		'Вто',
+		'Срє',
 		'Чет',
 		'Пет',
-		'Соб',
+		'Суб',
 		'Нед',
 	];
 }
@@ -221,8 +221,8 @@ class _Translations$recordings$isv extends Translations$recordings$en {
 	@override late final _Translations$recordings$failure$isv failure = _Translations$recordings$failure$isv._(_root);
 	@override String get microphoneHint => 'Ако слушалкы сут подкључене к гнєздку, система може записывати из њих. Изберите внутрны микрофон.';
 	@override String get microphoneTitle => 'Микрофон';
-	@override String get noCovers => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притисните «Старт».';
-	@override String get noTakes => 'Јешче нема записов. Означите «Запис» и притисните «Старт».';
+	@override String get noCovers => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притискните «Старт».';
+	@override String get noTakes => 'Јешче нема записов. Означите «Запис» и притискните «Старт».';
 	@override String get notEnhanced => 'Не улєпшено';
 	@override String get original => 'Оригинал';
 	@override String get pause => 'Пауза';
@@ -260,7 +260,7 @@ class _Translations$settings$isv extends Translations$settings$en {
 	@override String get openMailFailed => 'Не удало се отворити поштову апликацију';
 	@override String get openProjectFailed => 'Не удало се отворити страницу пројекта';
 	@override String get project => 'Пројект на GitHub';
-	@override String get projectHint => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу';
+	@override String get projectHint => 'Ако хочете познати вече о пројекту или поддржати јего, отворите јего страницу';
 	@override String get saveFailed => 'Не удало се схранити наставјења';
 	@override String get support => 'Поддржка';
 	@override String get theme => 'Тема';
@@ -325,7 +325,7 @@ class _Translations$song$isv extends Translations$song$en {
 		other: '${n} пєснеј',
 	);
 	@override late final _Translations$song$sort$isv sort = _Translations$song$sort$isv._(_root);
-	@override String get speed => 'Быстрость';
+	@override String get speed => 'Быстрост';
 	@override String get start => 'Старт';
 	@override String get statistics => 'Статистика';
 	@override String get stopRecording => 'Зауставити запис';
@@ -368,7 +368,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String peerStep({required Object device, required Object step}) => '${device}: ${step}';
 	@override String peerStopped({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}';
 	@override String practiceItem({required Object n}) => 'Тренингы: ${n}';
-	@override String get qrHint => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сети Wi‑Fi.';
+	@override String get qrHint => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.';
 	@override String get received => 'Додано ту';
 	@override String get restoredHere => 'Было одстрањено на том устројству';
 	@override String restoredThere({required Object device}) => 'Было одстрањено на «${device}»';
@@ -534,7 +534,7 @@ class _Translations$song$failure$isv extends Translations$song$failure$en {
 	@override String get updateLeadIn => 'Не удало се схранити вступ.';
 	@override String get updateLyrics => 'Не удало се схранити текст.';
 	@override String get updateSong => 'Не удало се обновити пєсњу.';
-	@override String get updateSpeed => 'Не удало се схранити быстрость.';
+	@override String get updateSpeed => 'Не удало се схранити быстрост.';
 }
 
 // Path: song.sort
@@ -546,7 +546,7 @@ class _Translations$song$sort$isv extends Translations$song$sort$en {
 	// Translations
 	@override String get artists => 'Артисти';
 	@override String get covers => 'Каверы';
-	@override String get name => 'А–Ж';
+	@override String get name => 'А–Я';
 	@override String get recent => 'Недавне';
 }
 
@@ -583,11 +583,11 @@ class _Translations$sync$failure$isv extends Translations$sync$failure$en {
 	// Translations
 	@override String get busy => 'Синхронизација уже иде';
 	@override String get cancelled => 'Ануловано';
-	@override String get connect => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сети Wi‑Fi.';
+	@override String get connect => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сєти Wi‑Fi.';
 	@override String get emptyCode => 'Впишите или сканујте код';
 	@override String get host => 'Не удало се начети синхронизацију';
 	@override String get interrupted => 'Синхронизација прєрвала се';
-	@override String get noNetwork => 'Нема свези с сетју. Подкључите се к Wi‑Fi.';
+	@override String get noNetwork => 'Нема свези с сєтју. Подкључите се к Wi‑Fi.';
 	@override String get notACode => 'То не јест код синхронизације Hitwave Cover';
 	@override String get nothingWaits => 'Нема синхронизације, ктора чека на рєшења';
 	@override String get peerStopped => 'Друго устројство зауставило синхронизацију';
@@ -603,7 +603,7 @@ class _Translations$sync$step$isv extends Translations$sync$step$en {
 	@override String get applying => 'Примєњајемо рєшења…';
 	@override String get choosing => 'избира, что дєлати с разликами…';
 	@override String get connecting => 'Подкључајемо се…';
-	@override String downloading({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}';
+	@override String downloading({required Object done, required Object total}) => 'Пријмајемо каверы ${done} из ${total}';
 	@override String get joined => 'подкључило се, обмєњајемо дане…';
 	@override String get merging => 'Сједињајемо дане…';
 	@override String get reading => 'Доставајемо спис пєснеј и каверов…';
@@ -720,7 +720,7 @@ extension on TranslationsIsv {
 			'practice.monthNames.11' => 'Децембр',
 			'practice.nextMonth' => 'Слєдујучи мєсец',
 			'practice.noPracticeThisDay' => 'Того дња не было тренинга.',
-			'practice.noPracticeYet' => 'Јешче нема тренингов. Отворите пєсњу и притисните «Старт».',
+			'practice.noPracticeYet' => 'Јешче нема тренингов. Отворите пєсњу и притискните «Старт».',
 			'practice.previousMonth' => 'Прєдходны мєсец',
 			'practice.saveFailed' => 'Не удало се схранити тренинг',
 			'practice.sessions' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n, one: '${n} тренинг', few: '${n} тренингы', many: '${n} тренингов', other: '${n} тренингов', ), 
@@ -734,18 +734,18 @@ extension on TranslationsIsv {
 			'practice.total' => 'Всего',
 			'practice.week' => 'Тыдењ',
 			'practice.weekdayLetters.0' => 'П',
-			'practice.weekdayLetters.1' => 'У',
+			'practice.weekdayLetters.1' => 'В',
 			'practice.weekdayLetters.2' => 'С',
 			'practice.weekdayLetters.3' => 'Ч',
 			'practice.weekdayLetters.4' => 'П',
 			'practice.weekdayLetters.5' => 'С',
 			'practice.weekdayLetters.6' => 'Н',
 			'practice.weekdayNames.0' => 'Пон',
-			'practice.weekdayNames.1' => 'Уто',
-			'practice.weekdayNames.2' => 'Сре',
+			'practice.weekdayNames.1' => 'Вто',
+			'practice.weekdayNames.2' => 'Срє',
 			'practice.weekdayNames.3' => 'Чет',
 			'practice.weekdayNames.4' => 'Пет',
-			'practice.weekdayNames.5' => 'Соб',
+			'practice.weekdayNames.5' => 'Суб',
 			'practice.weekdayNames.6' => 'Нед',
 			'recordings.captionCopied' => 'Опис скопированы — вставите јего (⌘V) како подпис к фајлу.',
 			'recordings.deleteMessage' => 'Оригинал и улєпшены фајл будут одстрањене с устројства.',
@@ -772,8 +772,8 @@ extension on TranslationsIsv {
 			'recordings.failure.start' => 'Не удало се начети запис',
 			'recordings.microphoneHint' => 'Ако слушалкы сут подкључене к гнєздку, система може записывати из њих. Изберите внутрны микрофон.',
 			'recordings.microphoneTitle' => 'Микрофон',
-			'recordings.noCovers' => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притисните «Старт».',
-			'recordings.noTakes' => 'Јешче нема записов. Означите «Запис» и притисните «Старт».',
+			'recordings.noCovers' => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притискните «Старт».',
+			'recordings.noTakes' => 'Јешче нема записов. Означите «Запис» и притискните «Старт».',
 			'recordings.notEnhanced' => 'Не улєпшено',
 			'recordings.original' => 'Оригинал',
 			'recordings.pause' => 'Пауза',
@@ -816,7 +816,7 @@ extension on TranslationsIsv {
 			'settings.openMailFailed' => 'Не удало се отворити поштову апликацију',
 			'settings.openProjectFailed' => 'Не удало се отворити страницу пројекта',
 			'settings.project' => 'Пројект на GitHub',
-			'settings.projectHint' => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу',
+			'settings.projectHint' => 'Ако хочете познати вече о пројекту или поддржати јего, отворите јего страницу',
 			'settings.saveFailed' => 'Не удало се схранити наставјења',
 			'settings.support' => 'Поддржка',
 			'settings.theme' => 'Тема',
@@ -853,7 +853,7 @@ extension on TranslationsIsv {
 			'song.failure.updateLeadIn' => 'Не удало се схранити вступ.',
 			'song.failure.updateLyrics' => 'Не удало се схранити текст.',
 			'song.failure.updateSong' => 'Не удало се обновити пєсњу.',
-			'song.failure.updateSpeed' => 'Не удало се схранити быстрость.',
+			'song.failure.updateSpeed' => 'Не удало се схранити быстрост.',
 			'song.importQuestion' => 'Пєсње из фајла будут додане к вашим; за пєсњу, ктору уж имате, изберете, что сдєлати. Записы идут само из ZIP-архива.',
 			'song.importSongs' => 'Импортовати',
 			'song.leadIn' => 'Вступ',
@@ -880,9 +880,9 @@ extension on TranslationsIsv {
 			'song.songsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n, one: '${n} пєсња', few: '${n} пєсње', many: '${n} пєснеј', other: '${n} пєснеј', ), 
 			'song.sort.artists' => 'Артисти',
 			'song.sort.covers' => 'Каверы',
-			'song.sort.name' => 'А–Ж',
+			'song.sort.name' => 'А–Я',
 			'song.sort.recent' => 'Недавне',
-			'song.speed' => 'Быстрость',
+			'song.speed' => 'Быстрост',
 			'song.start' => 'Старт',
 			'song.statistics' => 'Статистика',
 			'song.stopRecording' => 'Зауставити запис',
@@ -915,11 +915,11 @@ extension on TranslationsIsv {
 			'sync.done' => 'Готово',
 			'sync.failure.busy' => 'Синхронизација уже иде',
 			'sync.failure.cancelled' => 'Ануловано',
-			'sync.failure.connect' => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сети Wi‑Fi.',
+			'sync.failure.connect' => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сєти Wi‑Fi.',
 			'sync.failure.emptyCode' => 'Впишите или сканујте код',
 			'sync.failure.host' => 'Не удало се начети синхронизацију',
 			'sync.failure.interrupted' => 'Синхронизација прєрвала се',
-			'sync.failure.noNetwork' => 'Нема свези с сетју. Подкључите се к Wi‑Fi.',
+			'sync.failure.noNetwork' => 'Нема свези с сєтју. Подкључите се к Wi‑Fi.',
 			'sync.failure.notACode' => 'То не јест код синхронизације Hitwave Cover',
 			'sync.failure.nothingWaits' => 'Нема синхронизације, ктора чека на рєшења',
 			'sync.failure.peerStopped' => 'Друго устројство зауставило синхронизацију',
@@ -929,7 +929,7 @@ extension on TranslationsIsv {
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}',
 			'sync.practiceItem' => ({required Object n}) => 'Тренингы: ${n}',
-			'sync.qrHint' => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сети Wi‑Fi.',
+			'sync.qrHint' => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.',
 			'sync.received' => 'Додано ту',
 			'sync.restoredHere' => 'Было одстрањено на том устројству',
 			'sync.restoredThere' => ({required Object device}) => 'Было одстрањено на «${device}»',
@@ -945,7 +945,7 @@ extension on TranslationsIsv {
 			'sync.step.applying' => 'Примєњајемо рєшења…',
 			'sync.step.choosing' => 'избира, что дєлати с разликами…',
 			'sync.step.connecting' => 'Подкључајемо се…',
-			'sync.step.downloading' => ({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}',
+			'sync.step.downloading' => ({required Object done, required Object total}) => 'Пријмајемо каверы ${done} из ${total}',
 			'sync.step.joined' => 'подкључило се, обмєњајемо дане…',
 			'sync.step.merging' => 'Сједињајемо дане…',
 			'sync.step.reading' => 'Доставајемо спис пєснеј и каверов…',
