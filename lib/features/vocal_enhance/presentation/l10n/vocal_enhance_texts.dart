@@ -131,7 +131,8 @@ extension EnhanceControlText on EnhanceControl {
 
   /// [value] with its unit, as the slider shows it (`+3.5 dB`, `250 Hz`, `10.5 kHz`, `15 ms`, `2.5:1`).
   String valueText(double value) => switch (unit) {
-    EnhanceUnit.decibels => '${value > 0 ? _plus : _empty}${_number(value, 1)}$_decibels',
+    // A plus only where the value can also be negative: a cut or a boost, not an amount.
+    EnhanceUnit.decibels => '${value > 0 && min < 0 ? _plus : _empty}${_number(value, 1)}$_decibels',
     EnhanceUnit.hertz => value >= _kilo ? '${_number(value / _kilo, 1)}$_kilohertz' : '${_number(value, 0)}$_hertz',
     EnhanceUnit.seconds =>
       value < _millisecondsUntil ? '${_number(value * _kilo, 1)}$_milliseconds' : '${_number(value, 2)}$_seconds',

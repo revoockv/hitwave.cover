@@ -17,6 +17,7 @@ import 'package:hitwave.cover/features/settings/domain/entities/accent_color.dar
 import 'package:hitwave.cover/features/settings/domain/entities/app_settings.dart';
 import 'package:hitwave.cover/features/settings/domain/entities/app_theme_style.dart';
 import 'package:hitwave.cover/features/settings/presentation/di/settings_getters.dart';
+import 'package:hitwave.cover/features/vocal_enhance/presentation/di/vocal_enhance_getters.dart';
 import 'package:hitwave.cover/features/song/domain/entities/lyrics_layout.dart';
 import 'package:hitwave.cover/features/song/domain/entities/song.dart';
 import 'package:hitwave.cover/features/song/presentation/di/song_getters.dart';
@@ -101,6 +102,15 @@ void main() {
     await shot('phone_tuner');
     await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await shot('phone_settings');
+    // The vocal-enhance settings, with one slider moved so the "changed" mark shows.
+    await tester.scrollUntilVisible(find.text('Vocal enhancement'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Vocal enhancement'));
+    await settle();
+    await saveEnhanceOptionsUseCase(watchEnhanceOptionsUseCase().value.withValue('noise_reduction_db', 20));
+    await shot('phone_enhance');
+    await resetEnhanceOptionsUseCase();
+    await tester.pageBack();
+    await settle();
     await tester.pageBack();
     await settle();
 

@@ -443,7 +443,7 @@ class _Translations$enhance$isv extends Translations$enhance$en {
 	@override late final _Translations$enhance$presets$isv presets = _Translations$enhance$presets$isv._(_root);
 	@override String get main => 'Главне';
 	@override String get changed => 'измєнено';
-	@override String get advanced => 'Подробно';
+	@override String get advanced => 'Подробне';
 	@override String get advancedHint => 'Все наставјења, крок по кроку';
 	@override late final _Translations$enhance$stages$isv stages = _Translations$enhance$stages$isv._(_root);
 	@override late final _Translations$enhance$controls$isv controls = _Translations$enhance$controls$isv._(_root);
@@ -737,10 +737,10 @@ class _Translations$enhance$controls$isv extends Translations$enhance$controls$e
 	@override String get deEssHigh => '«С»: честота до';
 	@override String get deEssAboveVoice => '«С»: чутливост';
 	@override String get deEssAttack => '«С»: атака';
-	@override String get deEssRelease => '«С»: изпушчење';
+	@override String get deEssRelease => '«С»: спад';
 	@override String get compressionThreshold => 'Праг';
 	@override String get compressionAttack => 'Атака';
-	@override String get compressionRelease => 'Изпушчење';
+	@override String get compressionRelease => 'Спад';
 	@override String get compressionKnee => 'Меккост прага';
 	@override String get expanderRatio => 'Утишење пауз';
 	@override String get expanderBelow => 'Работаје под гласом на';
@@ -752,7 +752,7 @@ class _Translations$enhance$controls$isv extends Translations$enhance$controls$e
 	@override String get monoWidthHigh => 'Ширина: честота до';
 	@override String get maxGain => 'Највече усиљење тихого записа';
 	@override String get truePeak => 'Строп врхов';
-	@override String get limiterRelease => 'Ограничење: изпушчење';
+	@override String get limiterRelease => 'Ограничење: спад';
 	@override String get limiterLookahead => 'Ограничење: гледање напрєд';
 	@override String get limiterMakeupMax => 'Највече усиљење по ограничењу';
 	@override String get trimPadding => 'Тишина оставјена около';
@@ -1189,7 +1189,7 @@ extension on TranslationsIsv {
 			'enhance.presets.classic.hint' => 'Први звук апликације: постојанны тон и силнєјше изравњање.',
 			'enhance.main' => 'Главне',
 			'enhance.changed' => 'измєнено',
-			'enhance.advanced' => 'Подробно',
+			'enhance.advanced' => 'Подробне',
 			'enhance.advancedHint' => 'Все наставјења, крок по кроку',
 			'enhance.stages.cleanup' => 'Очишчење',
 			'enhance.stages.tone' => 'Тон',
@@ -1219,10 +1219,10 @@ extension on TranslationsIsv {
 			'enhance.controls.deEssHigh' => '«С»: честота до',
 			'enhance.controls.deEssAboveVoice' => '«С»: чутливост',
 			'enhance.controls.deEssAttack' => '«С»: атака',
-			'enhance.controls.deEssRelease' => '«С»: изпушчење',
+			'enhance.controls.deEssRelease' => '«С»: спад',
 			'enhance.controls.compressionThreshold' => 'Праг',
 			'enhance.controls.compressionAttack' => 'Атака',
-			'enhance.controls.compressionRelease' => 'Изпушчење',
+			'enhance.controls.compressionRelease' => 'Спад',
 			'enhance.controls.compressionKnee' => 'Меккост прага',
 			'enhance.controls.expanderRatio' => 'Утишење пауз',
 			'enhance.controls.expanderBelow' => 'Работаје под гласом на',
@@ -1234,7 +1234,7 @@ extension on TranslationsIsv {
 			'enhance.controls.monoWidthHigh' => 'Ширина: честота до',
 			'enhance.controls.maxGain' => 'Највече усиљење тихого записа',
 			'enhance.controls.truePeak' => 'Строп врхов',
-			'enhance.controls.limiterRelease' => 'Ограничење: изпушчење',
+			'enhance.controls.limiterRelease' => 'Ограничење: спад',
 			'enhance.controls.limiterLookahead' => 'Ограничење: гледање напрєд',
 			'enhance.controls.limiterMakeupMax' => 'Највече усиљење по ограничењу',
 			'enhance.controls.trimPadding' => 'Тишина оставјена около',
