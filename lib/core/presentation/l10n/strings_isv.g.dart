@@ -257,6 +257,7 @@ class _Translations$settings$isv extends Translations$settings$en {
 	@override late final _Translations$settings$colors$isv colors = _Translations$settings$colors$isv._(_root);
 	@override String get data => 'Дане';
 	@override String get language => 'Језык';
+	@override String get recording => 'Запис';
 	@override String get open => 'Наставјења';
 	@override String get openMailFailed => 'Не удало се отворити поштову апликацију';
 	@override String get openProjectFailed => 'Не удало се отворити страницу пројекта';
@@ -999,6 +1000,7 @@ extension on TranslationsIsv {
 			'settings.colors.violet' => 'Фиолетова',
 			'settings.data' => 'Дане',
 			'settings.language' => 'Језык',
+			'settings.recording' => 'Запис',
 			'settings.open' => 'Наставјења',
 			'settings.openMailFailed' => 'Не удало се отворити поштову апликацију',
 			'settings.openProjectFailed' => 'Не удало се отворити страницу пројекта',

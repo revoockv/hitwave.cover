@@ -100,13 +100,15 @@ final class SettingsPage extends WatchingWidget {
             labelOf: t.languageLabel,
             onSelected: (AppLanguage language) => _onLanguageSelected(context, language),
           ),
-          if (!kIsWeb)
+          if (!kIsWeb) ...<Widget>[
+            ListTile(title: Text(t.settings.recording, style: sectionStyle)),
             ListTile(
               leading: const Icon(Icons.graphic_eq),
               title: Text(t.enhance.open),
               subtitle: Text(t.enhance.openHint),
               onTap: () => _onEnhanceSettingsPressed(context),
             ),
+          ],
           ListTile(title: Text(t.settings.data, style: sectionStyle)),
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),

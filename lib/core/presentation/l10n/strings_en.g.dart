@@ -433,6 +433,9 @@ class Translations$settings$en {
 	/// en: 'Language'
 	String get language => 'Language';
 
+	/// en: 'Recording'
+	String get recording => 'Recording';
+
 	/// en: 'Settings'
 	String get open => 'Settings';
 
@@ -1766,6 +1769,7 @@ extension on Translations {
 			'settings.colors.violet' => 'Violet',
 			'settings.data' => 'Data',
 			'settings.language' => 'Language',
+			'settings.recording' => 'Recording',
 			'settings.open' => 'Settings',
 			'settings.openMailFailed' => 'Could not open the mail app',
 			'settings.openProjectFailed' => 'Could not open the project page',
