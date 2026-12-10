@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitwave.cover/core/data/data_sources/local_storage_service.dart';
 import 'package:hitwave.cover/core/domain/entities/result.dart';
@@ -19,6 +19,7 @@ import 'package:hitwave.cover/features/recordings/domain/entities/recording.dart
 import 'package:hitwave.cover/features/recordings/domain/entities/recording_status.dart';
 import 'package:hitwave.cover/features/song/domain/entities/song_id_change.dart';
 import 'package:hitwave.cover/features/song/domain/repositories/song_repository.dart';
+import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_options.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_preset.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_progress.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_report.dart';
@@ -97,6 +98,21 @@ final class FakeEngine implements VocalEnhanceRepository {
   /// Called when an enhancement starts, before it is done.
   void Function()? onEnhance;
 
+  /// The options the user saved.
+  final ValueNotifier<EnhanceOptions> options = ValueNotifier<EnhanceOptions>(EnhanceOptions.initial);
+
+  /// The preset and the changes of every enhancement.
+  final List<(EnhancePreset, List<EnhanceSetting>)> applied = <(EnhancePreset, List<EnhanceSetting>)>[];
+
+  @override
+  ValueListenable<EnhanceOptions> watchOptions() => options;
+
+  @override
+  Future<Result<void, VocalEnhanceFailure>> saveOptions(EnhanceOptions value) async {
+    options.value = value;
+    return Result.ok;
+  }
+
   @override
   ValueListenable<EnhanceProgress?> watchProgress() => throw UnimplementedError();
 
@@ -114,6 +130,7 @@ final class FakeEngine implements VocalEnhanceRepository {
     required List<EnhanceSetting> settings,
   }) async {
     trims.add(trimSilence);
+    applied.add((preset, settings));
     onEnhance?.call();
     if (crashing.any(inputPath.contains)) throw StateError('engine crashed');
     if (failing) return const Result.failure(VocalEnhanceFailure.enhance);
@@ -477,5 +494,21 @@ void main() {
     expect(opened.json, '{"songs":[]}');
     expect(File('${opened.extractedFolder}/recordings/a_raw.wav').readAsBytesSync(), take.readAsBytesSync());
     await archive.deleteFolder(opened.extractedFolder!);
+  });
+
+  test('a take is enhanced with the options saved in the settings', () async {
+    final Recording first = await record('song-1');
+    engine.options.value = const EnhanceOptions(
+      preset: EnhancePreset.studio,
+      changes: <EnhanceSetting>[EnhanceSetting('air_db', 3)],
+      presetValues: <EnhanceSetting>[],
+    );
+    await repository.enhanceAgain(recordingId: first.id, trimSilence: true);
+    await settle();
+
+    expect(engine.applied.first.$1, EnhancePreset.natural);
+    expect(engine.applied.first.$2, isEmpty);
+    expect(engine.applied.last.$1, EnhancePreset.studio);
+    expect(engine.applied.last.$2, const <EnhanceSetting>[EnhanceSetting('air_db', 3)]);
   });
 }

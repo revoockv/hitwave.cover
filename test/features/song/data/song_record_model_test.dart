@@ -51,21 +51,24 @@ void main() {
   });
 
   test('cover counts answer per song, 0 for a song without covers', () {
-    Recording take(String id, String songId) =>
-        Recording(
-          id: id,
-          songId: songId,
-          recordedAt: DateTime(2026),
-          durationSeconds: 1,
-          rawPath: '/$id.wav',
-          enhancedPath: null,
-          keptFromSeconds: 0,
-          keptToSeconds: null,
-          status: RecordingStatus.recorded,
-          enhanceFailure: null,
-        );
+    Recording take(String id, String songId) => Recording(
+      id: id,
+      songId: songId,
+      recordedAt: DateTime(2026),
+      durationSeconds: 1,
+      rawPath: '/$id.wav',
+      enhancedPath: null,
+      keptFromSeconds: 0,
+      keptToSeconds: null,
+      status: RecordingStatus.recorded,
+      enhanceFailure: null,
+    );
 
-    final CoverCounts counts = CoverCounts.fromRecordings(<Recording>[take('r1', 's1'), take('r2', 's1'), take('r3', 's2')]);
+    final CoverCounts counts = CoverCounts.fromRecordings(<Recording>[
+      take('r1', 's1'),
+      take('r2', 's1'),
+      take('r3', 's2'),
+    ]);
 
     expect(counts.of('s1'), 2);
     expect(counts.of('s2'), 1);

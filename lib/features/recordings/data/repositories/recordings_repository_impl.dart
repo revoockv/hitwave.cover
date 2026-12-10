@@ -9,7 +9,7 @@ import '../../../../core/domain/entities/disposable_resource.dart';
 import '../../../../core/domain/entities/result.dart';
 import '../../../song/domain/entities/song_id_change.dart';
 import '../../../song/domain/repositories/song_repository.dart';
-import '../../../vocal_enhance/domain/entities/enhance_preset.dart';
+import '../../../vocal_enhance/domain/entities/enhance_options.dart';
 import '../../../vocal_enhance/domain/entities/enhance_report.dart';
 import '../../../vocal_enhance/domain/repositories/vocal_enhance_repository.dart';
 import '../../domain/entities/imported_recording.dart';
@@ -26,7 +26,6 @@ import '../models/recording_model.dart';
 import '../../../vocal_enhance/domain/entities/vocal_enhance_failure.dart';
 import '../../domain/entities/enhance_failure.dart';
 import '../../domain/entities/recordings_failure.dart';
-import '../../../vocal_enhance/domain/entities/enhance_setting.dart';
 
 /// [RecordingsRepository] on the microphone, the Hive library and the audio engine.
 ///
@@ -390,15 +389,16 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     final File oldMp3 = File(Mp3EncoderService.mp3PathOf(_store.enhancedPathOf(id)));
     if (await oldMp3.exists()) await oldMp3.delete();
     final Result<EnhanceReport, VocalEnhanceFailure> result;
+    final EnhanceOptions options = _engine.watchOptions().value;
     _enhancingId.value = id;
     try {
       result = await _engine.enhanceRecording(
         inputPath: _store.rawPathOf(id),
         outputPath: _store.enhancedPathOf(id),
-        preset: EnhancePreset.natural,
+        preset: options.preset,
         roomToneSeconds: null,
         trimSilence: model.trimSilence,
-        settings: const <EnhanceSetting>[],
+        settings: options.changes,
       );
     } finally {
       _enhancingId.value = null;

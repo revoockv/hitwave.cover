@@ -22,6 +22,7 @@ import '../../../practice/presentation/di/practice_getters.dart';
 import '../../../practice/presentation/l10n/practice_texts.dart';
 import '../../../recordings/domain/entities/recordings_failure.dart';
 import '../../../recordings/presentation/di/recordings_getters.dart';
+import '../../../recordings/presentation/pages/enhance_settings_page.dart';
 import '../../../recordings/presentation/l10n/recordings_texts.dart';
 import '../../../song/domain/entities/song_failure.dart';
 import '../../../song/presentation/di/song_getters.dart';
@@ -99,6 +100,13 @@ final class SettingsPage extends WatchingWidget {
             labelOf: t.languageLabel,
             onSelected: (AppLanguage language) => _onLanguageSelected(context, language),
           ),
+          if (!kIsWeb)
+            ListTile(
+              leading: const Icon(Icons.graphic_eq),
+              title: Text(t.enhance.open),
+              subtitle: Text(t.enhance.openHint),
+              onTap: () => _onEnhanceSettingsPressed(context),
+            ),
           ListTile(title: Text(t.settings.data, style: sectionStyle)),
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),
@@ -259,6 +267,10 @@ final class SettingsPage extends WatchingWidget {
 
   void _onSyncPressed(BuildContext context) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext context) => const SyncPage()));
+  }
+
+  void _onEnhanceSettingsPressed(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext context) => const EnhanceSettingsPage()));
   }
 
   Future<void> _onSupportLinkPressed(BuildContext context, SupportLink link) async {

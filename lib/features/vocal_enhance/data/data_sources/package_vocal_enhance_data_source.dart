@@ -38,6 +38,9 @@ final class PackageVocalEnhanceDataSource implements VocalEnhanceDataSource, Dis
   }
 
   @override
+  Map<String, double> presetValues(String preset) => _settingsMap(_presetOf(preset));
+
+  @override
   Future<EnhanceReportModel> enhance({
     required String inputPath,
     required String outputPath,
@@ -145,13 +148,7 @@ final class PackageVocalEnhanceDataSource implements VocalEnhanceDataSource, Dis
   /// Whatever the preset, a one-channel take always comes out as mono-compatible pseudo-stereo:
   /// most microphones (laptops, most phones) give a single channel.
   static audio.EnhanceSettings _settingsOf(String preset, Map<String, double> overrides) {
-    final audio.EnhanceSettings base = switch (preset) {
-      _studioPreset => audio.EnhancePreset.studio.settings,
-      _loudnessPreset => audio.EnhancePreset.loudnessOnly.settings,
-      _classicPreset => audio.EnhancePreset.classic.settings,
-      _ => audio.EnhancePreset.natural.settings,
-    };
-    final Map<String, double> current = _settingsMap(base)
+    final Map<String, double> current = _settingsMap(_presetOf(preset))
       ..addAll(overrides)
       ..[_Key.widenMono] = 1;
     double value(String key) => current[key]!;
@@ -206,6 +203,14 @@ final class PackageVocalEnhanceDataSource implements VocalEnhanceDataSource, Dis
       trimFadeSeconds: value(_Key.trimFadeS),
     );
   }
+
+  /// The settings of the engine's [preset] name; an unknown name is the natural preset.
+  static audio.EnhanceSettings _presetOf(String preset) => switch (preset) {
+    _studioPreset => audio.EnhancePreset.studio.settings,
+    _loudnessPreset => audio.EnhancePreset.loudnessOnly.settings,
+    _classicPreset => audio.EnhancePreset.classic.settings,
+    _ => audio.EnhancePreset.natural.settings,
+  };
 
   /// [settings] under the engine's names, as the report lists them.
   static Map<String, double> _settingsMap(audio.EnhanceSettings settings) => <String, double>{

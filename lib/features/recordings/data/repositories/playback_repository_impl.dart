@@ -6,6 +6,7 @@ import 'package:logger/logger.dart';
 import '../../../../core/domain/entities/disposable_resource.dart';
 import '../../../../core/domain/entities/result.dart';
 import '../../domain/entities/playback_state.dart';
+import '../../domain/entities/enhance_sample.dart';
 import '../../domain/entities/recording.dart';
 import '../../domain/entities/recording_version.dart';
 import '../../domain/repositories/playback_repository.dart';
@@ -51,29 +52,55 @@ final class PlaybackRepositoryImpl implements PlaybackRepository, DisposableReso
   ValueListenable<PlaybackState> watchPlayback() => _state;
 
   @override
-  Future<Result<void, RecordingsFailure>> play({
-    required Recording recording,
+  Future<Result<void, RecordingsFailure>> play({required Recording recording, required RecordingVersion version}) =>
+      _play(
+        id: recording.id,
+        rawPath: recording.rawPath,
+        enhancedPath: recording.enhancedPath,
+        keptFromSeconds: recording.keptFromSeconds,
+        keptToSeconds: recording.keptToSeconds,
+        version: version,
+      );
+
+  @override
+  Future<Result<void, RecordingsFailure>> playSample({
+    required EnhanceSample sample,
+    required RecordingVersion version,
+  }) => _play(
+    id: EnhanceSample.id,
+    rawPath: sample.rawPath,
+    enhancedPath: sample.enhancedPath,
+    keptFromSeconds: sample.keptFromSeconds,
+    keptToSeconds: sample.keptToSeconds,
+    version: version,
+  );
+
+  Future<Result<void, RecordingsFailure>> _play({
+    required String id,
+    required String rawPath,
+    required String? enhancedPath,
+    required double keptFromSeconds,
+    required double? keptToSeconds,
     required RecordingVersion version,
   }) async {
-    final String? enhanced = recording.enhancedPath;
-    final bool playEnhanced = version == RecordingVersion.enhanced && enhanced != null;
+    final bool playEnhanced = version == RecordingVersion.enhanced && enhancedPath != null;
     try {
       final Duration duration = playEnhanced
-          ? await _player.open(enhanced)
+          ? await _player.open(enhancedPath)
           : await _player.open(
-              recording.rawPath,
-              start: _duration(recording.keptFromSeconds),
-              end: recording.keptToSeconds == null ? null : _duration(recording.keptToSeconds!),
+              rawPath,
+              start: _duration(keptFromSeconds),
+              end: keptToSeconds == null ? null : _duration(keptToSeconds),
             );
       _state.value = PlaybackState(
-        recordingId: recording.id,
+        recordingId: id,
         version: playEnhanced ? RecordingVersion.enhanced : RecordingVersion.original,
         isPlaying: true,
         position: Duration.zero,
         duration: duration,
       );
       await _player.play();
-      _logger.i('$_playLog$_successLog${recording.id}');
+      _logger.i('$_playLog$_successLog$id');
       return Result.ok;
     } on Exception catch (e) {
       _logger.e('$_playLog$_failureLog$e');

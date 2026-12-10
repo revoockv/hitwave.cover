@@ -102,6 +102,11 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
+  # The test clip of the vocal-enhance settings: a voice made on this machine with the OmniVoice speech model, with
+  # room noise, mains hum, boom and sharp "s" sounds added, so every slider has something to change.
+  assets:
+    - assets/audio/enhance_sample.wav
+
   # Fixed-width font of the tablatures in the lyrics (Apache License 2.0).
   fonts:
     - family: RobotoMono
