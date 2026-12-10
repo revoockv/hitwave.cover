@@ -23,6 +23,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'demo_data.dart';
+import 'frames.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +52,7 @@ void main() {
 
     Future<void> settle() async {
       for (int i = 0; i < 24; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
+        await pumpFrame(tester, const Duration(milliseconds: 50));
       }
     }
 
@@ -98,7 +99,7 @@ void main() {
     await app.main();
     await settle();
     await seedDemoData(storage: storage, settings: AppSettings.initial, sessionSeconds: 5 * 3600);
-    await tester.pumpWidget(const SizedBox());
+    await pumpWidgetFrame(tester, const SizedBox());
     await app.main();
     await settle();
 

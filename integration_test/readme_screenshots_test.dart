@@ -25,6 +25,7 @@ import 'package:hitwave.cover/main.dart' as app;
 import 'demo_data.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
+import 'frames.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +46,7 @@ void main() {
 
     Future<void> settle() async {
       for (int i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
+        await pumpFrame(tester, const Duration(milliseconds: 50));
       }
     }
 
@@ -68,7 +69,7 @@ void main() {
       settings: AppSettings.initial.copyWith(themeStyle: AppThemeStyle.glassDark),
     );
     // The root widget of the first start still watches the old settings, so it goes before the app starts again.
-    await tester.pumpWidget(const SizedBox());
+    await pumpWidgetFrame(tester, const SizedBox());
     await app.main();
     await settle();
     for (int i = 2; i >= 0; i--) {
