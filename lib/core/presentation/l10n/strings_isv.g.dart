@@ -50,6 +50,7 @@ class TranslationsIsv extends Translations with BaseTranslations<AppLocale, Tran
 	@override late final _Translations$sync$isv sync = _Translations$sync$isv._(_root);
 	@override late final _Translations$tuner$isv tuner = _Translations$tuner$isv._(_root);
 	@override late final _Translations$vocalEnhance$isv vocalEnhance = _Translations$vocalEnhance$isv._(_root);
+	@override late final _Translations$enhance$isv enhance = _Translations$enhance$isv._(_root);
 }
 
 // Path: backup
@@ -161,7 +162,7 @@ class _Translations$practice$isv extends Translations$practice$en {
 	];
 	@override String get nextMonth => 'Слєдујучи мєсец';
 	@override String get noPracticeThisDay => 'Того дња не было тренинга.';
-	@override String get noPracticeYet => 'Јешче нема тренингов. Отворите пєсњу и притисните «Старт».';
+	@override String get noPracticeYet => 'Јешче нема тренингов. Отворите пєсњу и притискните «Старт».';
 	@override String get previousMonth => 'Прєдходны мєсец';
 	@override String get saveFailed => 'Не удало се схранити тренинг';
 	@override String sessions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n,
@@ -186,7 +187,7 @@ class _Translations$practice$isv extends Translations$practice$en {
 	@override String get week => 'Тыдењ';
 	@override List<String> get weekdayLetters => [
 		'П',
-		'У',
+		'В',
 		'С',
 		'Ч',
 		'П',
@@ -195,11 +196,11 @@ class _Translations$practice$isv extends Translations$practice$en {
 	];
 	@override List<String> get weekdayNames => [
 		'Пон',
-		'Уто',
-		'Сре',
+		'Вто',
+		'Срє',
 		'Чет',
 		'Пет',
-		'Соб',
+		'Суб',
 		'Нед',
 	];
 }
@@ -221,8 +222,8 @@ class _Translations$recordings$isv extends Translations$recordings$en {
 	@override late final _Translations$recordings$failure$isv failure = _Translations$recordings$failure$isv._(_root);
 	@override String get microphoneHint => 'Ако слушалкы сут подкључене к гнєздку, система може записывати из њих. Изберите внутрны микрофон.';
 	@override String get microphoneTitle => 'Микрофон';
-	@override String get noCovers => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притисните «Старт».';
-	@override String get noTakes => 'Јешче нема записов. Означите «Запис» и притисните «Старт».';
+	@override String get noCovers => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притискните «Старт».';
+	@override String get noTakes => 'Јешче нема записов. Означите «Запис» и притискните «Старт».';
 	@override String get notEnhanced => 'Не улєпшено';
 	@override String get original => 'Оригинал';
 	@override String get pause => 'Пауза';
@@ -256,11 +257,12 @@ class _Translations$settings$isv extends Translations$settings$en {
 	@override late final _Translations$settings$colors$isv colors = _Translations$settings$colors$isv._(_root);
 	@override String get data => 'Дане';
 	@override String get language => 'Језык';
+	@override String get recording => 'Запис';
 	@override String get open => 'Наставјења';
 	@override String get openMailFailed => 'Не удало се отворити поштову апликацију';
 	@override String get openProjectFailed => 'Не удало се отворити страницу пројекта';
 	@override String get project => 'Пројект на GitHub';
-	@override String get projectHint => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу';
+	@override String get projectHint => 'Ако хочете познати вече о пројекту или поддржати јего, отворите јего страницу';
 	@override String get saveFailed => 'Не удало се схранити наставјења';
 	@override String get support => 'Поддржка';
 	@override String get theme => 'Тема';
@@ -325,7 +327,7 @@ class _Translations$song$isv extends Translations$song$en {
 		other: '${n} пєснеј',
 	);
 	@override late final _Translations$song$sort$isv sort = _Translations$song$sort$isv._(_root);
-	@override String get speed => 'Быстрость';
+	@override String get speed => 'Быстрост';
 	@override String get start => 'Старт';
 	@override String get statistics => 'Статистика';
 	@override String get stopRecording => 'Зауставити запис';
@@ -368,7 +370,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String peerStep({required Object device, required Object step}) => '${device}: ${step}';
 	@override String peerStopped({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}';
 	@override String practiceItem({required Object n}) => 'Тренингы: ${n}';
-	@override String get qrHint => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сети Wi‑Fi.';
+	@override String get qrHint => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.';
 	@override String get received => 'Додано ту';
 	@override String get restoredHere => 'Было одстрањено на том устројству';
 	@override String restoredThere({required Object device}) => 'Было одстрањено на «${device}»';
@@ -421,6 +423,32 @@ class _Translations$vocalEnhance$isv extends Translations$vocalEnhance$en {
 
 	// Translations
 	@override late final _Translations$vocalEnhance$failure$isv failure = _Translations$vocalEnhance$failure$isv._(_root);
+}
+
+// Path: enhance
+class _Translations$enhance$isv extends Translations$enhance$en {
+	_Translations$enhance$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Улєпшење гласа';
+	@override String get open => 'Улєпшење гласа';
+	@override String get openHint => 'Како записы сут очишчене и улєпшене; послушајте приклад';
+	@override String get reset => 'Вратити прєдуставјења';
+	@override String get resetDone => 'Вратено к прєдуставјењам';
+	@override String get appliesHint => 'Нове записы и «Улєпшити јешче раз» користајут те наставјења.';
+	@override String get preset => 'Одправны пункт';
+	@override String get presetHint => 'Избор врати все к јего наставјењам.';
+	@override late final _Translations$enhance$presets$isv presets = _Translations$enhance$presets$isv._(_root);
+	@override String get main => 'Главне';
+	@override String get changed => 'измєнено';
+	@override String get advanced => 'Подробне';
+	@override String get advancedHint => 'Все наставјења, крок по кроку';
+	@override late final _Translations$enhance$stages$isv stages = _Translations$enhance$stages$isv._(_root);
+	@override late final _Translations$enhance$controls$isv controls = _Translations$enhance$controls$isv._(_root);
+	@override late final _Translations$enhance$hints$isv hints = _Translations$enhance$hints$isv._(_root);
+	@override late final _Translations$enhance$sample$isv sample = _Translations$enhance$sample$isv._(_root);
 }
 
 // Path: backup.failure
@@ -479,6 +507,7 @@ class _Translations$recordings$failure$isv extends Translations$recordings$failu
 	@override String get share => 'Не удало се послати запис';
 	@override String get showInFolder => 'Не удало се отворити папку';
 	@override String get start => 'Не удало се начети запис';
+	@override String get enhanceSample => 'Не удало се приправити приклад';
 }
 
 // Path: settings.colors
@@ -534,7 +563,7 @@ class _Translations$song$failure$isv extends Translations$song$failure$en {
 	@override String get updateLeadIn => 'Не удало се схранити вступ.';
 	@override String get updateLyrics => 'Не удало се схранити текст.';
 	@override String get updateSong => 'Не удало се обновити пєсњу.';
-	@override String get updateSpeed => 'Не удало се схранити быстрость.';
+	@override String get updateSpeed => 'Не удало се схранити быстрост.';
 }
 
 // Path: song.sort
@@ -546,7 +575,7 @@ class _Translations$song$sort$isv extends Translations$song$sort$en {
 	// Translations
 	@override String get artists => 'Артисти';
 	@override String get covers => 'Каверы';
-	@override String get name => 'А–Ж';
+	@override String get name => 'А–Я';
 	@override String get recent => 'Недавне';
 }
 
@@ -583,11 +612,11 @@ class _Translations$sync$failure$isv extends Translations$sync$failure$en {
 	// Translations
 	@override String get busy => 'Синхронизација уже иде';
 	@override String get cancelled => 'Ануловано';
-	@override String get connect => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сети Wi‑Fi.';
+	@override String get connect => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сєти Wi‑Fi.';
 	@override String get emptyCode => 'Впишите или сканујте код';
 	@override String get host => 'Не удало се начети синхронизацију';
 	@override String get interrupted => 'Синхронизација прєрвала се';
-	@override String get noNetwork => 'Нема свези с сетју. Подкључите се к Wi‑Fi.';
+	@override String get noNetwork => 'Нема свези с сєтју. Подкључите се к Wi‑Fi.';
 	@override String get notACode => 'То не јест код синхронизације Hitwave Cover';
 	@override String get nothingWaits => 'Нема синхронизације, ктора чека на рєшења';
 	@override String get peerStopped => 'Друго устројство зауставило синхронизацију';
@@ -603,7 +632,7 @@ class _Translations$sync$step$isv extends Translations$sync$step$en {
 	@override String get applying => 'Примєњајемо рєшења…';
 	@override String get choosing => 'избира, что дєлати с разликами…';
 	@override String get connecting => 'Подкључајемо се…';
-	@override String downloading({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}';
+	@override String downloading({required Object done, required Object total}) => 'Пријмајемо каверы ${done} из ${total}';
 	@override String get joined => 'подкључило се, обмєњајемо дане…';
 	@override String get merging => 'Сједињајемо дане…';
 	@override String get reading => 'Доставајемо спис пєснеј и каверов…';
@@ -648,6 +677,164 @@ class _Translations$vocalEnhance$failure$isv extends Translations$vocalEnhance$f
 	@override String get notWav => 'Улєпшены запис мора быти фајлом .wav';
 	@override String get samePath => 'Улєпшены запис мора быти оддєлным фајлом';
 	@override String get unavailable => 'Улєпшење звука не јест доступно на тој платформє';
+	@override String get saveOptions => 'Не удало се схранити наставјења улєпшења';
+}
+
+// Path: enhance.presets
+class _Translations$enhance$presets$isv extends Translations$enhance$presets$en {
+	_Translations$enhance$presets$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$enhance$presets$natural$isv natural = _Translations$enhance$presets$natural$isv._(_root);
+	@override late final _Translations$enhance$presets$studio$isv studio = _Translations$enhance$presets$studio$isv._(_root);
+	@override late final _Translations$enhance$presets$loudness$isv loudness = _Translations$enhance$presets$loudness$isv._(_root);
+	@override late final _Translations$enhance$presets$classic$isv classic = _Translations$enhance$presets$classic$isv._(_root);
+}
+
+// Path: enhance.stages
+class _Translations$enhance$stages$isv extends Translations$enhance$stages$en {
+	_Translations$enhance$stages$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get cleanup => 'Очишчење';
+	@override String get tone => 'Тон';
+	@override String get deEsser => 'Звукы «с»';
+	@override String get compressor => 'Изравњање';
+	@override String get expander => 'Паузы';
+	@override String get width => 'Ширина звука';
+	@override String get loudness => 'Гласност и ограничење';
+	@override String get trim => 'Одрєзање тишины';
+}
+
+// Path: enhance.controls
+class _Translations$enhance$controls$isv extends Translations$enhance$controls$en {
+	_Translations$enhance$controls$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get noiseReduction => 'Снижење шума';
+	@override String get clarity => 'Јасност';
+	@override String get brightness => 'Блєск';
+	@override String get boom => 'Низкы тон';
+	@override String get sibilance => 'Смекчење «с»';
+	@override String get evenness => 'Изравњање';
+	@override String get loudness => 'Гласност';
+	@override String get highPass => 'Филтр низкого шума';
+	@override String get noiseSensitivity => 'Чутливост на шум';
+	@override String get noiseTransition => 'Меккост прага шума';
+	@override String get toneMaxBoost => 'Баланс тона: највече усиљење';
+	@override String get toneMaxCut => 'Баланс тона: највече снижење';
+	@override String get toneNoBoostBelow => 'Баланс тона: без усиљења под';
+	@override String get boomFrequency => 'Честота низкого тона';
+	@override String get clarityFrequency => 'Честота јасности';
+	@override String get brightnessFrequency => 'Честота блєска';
+	@override String get deEssLow => '«С»: честота од';
+	@override String get deEssHigh => '«С»: честота до';
+	@override String get deEssAboveVoice => '«С»: чутливост';
+	@override String get deEssAttack => '«С»: атака';
+	@override String get deEssRelease => '«С»: спад';
+	@override String get compressionThreshold => 'Праг';
+	@override String get compressionAttack => 'Атака';
+	@override String get compressionRelease => 'Спад';
+	@override String get compressionKnee => 'Меккост прага';
+	@override String get expanderRatio => 'Утишење пауз';
+	@override String get expanderBelow => 'Работаје под гласом на';
+	@override String get expanderFloor => 'Највече утишење';
+	@override String get expanderOpen => 'Час отварјања';
+	@override String get expanderClose => 'Час затварјања';
+	@override String get monoWidth => 'Гласност ширины';
+	@override String get monoWidthLow => 'Ширина: честота од';
+	@override String get monoWidthHigh => 'Ширина: честота до';
+	@override String get maxGain => 'Највече усиљење тихого записа';
+	@override String get truePeak => 'Строп врхов';
+	@override String get limiterRelease => 'Ограничење: спад';
+	@override String get limiterLookahead => 'Ограничење: гледање напрєд';
+	@override String get limiterMakeupMax => 'Највече усиљење по ограничењу';
+	@override String get trimPadding => 'Тишина оставјена около';
+	@override String get trimAboveNoise => 'Звук выше шума на';
+	@override String get trimBelowLoud => 'Звук под најгласнєјшим највече на';
+	@override String get trimSilenceBelowLoud => 'Тишина под најгласнєјшим најменше на';
+	@override String get trimFade => 'Угасање при одрєзу';
+}
+
+// Path: enhance.hints
+class _Translations$enhance$hints$isv extends Translations$enhance$hints$en {
+	_Translations$enhance$hints$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get noiseReduction => 'Колико се снижаје шум међу нотами.';
+	@override String get clarity => 'Слова звучат јаснєје; прємного звучи остро.';
+	@override String get brightness => 'Додаје воздух и блєск высокым тонам.';
+	@override String get boom => 'Снизите, ако глас звучи глухо или в њем јест много баса.';
+	@override String get sibilance => 'Смекчаје остре звукы «с» и «ш».';
+	@override String get evenness => 'Приближаје тихе и гласне мєста.';
+	@override String get loudness => 'Колико гласны јест резултат; −14 јест обычна гласност музикы в интернету.';
+}
+
+// Path: enhance.sample
+class _Translations$enhance$sample$isv extends Translations$enhance$sample$en {
+	_Translations$enhance$sample$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Приклад';
+	@override String get hint => 'Краткы глас с шумом: послушајте јего како јест и улєпшены с наставјењами ниже.';
+	@override String get original => 'Оригинал';
+	@override String get enhanced => 'Улєпшены';
+	@override String get stop => 'Зауставити';
+	@override String get preparing => 'Улєпшајемо…';
+}
+
+// Path: enhance.presets.natural
+class _Translations$enhance$presets$natural$isv extends Translations$enhance$presets$natural$en {
+	_Translations$enhance$presets$natural$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Природны';
+	@override String get hint => 'Чисто и отворено: изравњаје тон и ослабјаје само најгласнєјше мєста.';
+}
+
+// Path: enhance.presets.studio
+class _Translations$enhance$presets$studio$isv extends Translations$enhance$presets$studio$en {
+	_Translations$enhance$presets$studio$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Студио';
+	@override String get hint => 'Ближе и густєје: менше шума, смекчене «с», вече изравњања, гласнєје.';
+}
+
+// Path: enhance.presets.loudness
+class _Translations$enhance$presets$loudness$isv extends Translations$enhance$presets$loudness$en {
+	_Translations$enhance$presets$loudness$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Само гласност';
+	@override String get hint => 'Без барвјења: само гласност, за сравњење с оригиналом.';
+}
+
+// Path: enhance.presets.classic
+class _Translations$enhance$presets$classic$isv extends Translations$enhance$presets$classic$en {
+	_Translations$enhance$presets$classic$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Класичны';
+	@override String get hint => 'Први звук апликације: постојанны тон и силнєјше изравњање.';
 }
 
 /// The flat map containing all translations for locale <isv>.
@@ -720,7 +907,7 @@ extension on TranslationsIsv {
 			'practice.monthNames.11' => 'Децембр',
 			'practice.nextMonth' => 'Слєдујучи мєсец',
 			'practice.noPracticeThisDay' => 'Того дња не было тренинга.',
-			'practice.noPracticeYet' => 'Јешче нема тренингов. Отворите пєсњу и притисните «Старт».',
+			'practice.noPracticeYet' => 'Јешче нема тренингов. Отворите пєсњу и притискните «Старт».',
 			'practice.previousMonth' => 'Прєдходны мєсец',
 			'practice.saveFailed' => 'Не удало се схранити тренинг',
 			'practice.sessions' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n, one: '${n} тренинг', few: '${n} тренингы', many: '${n} тренингов', other: '${n} тренингов', ), 
@@ -734,18 +921,18 @@ extension on TranslationsIsv {
 			'practice.total' => 'Всего',
 			'practice.week' => 'Тыдењ',
 			'practice.weekdayLetters.0' => 'П',
-			'practice.weekdayLetters.1' => 'У',
+			'practice.weekdayLetters.1' => 'В',
 			'practice.weekdayLetters.2' => 'С',
 			'practice.weekdayLetters.3' => 'Ч',
 			'practice.weekdayLetters.4' => 'П',
 			'practice.weekdayLetters.5' => 'С',
 			'practice.weekdayLetters.6' => 'Н',
 			'practice.weekdayNames.0' => 'Пон',
-			'practice.weekdayNames.1' => 'Уто',
-			'practice.weekdayNames.2' => 'Сре',
+			'practice.weekdayNames.1' => 'Вто',
+			'practice.weekdayNames.2' => 'Срє',
 			'practice.weekdayNames.3' => 'Чет',
 			'practice.weekdayNames.4' => 'Пет',
-			'practice.weekdayNames.5' => 'Соб',
+			'practice.weekdayNames.5' => 'Суб',
 			'practice.weekdayNames.6' => 'Нед',
 			'recordings.captionCopied' => 'Опис скопированы — вставите јего (⌘V) како подпис к фајлу.',
 			'recordings.deleteMessage' => 'Оригинал и улєпшены фајл будут одстрањене с устројства.',
@@ -770,10 +957,11 @@ extension on TranslationsIsv {
 			'recordings.failure.share' => 'Не удало се послати запис',
 			'recordings.failure.showInFolder' => 'Не удало се отворити папку',
 			'recordings.failure.start' => 'Не удало се начети запис',
+			'recordings.failure.enhanceSample' => 'Не удало се приправити приклад',
 			'recordings.microphoneHint' => 'Ако слушалкы сут подкључене к гнєздку, система може записывати из њих. Изберите внутрны микрофон.',
 			'recordings.microphoneTitle' => 'Микрофон',
-			'recordings.noCovers' => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притисните «Старт».',
-			'recordings.noTakes' => 'Јешче нема записов. Означите «Запис» и притисните «Старт».',
+			'recordings.noCovers' => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притискните «Старт».',
+			'recordings.noTakes' => 'Јешче нема записов. Означите «Запис» и притискните «Старт».',
 			'recordings.notEnhanced' => 'Не улєпшено',
 			'recordings.original' => 'Оригинал',
 			'recordings.pause' => 'Пауза',
@@ -812,11 +1000,12 @@ extension on TranslationsIsv {
 			'settings.colors.violet' => 'Фиолетова',
 			'settings.data' => 'Дане',
 			'settings.language' => 'Језык',
+			'settings.recording' => 'Запис',
 			'settings.open' => 'Наставјења',
 			'settings.openMailFailed' => 'Не удало се отворити поштову апликацију',
 			'settings.openProjectFailed' => 'Не удало се отворити страницу пројекта',
 			'settings.project' => 'Пројект на GitHub',
-			'settings.projectHint' => 'Ако хочете дознати вече о пројекту или поддржати јего, отворите јего страницу',
+			'settings.projectHint' => 'Ако хочете познати вече о пројекту или поддржати јего, отворите јего страницу',
 			'settings.saveFailed' => 'Не удало се схранити наставјења',
 			'settings.support' => 'Поддржка',
 			'settings.theme' => 'Тема',
@@ -853,7 +1042,7 @@ extension on TranslationsIsv {
 			'song.failure.updateLeadIn' => 'Не удало се схранити вступ.',
 			'song.failure.updateLyrics' => 'Не удало се схранити текст.',
 			'song.failure.updateSong' => 'Не удало се обновити пєсњу.',
-			'song.failure.updateSpeed' => 'Не удало се схранити быстрость.',
+			'song.failure.updateSpeed' => 'Не удало се схранити быстрост.',
 			'song.importQuestion' => 'Пєсње из фајла будут додане к вашим; за пєсњу, ктору уж имате, изберете, что сдєлати. Записы идут само из ZIP-архива.',
 			'song.importSongs' => 'Импортовати',
 			'song.leadIn' => 'Вступ',
@@ -880,9 +1069,9 @@ extension on TranslationsIsv {
 			'song.songsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n, one: '${n} пєсња', few: '${n} пєсње', many: '${n} пєснеј', other: '${n} пєснеј', ), 
 			'song.sort.artists' => 'Артисти',
 			'song.sort.covers' => 'Каверы',
-			'song.sort.name' => 'А–Ж',
+			'song.sort.name' => 'А–Я',
 			'song.sort.recent' => 'Недавне',
-			'song.speed' => 'Быстрость',
+			'song.speed' => 'Быстрост',
 			'song.start' => 'Старт',
 			'song.statistics' => 'Статистика',
 			'song.stopRecording' => 'Зауставити запис',
@@ -915,11 +1104,11 @@ extension on TranslationsIsv {
 			'sync.done' => 'Готово',
 			'sync.failure.busy' => 'Синхронизација уже иде',
 			'sync.failure.cancelled' => 'Ануловано',
-			'sync.failure.connect' => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сети Wi‑Fi.',
+			'sync.failure.connect' => 'Не удало се подкључити к устројству. Провєрите, же оба сут в једној сєти Wi‑Fi.',
 			'sync.failure.emptyCode' => 'Впишите или сканујте код',
 			'sync.failure.host' => 'Не удало се начети синхронизацију',
 			'sync.failure.interrupted' => 'Синхронизација прєрвала се',
-			'sync.failure.noNetwork' => 'Нема свези с сетју. Подкључите се к Wi‑Fi.',
+			'sync.failure.noNetwork' => 'Нема свези с сєтју. Подкључите се к Wi‑Fi.',
 			'sync.failure.notACode' => 'То не јест код синхронизације Hitwave Cover',
 			'sync.failure.nothingWaits' => 'Нема синхронизације, ктора чека на рєшења',
 			'sync.failure.peerStopped' => 'Друго устројство зауставило синхронизацију',
@@ -929,7 +1118,7 @@ extension on TranslationsIsv {
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}',
 			'sync.practiceItem' => ({required Object n}) => 'Тренингы: ${n}',
-			'sync.qrHint' => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сети Wi‑Fi.',
+			'sync.qrHint' => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.',
 			'sync.received' => 'Додано ту',
 			'sync.restoredHere' => 'Было одстрањено на том устројству',
 			'sync.restoredThere' => ({required Object device}) => 'Было одстрањено на «${device}»',
@@ -945,7 +1134,7 @@ extension on TranslationsIsv {
 			'sync.step.applying' => 'Примєњајемо рєшења…',
 			'sync.step.choosing' => 'избира, что дєлати с разликами…',
 			'sync.step.connecting' => 'Подкључајемо се…',
-			'sync.step.downloading' => ({required Object done, required Object total}) => 'Примајемо каверы ${done} из ${total}',
+			'sync.step.downloading' => ({required Object done, required Object total}) => 'Пријмајемо каверы ${done} из ${total}',
 			'sync.step.joined' => 'подкључило се, обмєњајемо дане…',
 			'sync.step.merging' => 'Сједињајемо дане…',
 			'sync.step.reading' => 'Доставајемо спис пєснеј и каверов…',
@@ -981,6 +1170,91 @@ extension on TranslationsIsv {
 			'vocalEnhance.failure.notWav' => 'Улєпшены запис мора быти фајлом .wav',
 			'vocalEnhance.failure.samePath' => 'Улєпшены запис мора быти оддєлным фајлом',
 			'vocalEnhance.failure.unavailable' => 'Улєпшење звука не јест доступно на тој платформє',
+			'vocalEnhance.failure.saveOptions' => 'Не удало се схранити наставјења улєпшења',
+			'enhance.title' => 'Улєпшење гласа',
+			'enhance.open' => 'Улєпшење гласа',
+			'enhance.openHint' => 'Како записы сут очишчене и улєпшене; послушајте приклад',
+			'enhance.reset' => 'Вратити прєдуставјења',
+			'enhance.resetDone' => 'Вратено к прєдуставјењам',
+			'enhance.appliesHint' => 'Нове записы и «Улєпшити јешче раз» користајут те наставјења.',
+			'enhance.preset' => 'Одправны пункт',
+			'enhance.presetHint' => 'Избор врати все к јего наставјењам.',
+			'enhance.presets.natural.label' => 'Природны',
+			'enhance.presets.natural.hint' => 'Чисто и отворено: изравњаје тон и ослабјаје само најгласнєјше мєста.',
+			'enhance.presets.studio.label' => 'Студио',
+			'enhance.presets.studio.hint' => 'Ближе и густєје: менше шума, смекчене «с», вече изравњања, гласнєје.',
+			'enhance.presets.loudness.label' => 'Само гласност',
+			'enhance.presets.loudness.hint' => 'Без барвјења: само гласност, за сравњење с оригиналом.',
+			'enhance.presets.classic.label' => 'Класичны',
+			'enhance.presets.classic.hint' => 'Први звук апликације: постојанны тон и силнєјше изравњање.',
+			'enhance.main' => 'Главне',
+			'enhance.changed' => 'измєнено',
+			'enhance.advanced' => 'Подробне',
+			'enhance.advancedHint' => 'Все наставјења, крок по кроку',
+			'enhance.stages.cleanup' => 'Очишчење',
+			'enhance.stages.tone' => 'Тон',
+			'enhance.stages.deEsser' => 'Звукы «с»',
+			'enhance.stages.compressor' => 'Изравњање',
+			'enhance.stages.expander' => 'Паузы',
+			'enhance.stages.width' => 'Ширина звука',
+			'enhance.stages.loudness' => 'Гласност и ограничење',
+			'enhance.stages.trim' => 'Одрєзање тишины',
+			'enhance.controls.noiseReduction' => 'Снижење шума',
+			'enhance.controls.clarity' => 'Јасност',
+			'enhance.controls.brightness' => 'Блєск',
+			'enhance.controls.boom' => 'Низкы тон',
+			'enhance.controls.sibilance' => 'Смекчење «с»',
+			'enhance.controls.evenness' => 'Изравњање',
+			'enhance.controls.loudness' => 'Гласност',
+			'enhance.controls.highPass' => 'Филтр низкого шума',
+			'enhance.controls.noiseSensitivity' => 'Чутливост на шум',
+			'enhance.controls.noiseTransition' => 'Меккост прага шума',
+			'enhance.controls.toneMaxBoost' => 'Баланс тона: највече усиљење',
+			'enhance.controls.toneMaxCut' => 'Баланс тона: највече снижење',
+			'enhance.controls.toneNoBoostBelow' => 'Баланс тона: без усиљења под',
+			'enhance.controls.boomFrequency' => 'Честота низкого тона',
+			'enhance.controls.clarityFrequency' => 'Честота јасности',
+			'enhance.controls.brightnessFrequency' => 'Честота блєска',
+			'enhance.controls.deEssLow' => '«С»: честота од',
+			'enhance.controls.deEssHigh' => '«С»: честота до',
+			'enhance.controls.deEssAboveVoice' => '«С»: чутливост',
+			'enhance.controls.deEssAttack' => '«С»: атака',
+			'enhance.controls.deEssRelease' => '«С»: спад',
+			'enhance.controls.compressionThreshold' => 'Праг',
+			'enhance.controls.compressionAttack' => 'Атака',
+			'enhance.controls.compressionRelease' => 'Спад',
+			'enhance.controls.compressionKnee' => 'Меккост прага',
+			'enhance.controls.expanderRatio' => 'Утишење пауз',
+			'enhance.controls.expanderBelow' => 'Работаје под гласом на',
+			'enhance.controls.expanderFloor' => 'Највече утишење',
+			'enhance.controls.expanderOpen' => 'Час отварјања',
+			'enhance.controls.expanderClose' => 'Час затварјања',
+			'enhance.controls.monoWidth' => 'Гласност ширины',
+			'enhance.controls.monoWidthLow' => 'Ширина: честота од',
+			'enhance.controls.monoWidthHigh' => 'Ширина: честота до',
+			'enhance.controls.maxGain' => 'Највече усиљење тихого записа',
+			'enhance.controls.truePeak' => 'Строп врхов',
+			'enhance.controls.limiterRelease' => 'Ограничење: спад',
+			'enhance.controls.limiterLookahead' => 'Ограничење: гледање напрєд',
+			'enhance.controls.limiterMakeupMax' => 'Највече усиљење по ограничењу',
+			'enhance.controls.trimPadding' => 'Тишина оставјена около',
+			'enhance.controls.trimAboveNoise' => 'Звук выше шума на',
+			'enhance.controls.trimBelowLoud' => 'Звук под најгласнєјшим највече на',
+			'enhance.controls.trimSilenceBelowLoud' => 'Тишина под најгласнєјшим најменше на',
+			'enhance.controls.trimFade' => 'Угасање при одрєзу',
+			'enhance.hints.noiseReduction' => 'Колико се снижаје шум међу нотами.',
+			'enhance.hints.clarity' => 'Слова звучат јаснєје; прємного звучи остро.',
+			'enhance.hints.brightness' => 'Додаје воздух и блєск высокым тонам.',
+			'enhance.hints.boom' => 'Снизите, ако глас звучи глухо или в њем јест много баса.',
+			'enhance.hints.sibilance' => 'Смекчаје остре звукы «с» и «ш».',
+			'enhance.hints.evenness' => 'Приближаје тихе и гласне мєста.',
+			'enhance.hints.loudness' => 'Колико гласны јест резултат; −14 јест обычна гласност музикы в интернету.',
+			'enhance.sample.title' => 'Приклад',
+			'enhance.sample.hint' => 'Краткы глас с шумом: послушајте јего како јест и улєпшены с наставјењами ниже.',
+			'enhance.sample.original' => 'Оригинал',
+			'enhance.sample.enhanced' => 'Улєпшены',
+			'enhance.sample.stop' => 'Зауставити',
+			'enhance.sample.preparing' => 'Улєпшајемо…',
 			_ => null,
 		};
 	}

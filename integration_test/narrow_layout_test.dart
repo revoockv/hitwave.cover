@@ -23,6 +23,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'demo_data.dart';
+import 'frames.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +52,7 @@ void main() {
 
     Future<void> settle() async {
       for (int i = 0; i < 24; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
+        await pumpFrame(tester, const Duration(milliseconds: 50));
       }
     }
 
@@ -78,6 +79,17 @@ void main() {
       await settle();
     }
 
+    /// Drags the first list by [dy] until [finder] is built, then brings it fully on screen. Not
+    /// `scrollUntilVisible`: it waits for every animation to end, and the app has some that never do.
+    Future<void> scrollTo(Finder finder, double dy) async {
+      for (int i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).first, Offset(0, dy));
+        await settle();
+      }
+      await tester.ensureVisible(finder.first);
+      await settle();
+    }
+
     Future<void> back() async {
       await tester.pageBack();
       await settle();
@@ -87,7 +99,7 @@ void main() {
     await app.main();
     await settle();
     await seedDemoData(storage: storage, settings: AppSettings.initial, sessionSeconds: 5 * 3600);
-    await tester.pumpWidget(const SizedBox());
+    await pumpWidgetFrame(tester, const SizedBox());
     await app.main();
     await settle();
 
@@ -157,6 +169,18 @@ void main() {
       await tapIfThere(find.text(t.common.cancel));
       await tapIfThere(find.text(t.song.sync));
       await shot('${l}_sync');
+      await back();
+      await scrollTo(find.text(t.enhance.open), 300);
+      await tester.tap(find.text(t.enhance.open));
+      await settle();
+      await shot('${l}_enhance');
+      await scrollTo(find.text(t.enhance.advanced), -300);
+      await tester.tap(find.text(t.enhance.advanced));
+      await settle();
+      for (int i = 0; i < 12; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+        await shot('${l}_enhance_${i + 1}');
+      }
       await back();
       await back();
     }

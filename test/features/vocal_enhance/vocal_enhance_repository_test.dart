@@ -1,14 +1,24 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hitwave.cover/core/data/data_sources/local_storage_service.dart';
 import 'package:hitwave.cover/core/domain/entities/result.dart';
+import 'package:hitwave.cover/features/vocal_enhance/data/data_sources/hive_enhance_options_service.dart';
+import 'package:hitwave.cover/features/vocal_enhance/data/data_sources/package_vocal_enhance_data_source.dart';
 import 'package:hitwave.cover/features/vocal_enhance/data/data_sources/vocal_enhance_data_source.dart';
 import 'package:hitwave.cover/features/vocal_enhance/data/models/enhance_progress_model.dart';
 import 'package:hitwave.cover/features/vocal_enhance/data/models/enhance_report_model.dart';
 import 'package:hitwave.cover/features/vocal_enhance/data/models/recording_analysis_model.dart';
 import 'package:hitwave.cover/features/vocal_enhance/data/repositories/vocal_enhance_repository_impl.dart';
+import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_control.dart';
+import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_options.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_preset.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_progress.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_report.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/use_cases/enhance_recording_use_case.dart';
+import 'package:hitwave.cover/features/vocal_enhance/domain/use_cases/reset_enhance_options_use_case.dart';
+import 'package:hitwave.cover/features/vocal_enhance/domain/use_cases/save_enhance_options_use_case.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:logger/logger.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/vocal_enhance_failure.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_setting.dart';
@@ -36,6 +46,12 @@ final class FakeEngine implements VocalEnhanceDataSource {
   VocalEnhanceRepositoryImpl? repository;
 
   FakeEngine({this.error});
+
+  @override
+  Map<String, double> presetValues(String preset) => <String, double>{
+    'air_db': 0,
+    'noise_reduction_db': preset == 'studio' ? 22 : 16,
+  };
 
   @override
   Future<RecordingAnalysisModel> analyze(String inputPath) async {
@@ -80,18 +96,31 @@ void main() {
   late VocalEnhanceRepositoryImpl repository;
   late EnhanceRecordingUseCase enhanceRecordingUseCase;
 
-  void build({String? error}) {
+  late Directory directory;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('hitwave_vocal_enhance_test');
+    Hive.init(directory.path);
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    await directory.delete(recursive: true);
+  });
+
+  Future<void> build({String? error}) async {
     engine = FakeEngine(error: error);
     repository = VocalEnhanceRepositoryImpl(
       dataSource: engine,
+      store: await HiveEnhanceOptionsService(storage: LocalStorageService()).init(),
       logger: Logger(level: Level.off),
-    );
+    ).init();
     engine.repository = repository;
     enhanceRecordingUseCase = EnhanceRecordingUseCase(repository);
   }
 
   test('enhances with the preset name and the room tone, and shows the progress meanwhile', () async {
-    build();
+    await build();
 
     final Result<EnhanceReport, VocalEnhanceFailure> result = await enhanceRecordingUseCase(
       inputPath: '/raw.wav',
@@ -110,7 +139,7 @@ void main() {
   });
 
   test('leaves the noise profile to the engine without a room tone', () async {
-    build();
+    await build();
 
     await enhanceRecordingUseCase(inputPath: '/raw.wav', outputPath: '/clean.wav');
 
@@ -119,7 +148,7 @@ void main() {
   });
 
   test('an engine error becomes a failure and the progress is cleared', () async {
-    build(error: 'no such file: /raw.wav');
+    await build(error: 'no such file: /raw.wav');
 
     final Result<EnhanceReport, VocalEnhanceFailure> result = await enhanceRecordingUseCase(
       inputPath: '/raw.wav',
@@ -139,7 +168,7 @@ void main() {
   });
 
   test('the use case rejects bad paths and a negative room tone without the engine', () async {
-    build();
+    await build();
 
     for (final Future<Result<EnhanceReport, VocalEnhanceFailure>> request
         in <Future<Result<EnhanceReport, VocalEnhanceFailure>>>[
@@ -150,5 +179,58 @@ void main() {
       expect((await request).isFailure, isTrue);
     }
     expect(engine.presets, isEmpty);
+  });
+
+  test('the options start natural with the preset values and survive a restart', () async {
+    await build();
+    final EnhanceOptions start = repository.watchOptions().value;
+    expect(start.preset, EnhancePreset.natural);
+    expect(start.changes, isEmpty);
+    expect(start.valueOf('noise_reduction_db'), 16);
+
+    final EnhanceOptions studio = start.copyWith(preset: EnhancePreset.studio).withValue('air_db', 3);
+    expect((await SaveEnhanceOptionsUseCase(repository)(studio)).isSuccess, isTrue);
+
+    await Hive.close();
+    Hive.init(directory.path);
+    await build();
+    final EnhanceOptions saved = repository.watchOptions().value;
+    expect(saved.preset, EnhancePreset.studio);
+    expect(saved.valueOf('noise_reduction_db'), 22);
+    expect(saved.valueOf('air_db'), 3);
+    expect(saved.isChanged('air_db'), isTrue);
+    expect(saved.isChanged('noise_reduction_db'), isFalse);
+
+    await ResetEnhanceOptionsUseCase(repository)();
+    expect(repository.watchOptions().value.isDefault, isTrue);
+    expect(repository.watchOptions().value.valueOf('noise_reduction_db'), 16);
+  });
+
+  test('a value equal to the preset is no change, and a saved change is kept in its range', () async {
+    await build();
+    final EnhanceOptions start = repository.watchOptions().value;
+    expect(start.withValue('air_db', 0).changes, isEmpty);
+
+    await SaveEnhanceOptionsUseCase(repository)(start.withValue('air_db', 40).withValue('presence_db', 1.26));
+    final EnhanceOptions saved = repository.watchOptions().value;
+    expect(saved.valueOf('air_db'), EnhanceControl.brightness.max);
+    expect(saved.valueOf('presence_db'), 1.5);
+  });
+
+  test('every control is a setting of the engine and its range holds every preset value', () {
+    final PackageVocalEnhanceDataSource engine = PackageVocalEnhanceDataSource();
+    for (final EnhancePreset preset in EnhancePreset.values) {
+      final Map<String, double> values = engine.presetValues(preset.name);
+      for (final EnhanceControl control in EnhanceControl.values) {
+        final double? value = values[control.settingName];
+        expect(value, isNotNull, reason: '${control.settingName} is not an engine setting');
+        expect(
+          value! >= control.min && value <= control.max,
+          isTrue,
+          reason: '${preset.name}: ${control.name} = $value',
+        );
+      }
+    }
+    expect(EnhanceControl.simple.length, 7);
   });
 }

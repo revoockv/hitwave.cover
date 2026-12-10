@@ -49,6 +49,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$sync$en sync = Translations$sync$en.internal(_root);
 	late final Translations$tuner$en tuner = Translations$tuner$en.internal(_root);
 	late final Translations$vocalEnhance$en vocalEnhance = Translations$vocalEnhance$en.internal(_root);
+	late final Translations$enhance$en enhance = Translations$enhance$en.internal(_root);
 }
 
 // Path: backup
@@ -431,6 +432,9 @@ class Translations$settings$en {
 
 	/// en: 'Language'
 	String get language => 'Language';
+
+	/// en: 'Recording'
+	String get recording => 'Recording';
 
 	/// en: 'Settings'
 	String get open => 'Settings';
@@ -832,6 +836,58 @@ class Translations$vocalEnhance$en {
 	late final Translations$vocalEnhance$failure$en failure = Translations$vocalEnhance$failure$en.internal(_root);
 }
 
+// Path: enhance
+class Translations$enhance$en {
+	Translations$enhance$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Vocal enhancement'
+	String get title => 'Vocal enhancement';
+
+	/// en: 'Vocal enhancement'
+	String get open => 'Vocal enhancement';
+
+	/// en: 'How takes are cleaned and mastered; listen to a test clip'
+	String get openHint => 'How takes are cleaned and mastered; listen to a test clip';
+
+	/// en: 'Reset to default'
+	String get reset => 'Reset to default';
+
+	/// en: 'Back to the default settings'
+	String get resetDone => 'Back to the default settings';
+
+	/// en: 'New takes and “Enhance again” use these settings.'
+	String get appliesHint => 'New takes and “Enhance again” use these settings.';
+
+	/// en: 'Starting point'
+	String get preset => 'Starting point';
+
+	/// en: 'Choosing one starts again from its values.'
+	String get presetHint => 'Choosing one starts again from its values.';
+
+	late final Translations$enhance$presets$en presets = Translations$enhance$presets$en.internal(_root);
+
+	/// en: 'Main'
+	String get main => 'Main';
+
+	/// en: 'changed'
+	String get changed => 'changed';
+
+	/// en: 'Advanced'
+	String get advanced => 'Advanced';
+
+	/// en: 'Every value of the chain, step by step'
+	String get advancedHint => 'Every value of the chain, step by step';
+
+	late final Translations$enhance$stages$en stages = Translations$enhance$stages$en.internal(_root);
+	late final Translations$enhance$controls$en controls = Translations$enhance$controls$en.internal(_root);
+	late final Translations$enhance$hints$en hints = Translations$enhance$hints$en.internal(_root);
+	late final Translations$enhance$sample$en sample = Translations$enhance$sample$en.internal(_root);
+}
+
 // Path: backup.failure
 class Translations$backup$failure$en {
 	Translations$backup$failure$en.internal(this._root);
@@ -932,6 +988,9 @@ class Translations$recordings$failure$en {
 
 	/// en: 'Could not start recording'
 	String get start => 'Could not start recording';
+
+	/// en: 'Could not prepare the test clip'
+	String get enhanceSample => 'Could not prepare the test clip';
 }
 
 // Path: settings.colors
@@ -1241,6 +1300,310 @@ class Translations$vocalEnhance$failure$en {
 
 	/// en: 'Sound enhancement is not available on this platform'
 	String get unavailable => 'Sound enhancement is not available on this platform';
+
+	/// en: 'Could not save the enhancement settings'
+	String get saveOptions => 'Could not save the enhancement settings';
+}
+
+// Path: enhance.presets
+class Translations$enhance$presets$en {
+	Translations$enhance$presets$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$enhance$presets$natural$en natural = Translations$enhance$presets$natural$en.internal(_root);
+	late final Translations$enhance$presets$studio$en studio = Translations$enhance$presets$studio$en.internal(_root);
+	late final Translations$enhance$presets$loudness$en loudness = Translations$enhance$presets$loudness$en.internal(_root);
+	late final Translations$enhance$presets$classic$en classic = Translations$enhance$presets$classic$en.internal(_root);
+}
+
+// Path: enhance.stages
+class Translations$enhance$stages$en {
+	Translations$enhance$stages$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Cleanup'
+	String get cleanup => 'Cleanup';
+
+	/// en: 'Tone'
+	String get tone => 'Tone';
+
+	/// en: '“S” sounds'
+	String get deEsser => '“S” sounds';
+
+	/// en: 'Evenness'
+	String get compressor => 'Evenness';
+
+	/// en: 'Pauses'
+	String get expander => 'Pauses';
+
+	/// en: 'Stereo width'
+	String get width => 'Stereo width';
+
+	/// en: 'Loudness and limiter'
+	String get loudness => 'Loudness and limiter';
+
+	/// en: 'Silence trim'
+	String get trim => 'Silence trim';
+}
+
+// Path: enhance.controls
+class Translations$enhance$controls$en {
+	Translations$enhance$controls$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Noise reduction'
+	String get noiseReduction => 'Noise reduction';
+
+	/// en: 'Clarity'
+	String get clarity => 'Clarity';
+
+	/// en: 'Brightness'
+	String get brightness => 'Brightness';
+
+	/// en: 'Boom'
+	String get boom => 'Boom';
+
+	/// en: 'Soften “s”'
+	String get sibilance => 'Soften “s”';
+
+	/// en: 'Evenness'
+	String get evenness => 'Evenness';
+
+	/// en: 'Loudness'
+	String get loudness => 'Loudness';
+
+	/// en: 'Rumble filter'
+	String get highPass => 'Rumble filter';
+
+	/// en: 'Noise sensitivity'
+	String get noiseSensitivity => 'Noise sensitivity';
+
+	/// en: 'Noise threshold softness'
+	String get noiseTransition => 'Noise threshold softness';
+
+	/// en: 'Tone balance: most boost'
+	String get toneMaxBoost => 'Tone balance: most boost';
+
+	/// en: 'Tone balance: most cut'
+	String get toneMaxCut => 'Tone balance: most cut';
+
+	/// en: 'Tone balance: no boost below'
+	String get toneNoBoostBelow => 'Tone balance: no boost below';
+
+	/// en: 'Boom frequency'
+	String get boomFrequency => 'Boom frequency';
+
+	/// en: 'Clarity frequency'
+	String get clarityFrequency => 'Clarity frequency';
+
+	/// en: 'Brightness frequency'
+	String get brightnessFrequency => 'Brightness frequency';
+
+	/// en: '“S” band from'
+	String get deEssLow => '“S” band from';
+
+	/// en: '“S” band to'
+	String get deEssHigh => '“S” band to';
+
+	/// en: '“S” sensitivity'
+	String get deEssAboveVoice => '“S” sensitivity';
+
+	/// en: '“S” attack'
+	String get deEssAttack => '“S” attack';
+
+	/// en: '“S” release'
+	String get deEssRelease => '“S” release';
+
+	/// en: 'Threshold'
+	String get compressionThreshold => 'Threshold';
+
+	/// en: 'Attack'
+	String get compressionAttack => 'Attack';
+
+	/// en: 'Release'
+	String get compressionRelease => 'Release';
+
+	/// en: 'Knee'
+	String get compressionKnee => 'Knee';
+
+	/// en: 'Pause quieting'
+	String get expanderRatio => 'Pause quieting';
+
+	/// en: 'Works below the voice by'
+	String get expanderBelow => 'Works below the voice by';
+
+	/// en: 'Strongest quieting'
+	String get expanderFloor => 'Strongest quieting';
+
+	/// en: 'Opening time'
+	String get expanderOpen => 'Opening time';
+
+	/// en: 'Closing time'
+	String get expanderClose => 'Closing time';
+
+	/// en: 'Width level'
+	String get monoWidth => 'Width level';
+
+	/// en: 'Width band from'
+	String get monoWidthLow => 'Width band from';
+
+	/// en: 'Width band to'
+	String get monoWidthHigh => 'Width band to';
+
+	/// en: 'Most gain for a quiet take'
+	String get maxGain => 'Most gain for a quiet take';
+
+	/// en: 'Peak ceiling'
+	String get truePeak => 'Peak ceiling';
+
+	/// en: 'Limiter release'
+	String get limiterRelease => 'Limiter release';
+
+	/// en: 'Limiter look-ahead'
+	String get limiterLookahead => 'Limiter look-ahead';
+
+	/// en: 'Most gain after the limiter'
+	String get limiterMakeupMax => 'Most gain after the limiter';
+
+	/// en: 'Silence kept around'
+	String get trimPadding => 'Silence kept around';
+
+	/// en: 'Sound above the noise by'
+	String get trimAboveNoise => 'Sound above the noise by';
+
+	/// en: 'Sound under the loudest by at most'
+	String get trimBelowLoud => 'Sound under the loudest by at most';
+
+	/// en: 'Silence under the loudest by at least'
+	String get trimSilenceBelowLoud => 'Silence under the loudest by at least';
+
+	/// en: 'Fade at the cut'
+	String get trimFade => 'Fade at the cut';
+}
+
+// Path: enhance.hints
+class Translations$enhance$hints$en {
+	Translations$enhance$hints$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'How much the room noise between the notes is lowered.'
+	String get noiseReduction => 'How much the room noise between the notes is lowered.';
+
+	/// en: 'Makes the words stand out; too much sounds harsh.'
+	String get clarity => 'Makes the words stand out; too much sounds harsh.';
+
+	/// en: 'Adds air and sparkle at the top.'
+	String get brightness => 'Adds air and sparkle at the top.';
+
+	/// en: 'Lower it if the voice sounds boomy or muffled.'
+	String get boom => 'Lower it if the voice sounds boomy or muffled.';
+
+	/// en: 'Tames sharp “s” and “sh” sounds.'
+	String get sibilance => 'Tames sharp “s” and “sh” sounds.';
+
+	/// en: 'Brings the quiet and the loud parts closer together.'
+	String get evenness => 'Brings the quiet and the loud parts closer together.';
+
+	/// en: 'How loud the result is; −14 is the usual streaming level.'
+	String get loudness => 'How loud the result is; −14 is the usual streaming level.';
+}
+
+// Path: enhance.sample
+class Translations$enhance$sample$en {
+	Translations$enhance$sample$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Test clip'
+	String get title => 'Test clip';
+
+	/// en: 'A short noisy voice: listen to it as it is and enhanced with the settings below.'
+	String get hint => 'A short noisy voice: listen to it as it is and enhanced with the settings below.';
+
+	/// en: 'Original'
+	String get original => 'Original';
+
+	/// en: 'Enhanced'
+	String get enhanced => 'Enhanced';
+
+	/// en: 'Stop'
+	String get stop => 'Stop';
+
+	/// en: 'Enhancing…'
+	String get preparing => 'Enhancing…';
+}
+
+// Path: enhance.presets.natural
+class Translations$enhance$presets$natural$en {
+	Translations$enhance$presets$natural$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Natural'
+	String get label => 'Natural';
+
+	/// en: 'Clean and open: balances the tone, evens out only the peaks.'
+	String get hint => 'Clean and open: balances the tone, evens out only the peaks.';
+}
+
+// Path: enhance.presets.studio
+class Translations$enhance$presets$studio$en {
+	Translations$enhance$presets$studio$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Studio'
+	String get label => 'Studio';
+
+	/// en: 'Closer and denser: less noise, softer “s”, more even, louder.'
+	String get hint => 'Closer and denser: less noise, softer “s”, more even, louder.';
+}
+
+// Path: enhance.presets.loudness
+class Translations$enhance$presets$loudness$en {
+	Translations$enhance$presets$loudness$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Loudness only'
+	String get label => 'Loudness only';
+
+	/// en: 'No coloring: only the loudness, to compare with the raw take.'
+	String get hint => 'No coloring: only the loudness, to compare with the raw take.';
+}
+
+// Path: enhance.presets.classic
+class Translations$enhance$presets$classic$en {
+	Translations$enhance$presets$classic$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Classic'
+	String get label => 'Classic';
+
+	/// en: 'The first sound of the app: fixed tone and a stronger compressor.'
+	String get hint => 'The first sound of the app: fixed tone and a stronger compressor.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -1363,6 +1726,7 @@ extension on Translations {
 			'recordings.failure.share' => 'Could not share the take',
 			'recordings.failure.showInFolder' => 'Could not open the folder',
 			'recordings.failure.start' => 'Could not start recording',
+			'recordings.failure.enhanceSample' => 'Could not prepare the test clip',
 			'recordings.microphoneHint' => 'If headphones are plugged into the jack, the system may record from them. Choose the built-in microphone.',
 			'recordings.microphoneTitle' => 'Microphone',
 			'recordings.noCovers' => 'No covers yet. Open a song, tick “Record” and press “Start”.',
@@ -1405,6 +1769,7 @@ extension on Translations {
 			'settings.colors.violet' => 'Violet',
 			'settings.data' => 'Data',
 			'settings.language' => 'Language',
+			'settings.recording' => 'Recording',
 			'settings.open' => 'Settings',
 			'settings.openMailFailed' => 'Could not open the mail app',
 			'settings.openProjectFailed' => 'Could not open the project page',
@@ -1574,6 +1939,91 @@ extension on Translations {
 			'vocalEnhance.failure.notWav' => 'The enhanced take must be a .wav file',
 			'vocalEnhance.failure.samePath' => 'The enhanced take must be a separate file',
 			'vocalEnhance.failure.unavailable' => 'Sound enhancement is not available on this platform',
+			'vocalEnhance.failure.saveOptions' => 'Could not save the enhancement settings',
+			'enhance.title' => 'Vocal enhancement',
+			'enhance.open' => 'Vocal enhancement',
+			'enhance.openHint' => 'How takes are cleaned and mastered; listen to a test clip',
+			'enhance.reset' => 'Reset to default',
+			'enhance.resetDone' => 'Back to the default settings',
+			'enhance.appliesHint' => 'New takes and “Enhance again” use these settings.',
+			'enhance.preset' => 'Starting point',
+			'enhance.presetHint' => 'Choosing one starts again from its values.',
+			'enhance.presets.natural.label' => 'Natural',
+			'enhance.presets.natural.hint' => 'Clean and open: balances the tone, evens out only the peaks.',
+			'enhance.presets.studio.label' => 'Studio',
+			'enhance.presets.studio.hint' => 'Closer and denser: less noise, softer “s”, more even, louder.',
+			'enhance.presets.loudness.label' => 'Loudness only',
+			'enhance.presets.loudness.hint' => 'No coloring: only the loudness, to compare with the raw take.',
+			'enhance.presets.classic.label' => 'Classic',
+			'enhance.presets.classic.hint' => 'The first sound of the app: fixed tone and a stronger compressor.',
+			'enhance.main' => 'Main',
+			'enhance.changed' => 'changed',
+			'enhance.advanced' => 'Advanced',
+			'enhance.advancedHint' => 'Every value of the chain, step by step',
+			'enhance.stages.cleanup' => 'Cleanup',
+			'enhance.stages.tone' => 'Tone',
+			'enhance.stages.deEsser' => '“S” sounds',
+			'enhance.stages.compressor' => 'Evenness',
+			'enhance.stages.expander' => 'Pauses',
+			'enhance.stages.width' => 'Stereo width',
+			'enhance.stages.loudness' => 'Loudness and limiter',
+			'enhance.stages.trim' => 'Silence trim',
+			'enhance.controls.noiseReduction' => 'Noise reduction',
+			'enhance.controls.clarity' => 'Clarity',
+			'enhance.controls.brightness' => 'Brightness',
+			'enhance.controls.boom' => 'Boom',
+			'enhance.controls.sibilance' => 'Soften “s”',
+			'enhance.controls.evenness' => 'Evenness',
+			'enhance.controls.loudness' => 'Loudness',
+			'enhance.controls.highPass' => 'Rumble filter',
+			'enhance.controls.noiseSensitivity' => 'Noise sensitivity',
+			'enhance.controls.noiseTransition' => 'Noise threshold softness',
+			'enhance.controls.toneMaxBoost' => 'Tone balance: most boost',
+			'enhance.controls.toneMaxCut' => 'Tone balance: most cut',
+			'enhance.controls.toneNoBoostBelow' => 'Tone balance: no boost below',
+			'enhance.controls.boomFrequency' => 'Boom frequency',
+			'enhance.controls.clarityFrequency' => 'Clarity frequency',
+			'enhance.controls.brightnessFrequency' => 'Brightness frequency',
+			'enhance.controls.deEssLow' => '“S” band from',
+			'enhance.controls.deEssHigh' => '“S” band to',
+			'enhance.controls.deEssAboveVoice' => '“S” sensitivity',
+			'enhance.controls.deEssAttack' => '“S” attack',
+			'enhance.controls.deEssRelease' => '“S” release',
+			'enhance.controls.compressionThreshold' => 'Threshold',
+			'enhance.controls.compressionAttack' => 'Attack',
+			'enhance.controls.compressionRelease' => 'Release',
+			'enhance.controls.compressionKnee' => 'Knee',
+			'enhance.controls.expanderRatio' => 'Pause quieting',
+			'enhance.controls.expanderBelow' => 'Works below the voice by',
+			'enhance.controls.expanderFloor' => 'Strongest quieting',
+			'enhance.controls.expanderOpen' => 'Opening time',
+			'enhance.controls.expanderClose' => 'Closing time',
+			'enhance.controls.monoWidth' => 'Width level',
+			'enhance.controls.monoWidthLow' => 'Width band from',
+			'enhance.controls.monoWidthHigh' => 'Width band to',
+			'enhance.controls.maxGain' => 'Most gain for a quiet take',
+			'enhance.controls.truePeak' => 'Peak ceiling',
+			'enhance.controls.limiterRelease' => 'Limiter release',
+			'enhance.controls.limiterLookahead' => 'Limiter look-ahead',
+			'enhance.controls.limiterMakeupMax' => 'Most gain after the limiter',
+			'enhance.controls.trimPadding' => 'Silence kept around',
+			'enhance.controls.trimAboveNoise' => 'Sound above the noise by',
+			'enhance.controls.trimBelowLoud' => 'Sound under the loudest by at most',
+			'enhance.controls.trimSilenceBelowLoud' => 'Silence under the loudest by at least',
+			'enhance.controls.trimFade' => 'Fade at the cut',
+			'enhance.hints.noiseReduction' => 'How much the room noise between the notes is lowered.',
+			'enhance.hints.clarity' => 'Makes the words stand out; too much sounds harsh.',
+			'enhance.hints.brightness' => 'Adds air and sparkle at the top.',
+			'enhance.hints.boom' => 'Lower it if the voice sounds boomy or muffled.',
+			'enhance.hints.sibilance' => 'Tames sharp “s” and “sh” sounds.',
+			'enhance.hints.evenness' => 'Brings the quiet and the loud parts closer together.',
+			'enhance.hints.loudness' => 'How loud the result is; −14 is the usual streaming level.',
+			'enhance.sample.title' => 'Test clip',
+			'enhance.sample.hint' => 'A short noisy voice: listen to it as it is and enhanced with the settings below.',
+			'enhance.sample.original' => 'Original',
+			'enhance.sample.enhanced' => 'Enhanced',
+			'enhance.sample.stop' => 'Stop',
+			'enhance.sample.preparing' => 'Enhancing…',
 			_ => null,
 		};
 	}

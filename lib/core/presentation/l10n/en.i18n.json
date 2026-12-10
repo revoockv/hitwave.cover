@@ -147,7 +147,8 @@
       "savePreferences": "Could not remember the recording options",
       "share": "Could not share the take",
       "showInFolder": "Could not open the folder",
-      "start": "Could not start recording"
+      "start": "Could not start recording",
+      "enhanceSample": "Could not prepare the test clip"
     },
     "microphoneHint": "If headphones are plugged into the jack, the system may record from them. Choose the built-in microphone.",
     "microphoneTitle": "Microphone",
@@ -195,6 +196,7 @@
     },
     "data": "Data",
     "language": "Language",
+    "recording": "Recording",
     "open": "Settings",
     "openMailFailed": "Could not open the mail app",
     "openProjectFailed": "Could not open the project page",
@@ -393,7 +395,112 @@
       "negativeLeadIn": "The silence at the start cannot be negative",
       "notWav": "The enhanced take must be a .wav file",
       "samePath": "The enhanced take must be a separate file",
-      "unavailable": "Sound enhancement is not available on this platform"
+      "unavailable": "Sound enhancement is not available on this platform",
+      "saveOptions": "Could not save the enhancement settings"
+    }
+  },
+  "enhance": {
+    "title": "Vocal enhancement",
+    "open": "Vocal enhancement",
+    "openHint": "How takes are cleaned and mastered; listen to a test clip",
+    "reset": "Reset to default",
+    "resetDone": "Back to the default settings",
+    "appliesHint": "New takes and “Enhance again” use these settings.",
+    "preset": "Starting point",
+    "presetHint": "Choosing one starts again from its values.",
+    "presets": {
+      "natural": {
+        "label": "Natural",
+        "hint": "Clean and open: balances the tone, evens out only the peaks."
+      },
+      "studio": {
+        "label": "Studio",
+        "hint": "Closer and denser: less noise, softer “s”, more even, louder."
+      },
+      "loudness": {
+        "label": "Loudness only",
+        "hint": "No coloring: only the loudness, to compare with the raw take."
+      },
+      "classic": {
+        "label": "Classic",
+        "hint": "The first sound of the app: fixed tone and a stronger compressor."
+      }
+    },
+    "main": "Main",
+    "changed": "changed",
+    "advanced": "Advanced",
+    "advancedHint": "Every value of the chain, step by step",
+    "stages": {
+      "cleanup": "Cleanup",
+      "tone": "Tone",
+      "deEsser": "“S” sounds",
+      "compressor": "Evenness",
+      "expander": "Pauses",
+      "width": "Stereo width",
+      "loudness": "Loudness and limiter",
+      "trim": "Silence trim"
+    },
+    "controls": {
+      "noiseReduction": "Noise reduction",
+      "clarity": "Clarity",
+      "brightness": "Brightness",
+      "boom": "Boom",
+      "sibilance": "Soften “s”",
+      "evenness": "Evenness",
+      "loudness": "Loudness",
+      "highPass": "Rumble filter",
+      "noiseSensitivity": "Noise sensitivity",
+      "noiseTransition": "Noise threshold softness",
+      "toneMaxBoost": "Tone balance: most boost",
+      "toneMaxCut": "Tone balance: most cut",
+      "toneNoBoostBelow": "Tone balance: no boost below",
+      "boomFrequency": "Boom frequency",
+      "clarityFrequency": "Clarity frequency",
+      "brightnessFrequency": "Brightness frequency",
+      "deEssLow": "“S” band from",
+      "deEssHigh": "“S” band to",
+      "deEssAboveVoice": "“S” sensitivity",
+      "deEssAttack": "“S” attack",
+      "deEssRelease": "“S” release",
+      "compressionThreshold": "Threshold",
+      "compressionAttack": "Attack",
+      "compressionRelease": "Release",
+      "compressionKnee": "Knee",
+      "expanderRatio": "Pause quieting",
+      "expanderBelow": "Works below the voice by",
+      "expanderFloor": "Strongest quieting",
+      "expanderOpen": "Opening time",
+      "expanderClose": "Closing time",
+      "monoWidth": "Width level",
+      "monoWidthLow": "Width band from",
+      "monoWidthHigh": "Width band to",
+      "maxGain": "Most gain for a quiet take",
+      "truePeak": "Peak ceiling",
+      "limiterRelease": "Limiter release",
+      "limiterLookahead": "Limiter look-ahead",
+      "limiterMakeupMax": "Most gain after the limiter",
+      "trimPadding": "Silence kept around",
+      "trimAboveNoise": "Sound above the noise by",
+      "trimBelowLoud": "Sound under the loudest by at most",
+      "trimSilenceBelowLoud": "Silence under the loudest by at least",
+      "trimFade": "Fade at the cut"
+    },
+    "hints": {
+      "noiseReduction": "How much the room noise between the notes is lowered.",
+      "clarity": "Makes the words stand out; too much sounds harsh.",
+      "brightness": "Adds air and sparkle at the top.",
+      "boom": "Lower it if the voice sounds boomy or muffled.",
+      "sibilance": "Tames sharp “s” and “sh” sounds.",
+      "evenness": "Brings the quiet and the loud parts closer together.",
+      "loudness": "How loud the result is; −14 is the usual streaming level."
+    },
+    "sample": {
+      "title": "Test clip",
+      "hint": "A short noisy voice: listen to it as it is and enhanced with the settings below.",
+      "original": "Original",
+      "enhanced": "Enhanced",
+      "stop": "Stop",
+      "preparing": "Enhancing…"
     }
   }
 }
