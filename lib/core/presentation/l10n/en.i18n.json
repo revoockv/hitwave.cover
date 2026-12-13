@@ -279,6 +279,7 @@
       "recent": "Recent"
     },
     "speed": "Speed",
+    "speedValue": "{n} px/s",
     "start": "Start",
     "statistics": "Statistics",
     "stopRecording": "Stop recording",

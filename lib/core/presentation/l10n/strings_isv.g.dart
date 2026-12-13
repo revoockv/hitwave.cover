@@ -328,6 +328,7 @@ class _Translations$song$isv extends Translations$song$en {
 	);
 	@override late final _Translations$song$sort$isv sort = _Translations$song$sort$isv._(_root);
 	@override String get speed => 'Быстрост';
+	@override String speedValue({required Object n}) => '${n} px/s';
 	@override String get start => 'Старт';
 	@override String get statistics => 'Статистика';
 	@override String get stopRecording => 'Зауставити запис';
@@ -1072,6 +1073,7 @@ extension on TranslationsIsv {
 			'song.sort.name' => 'А–Я',
 			'song.sort.recent' => 'Недавне',
 			'song.speed' => 'Быстрост',
+			'song.speedValue' => ({required Object n}) => '${n} px/s',
 			'song.start' => 'Старт',
 			'song.statistics' => 'Статистика',
 			'song.stopRecording' => 'Зауставити запис',

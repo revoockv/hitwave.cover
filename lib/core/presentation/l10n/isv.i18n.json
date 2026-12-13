@@ -291,6 +291,7 @@
       "recent": "Недавне"
     },
     "speed": "Быстрост",
+    "speedValue": "{n} px/s",
     "start": "Старт",
     "statistics": "Статистика",
     "stopRecording": "Зауставити запис",

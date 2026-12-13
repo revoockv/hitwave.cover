@@ -613,6 +613,9 @@ class Translations$song$en {
 	/// en: 'Speed'
 	String get speed => 'Speed';
 
+	/// en: '{n} px/s'
+	String speedValue({required Object n}) => '${n} px/s';
+
 	/// en: 'Start'
 	String get start => 'Start';
 
@@ -1841,6 +1844,7 @@ extension on Translations {
 			'song.sort.name' => 'A–Z',
 			'song.sort.recent' => 'Recent',
 			'song.speed' => 'Speed',
+			'song.speedValue' => ({required Object n}) => '${n} px/s',
 			'song.start' => 'Start',
 			'song.statistics' => 'Statistics',
 			'song.stopRecording' => 'Stop recording',

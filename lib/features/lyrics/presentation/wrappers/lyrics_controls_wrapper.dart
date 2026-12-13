@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:watch_it/watch_it.dart';
 
+import '../../../song/domain/entities/scroll_speed.dart';
 import '../controllers/lyrics_page_controller.dart';
 import '../widgets/lyrics_controls_widget.dart';
 
@@ -21,6 +22,9 @@ final class LyricsControlsWrapper extends WatchingWidget {
 
   /// Speed label text.
   final String speedLabel;
+
+  /// Text of a speed with its unit.
+  final String Function(int speed) speedTextOf;
 
   /// Stop button label text.
   final String stopLabel;
@@ -63,6 +67,7 @@ final class LyricsControlsWrapper extends WatchingWidget {
     required this.onLeadInChosen,
     required this.leadInLabel,
     required this.speedLabel,
+    required this.speedTextOf,
     required this.stopLabel,
     required this.startLabel,
     required this.stopRecordingLabel,
@@ -89,8 +94,8 @@ final class LyricsControlsWrapper extends WatchingWidget {
       visible: visible,
       isScrolling: isScrolling,
       speed: speed,
-      minSpeed: LyricsPageController.minSpeed,
-      maxSpeed: LyricsPageController.maxSpeed,
+      minSpeed: ScrollSpeed.min,
+      maxSpeed: ScrollSpeed.max,
       leadIn: leadIn,
       minLeadIn: LyricsPageController.minLeadIn,
       maxLeadIn: LyricsPageController.maxLeadIn,
@@ -106,6 +111,7 @@ final class LyricsControlsWrapper extends WatchingWidget {
       onLeadInChosen: onLeadInChosen,
       leadInLabel: leadInLabel,
       speedLabel: speedLabel,
+      speedText: speedTextOf(speed.round()),
       stopLabel: stopLabel,
       startLabel: startLabel,
       stopRecordingLabel: stopRecordingLabel,

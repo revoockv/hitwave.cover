@@ -1,4 +1,5 @@
 import '../../domain/entities/lyrics_layout.dart';
+import '../../domain/entities/scroll_speed.dart';
 import 'cover_model.dart';
 import 'song_model.dart';
 
@@ -32,7 +33,7 @@ final class SongRecordModel {
   /// The lyrics.
   final String lyrics;
 
-  /// Saved auto-scroll speed on a phone, or `null` when never set.
+  /// Saved auto-scroll speed on a phone as [ScrollSpeed] stores it, or `null` when never set.
   final double? scrollSpeed;
 
   /// Saved space above the lyrics on a phone, or `null` when never set.
@@ -68,9 +69,9 @@ final class SongRecordModel {
     name: song.name,
     album: song.album,
     lyrics: song.lyrics,
-    scrollSpeed: song.scrollSpeed,
+    scrollSpeed: ScrollSpeed.toStored(song.scrollSpeed),
     leadIn: song.leadIn,
-    wideScrollSpeed: song.wideScrollSpeed,
+    wideScrollSpeed: ScrollSpeed.toStored(song.wideScrollSpeed),
     wideLeadIn: song.wideLeadIn,
   );
 
@@ -114,9 +115,9 @@ final class SongRecordModel {
     album: album,
     lyrics: lyrics,
     coverIds: covers.map((CoverModel cover) => cover.id).toList(),
-    scrollSpeed: scrollSpeed,
+    scrollSpeed: ScrollSpeed.fromStored(scrollSpeed),
     leadIn: leadIn,
-    wideScrollSpeed: wideScrollSpeed,
+    wideScrollSpeed: ScrollSpeed.fromStored(wideScrollSpeed),
     wideLeadIn: wideLeadIn,
   );
 
@@ -127,10 +128,10 @@ final class SongRecordModel {
   /// This record with [lyrics].
   SongRecordModel withLyrics(String lyrics) => _copyWith(lyrics: lyrics);
 
-  /// This record with the scroll [speed] on [layout].
+  /// This record with the scroll [speed] (px/s) on [layout].
   SongRecordModel withScrollSpeed(LyricsLayout layout, double speed) => switch (layout) {
-    LyricsLayout.compact => _copyWith(scrollSpeed: speed),
-    LyricsLayout.wide => _copyWith(wideScrollSpeed: speed),
+    LyricsLayout.compact => _copyWith(scrollSpeed: ScrollSpeed.toStored(speed)),
+    LyricsLayout.wide => _copyWith(wideScrollSpeed: ScrollSpeed.toStored(speed)),
   };
 
   /// This record with the space above the lyrics ([leadIn]) on [layout].

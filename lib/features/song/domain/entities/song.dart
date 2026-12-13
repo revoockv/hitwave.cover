@@ -25,7 +25,7 @@ final class Song {
   /// The list of covers associated with this song.
   final List<Cover> covers;
 
-  /// Saved auto-scroll speed of the lyrics (0.0–1.0) on a phone, or `null` when never set.
+  /// Saved auto-scroll speed of the lyrics in pixels per second on a phone, or `null` when never set.
   final double? scrollSpeed;
 
   /// Saved space above the lyrics before they scroll on a phone, as a part of the screen
