@@ -17,6 +17,7 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 ### Fixes
 
 - The lyrics scroll at the same speed on slow and fast devices.
+- The web version starts again, and no longer offers recording, which a browser cannot keep.
 
 ## [1.3.0] - 2026-12-10
 
