@@ -7,6 +7,9 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 flutter build web --release --no-web-resources-cdn "$@"
+# Enhances the takes and makes the MP3s beside the page (see lib/audio_worker.dart).
+dart compile js -O2 --no-source-maps -o build/web/audio_worker.js lib/audio_worker.dart
+rm -f build/web/audio_worker.js.deps
 
 python3 - build/web <<'PY'
 import base64, hashlib, json, pathlib, sys

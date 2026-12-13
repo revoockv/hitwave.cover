@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:logger/logger.dart';
 import 'package:watch_it/watch_it.dart';
 
+import '../../../../core/data/data_sources/app_files_data_source.dart';
 import '../../../../core/data/data_sources/system_files_data_source.dart';
 import '../../../../core/presentation/di/core_di.dart';
 import '../../../recordings/domain/repositories/recordings_repository.dart';
@@ -23,7 +24,7 @@ import '../../domain/use_cases/watch_backup_status_use_case.dart';
 void registerAndInitBackup() {
   // 1. data sources
   di.registerLazySingleton<BackupDataSource>(_createDataSource);
-  di.registerLazySingleton<BackupArchiveDataSource>(BackupArchiveDataSource.new);
+  di.registerLazySingleton<BackupArchiveDataSource>(() => BackupArchiveDataSource(files: di<AppFilesDataSource>()));
 
   // 2. repositories
   di.registerSingletonWithDependencies<BackupRepository>(

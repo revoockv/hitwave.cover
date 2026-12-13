@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
@@ -184,6 +183,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     try {
       final String? path = await _recorder.stop();
       if (path == null) return const Result.failure(RecordingsFailure.save);
+      await _store.keepRecorded(id, recorded: path);
       final RecordingModel model = RecordingModel(
         id: id,
         songId: state.songId,
@@ -200,7 +200,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
       );
       await _save(model);
       // The take is in the library now; it is enhanced when the user asks for it on its card.
-      _enqueue(_stereoLog, urgent: true, () => _keepStereoOnlyWhenReal(path));
+      _enqueue(_stereoLog, urgent: true, () => _keepStereoOnlyWhenReal(_store.rawPathOf(id)));
       _enqueueMp3(id);
       _logger.i('$_stopLog$_successLog$id$_commaLog$seconds$_secondsLog');
       return Result.success(_entity(model));
@@ -359,12 +359,12 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
       _store.rawPathOf(id),
     ];
     for (final String wav in wavs) {
-      final File mp3 = File(Mp3EncoderService.mp3PathOf(wav));
+      final String mp3 = Mp3EncoderService.mp3PathOf(wav);
       try {
         final bool replace = replaceEnhanced && wav == _store.enhancedPathOf(id);
-        if ((!replace && await mp3.exists()) || !await File(wav).exists()) continue;
-        await _mp3.encode(wavPath: wav, mp3Path: mp3.path);
-        _logger.i('$_mp3Log$_successLog${mp3.path}');
+        if ((!replace && await _store.hasFile(mp3)) || !await _store.hasFile(wav)) continue;
+        await _mp3.encode(wavPath: wav, mp3Path: mp3);
+        _logger.i('$_mp3Log$_successLog$mp3');
       } on Object catch (e) {
         _logger.w('$_mp3Log$_failureLog$e');
       }
@@ -386,8 +386,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
   Future<void> _enhanceOrThrow(String id) async {
     final RecordingModel? model = _models[id];
     if (model == null) return;
-    final File oldMp3 = File(Mp3EncoderService.mp3PathOf(_store.enhancedPathOf(id)));
-    if (await oldMp3.exists()) await oldMp3.delete();
+    await _store.deleteFile(Mp3EncoderService.mp3PathOf(_store.enhancedPathOf(id)));
     final Result<EnhanceReport, VocalEnhanceFailure> result;
     final EnhanceOptions options = _engine.watchOptions().value;
     _enhancingId.value = id;

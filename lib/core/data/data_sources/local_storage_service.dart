@@ -16,4 +16,7 @@ final class LocalStorageService {
 
   /// Opens (or creates) the box called [name].
   Future<Box<dynamic>> openBox(String name) => Hive.openBox<dynamic>(name);
+
+  /// Opens (or creates) the box called [name] for big values: each is read only when it is asked for.
+  Future<LazyBox<dynamic>> openLazyBox(String name) => Hive.openLazyBox<dynamic>(name);
 }

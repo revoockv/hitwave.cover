@@ -1,17 +1,11 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 
-import 'package:glint_audio_pure/glint_audio_pure.dart';
-
-import '../models/wav_pcm_model.dart';
+import 'wav_to_mp3.dart';
 
 /// Turns a WAV file into an MP3 file (192 kbit/s) with a pure-Dart encoder, in a background
 /// isolate so the interface keeps moving. Works the same on every platform.
 class Mp3EncoderService {
-  static const int _bitrate = 192;
-  static const String _rateError = 'MP3 does not support the sample rate ';
-  static const String _hertz = ' Hz';
   static const String _partSuffix = '.part';
   static const String _wavSuffix = '.wav';
   static const String _mp3Suffix = '.mp3';
@@ -24,15 +18,8 @@ class Mp3EncoderService {
       Isolate.run(() => _encode(wavPath, mp3Path));
 
   static Future<void> _encode(String wavPath, String mp3Path) async {
-    final WavPcmModel wav = WavPcmModel.fromBytes(await File(wavPath).readAsBytes());
-    if (!kMp3SampleRates.contains(wav.sampleRate)) {
-      throw FormatException('$_rateError${wav.sampleRate}$_hertz');
-    }
-    final Uint8List mp3 = wav.channels.length == 1
-        ? mp3EncodeMono(wav.channels.first, sampleRate: wav.sampleRate, bitrate: _bitrate)
-        : mp3EncodeJointStereo(wav.channels[0], wav.channels[1], sampleRate: wav.sampleRate, bitrate: _bitrate);
     final File temporary = File('$mp3Path$_partSuffix');
-    await temporary.writeAsBytes(mp3, flush: true);
+    await temporary.writeAsBytes(WavToMp3.convert(await File(wavPath).readAsBytes()), flush: true);
     await temporary.rename(mp3Path);
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../domain/entities/enhance_report.dart';
 import 'recording_analysis_model.dart';
 import '../../domain/entities/enhance_setting.dart';
@@ -93,6 +95,25 @@ final class EnhanceReportModel {
       keptToSeconds: keptToSeconds,
     );
   }
+
+  /// Reads the `report` object as JSON text.
+  factory EnhanceReportModel.fromJsonText(String text) =>
+      EnhanceReportModel.fromJson(jsonDecode(text) as Map<String, dynamic>);
+
+  /// The `report` object as JSON text.
+  String toJsonText() => jsonEncode(toJson());
+
+  /// The `report` object.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    _inputKey: inputPath,
+    _outputKey: outputPath,
+    _settingsKey: settings,
+    _beforeKey: before.toJson(),
+    _afterKey: after.toJson(),
+    _secondsKey: secondsSpent,
+    _keptFromKey: keptFromSeconds,
+    _keptToKey: keptToSeconds,
+  };
 
   static MapEntry<String, double> _toDoubleEntry(String key, dynamic value) =>
       MapEntry<String, double>(key, (value as num).toDouble());

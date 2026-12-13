@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:hive_ce/hive_ce.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/data/data_sources/app_files_data_source.dart';
+import '../../../../core/data/data_sources/disk_files_data_source.dart';
 import '../../../../core/data/data_sources/local_storage_service.dart';
 import '../models/recording_model.dart';
 import 'mp3_encoder_service.dart';
@@ -13,31 +15,34 @@ import 'mp3_encoder_service.dart';
 /// MP3s made from them for sharing) in `<documents>/recordings/` (`<documents>/<storage folder>/recordings/` when
 /// [LocalStorageService.storageFolder] is set).
 ///
-/// The web has no file system, so it has no folder and no recordings: there the library is always empty.
+/// A browser has no folders: there the paths are names in the [AppFilesDataSource] of the web version.
 final class HiveRecordingService {
   static const String _boxName = 'recordings';
   static const String _folderName = 'recordings';
   static const String _separator = '/';
-  static const String _noFolder = '';
   static const String _rawSuffix = '_raw.wav';
   static const String _enhancedSuffix = '_enhanced.wav';
 
   final LocalStorageService _storage;
+  final AppFilesDataSource _files;
   final Future<Directory> Function() _documentsFolder;
 
   Box<dynamic>? _box;
 
   String? _folder;
 
-  /// Creates the service; [documentsFolder] is replaced in tests.
-  HiveRecordingService({required this._storage, Future<Directory> Function()? documentsFolder})
-    : _documentsFolder = documentsFolder ?? getApplicationDocumentsDirectory;
+  /// Creates the service on [_files]; [documentsFolder] is replaced in tests.
+  HiveRecordingService({
+    required this._storage,
+    this._files = const DiskFilesDataSource(),
+    Future<Directory> Function()? documentsFolder,
+  }) : _documentsFolder = documentsFolder ?? getApplicationDocumentsDirectory;
 
   /// Opens the box and creates the folder (not on the web); returns this for `registerSingletonAsync`.
   Future<HiveRecordingService> init() async {
     _box = await _storage.openBox(_boxName);
     if (kIsWeb) {
-      _folder = _noFolder;
+      _folder = _folderName;
       return this;
     }
     final Directory documents = await _documentsFolder();
@@ -81,21 +86,22 @@ final class HiveRecordingService {
       Mp3EncoderService.mp3PathOf(rawPathOf(id)),
       Mp3EncoderService.mp3PathOf(enhancedPathOf(id)),
     ]) {
-      final File file = File(path);
-      if (await file.exists()) await file.delete();
+      await _files.delete(path);
     }
   }
 
-  /// Moves the file at [from] to [to] (copies when they are on different volumes).
-  Future<void> moveFile({required String from, required String to}) async {
-    final File source = File(from);
-    try {
-      await source.rename(to);
-    } on FileSystemException {
-      await source.copy(to);
-      await source.delete();
-    }
-  }
+  /// Moves the file at [from] to [to].
+  Future<void> moveFile({required String from, required String to}) => _files.move(from: from, to: to);
+
+  /// Keeps the raw take of [id] the recorder made at [recorded].
+  Future<void> keepRecorded(String id, {required String recorded}) =>
+      _files.keepRecorded(recorded: recorded, path: rawPathOf(id));
+
+  /// Whether there is a file at [path].
+  Future<bool> hasFile(String path) => _files.exists(path);
+
+  /// Deletes the file at [path], if there is one.
+  Future<void> deleteFile(String path) => _files.delete(path);
 
   RecordingModel _toModel(dynamic value) => RecordingModel.fromStored(value);
 }

@@ -11,9 +11,6 @@ final class LyricsControlsWrapper extends WatchingWidget {
   /// UI state of the lyrics page, owned by the page.
   final LyricsPageController lyricsPageController;
 
-  /// Whether takes can be recorded here; off (the web), the controls of recording are not shown.
-  final bool canRecord;
-
   /// Called with the speed when the user releases the slider.
   final ValueChanged<double> onSpeedChosen;
 
@@ -66,7 +63,6 @@ final class LyricsControlsWrapper extends WatchingWidget {
   const LyricsControlsWrapper({
     super.key,
     required this.lyricsPageController,
-    required this.canRecord,
     required this.onSpeedChosen,
     required this.onLeadInChosen,
     required this.leadInLabel,
@@ -103,7 +99,6 @@ final class LyricsControlsWrapper extends WatchingWidget {
       leadIn: leadIn,
       minLeadIn: LyricsPageController.minLeadIn,
       maxLeadIn: LyricsPageController.maxLeadIn,
-      canRecord: canRecord,
       record: record,
       trimSilence: trimSilence,
       countPractice: countPractice,
