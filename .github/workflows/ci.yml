@@ -137,6 +137,8 @@ jobs:
           ls dist/* >/dev/null 2>&1 || { echo "no builds to release"; exit 1; }
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
+            tool/publish_release_notes.sh "$TAG"
           else
-            gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag dist/*
+            tool/release_notes.sh "${TAG#v}" dist/* > "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag dist/*
           fi
