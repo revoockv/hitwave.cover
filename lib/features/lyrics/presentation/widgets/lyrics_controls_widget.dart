@@ -55,6 +55,9 @@ final class LyricsControlsWidget extends StatelessWidget {
   /// Highest space of the slider.
   final double maxLeadIn;
 
+  /// Whether takes can be recorded here; off (the web), the controls of recording are not shown.
+  final bool canRecord;
+
   /// Whether start also records a take.
   final bool record;
 
@@ -138,6 +141,7 @@ final class LyricsControlsWidget extends StatelessWidget {
     required this.leadIn,
     required this.minLeadIn,
     required this.maxLeadIn,
+    required this.canRecord,
     required this.record,
     required this.trimSilence,
     required this.countPractice,
@@ -235,22 +239,24 @@ final class LyricsControlsWidget extends StatelessWidget {
                                 value: countPractice,
                                 onChanged: canChangeOptions ? _onCountPracticeChanged : null,
                               ),
-                              _CheckboxWidget(
-                                label: recordLabel,
-                                value: record,
-                                onChanged: canChangeOptions ? _onRecordChanged : null,
-                              ),
-                              _CheckboxWidget(
-                                label: trimSilenceLabel,
-                                value: trimSilence,
-                                onChanged: canChangeOptions ? _onTrimSilenceChanged : null,
-                              ),
-                              IconButton(
-                                tooltip: microphoneLabel,
-                                onPressed: canChangeOptions ? onMicrophonePressed : null,
-                                icon: const Icon(Icons.settings_voice_outlined),
-                              ),
-                              recordingIndicator,
+                              if (canRecord) ...<Widget>[
+                                _CheckboxWidget(
+                                  label: recordLabel,
+                                  value: record,
+                                  onChanged: canChangeOptions ? _onRecordChanged : null,
+                                ),
+                                _CheckboxWidget(
+                                  label: trimSilenceLabel,
+                                  value: trimSilence,
+                                  onChanged: canChangeOptions ? _onTrimSilenceChanged : null,
+                                ),
+                                IconButton(
+                                  tooltip: microphoneLabel,
+                                  onPressed: canChangeOptions ? onMicrophonePressed : null,
+                                  icon: const Icon(Icons.settings_voice_outlined),
+                                ),
+                                recordingIndicator,
+                              ],
                             ],
                           ),
                         ],

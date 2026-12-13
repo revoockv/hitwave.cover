@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:hive_ce/hive_ce.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -11,10 +12,13 @@ import 'mp3_encoder_service.dart';
 /// The recordings library on this device: one Hive map per recording plus its WAV files (and the
 /// MP3s made from them for sharing) in `<documents>/recordings/` (`<documents>/<storage folder>/recordings/` when
 /// [LocalStorageService.storageFolder] is set).
+///
+/// The web has no file system, so it has no folder and no recordings: there the library is always empty.
 final class HiveRecordingService {
   static const String _boxName = 'recordings';
   static const String _folderName = 'recordings';
   static const String _separator = '/';
+  static const String _noFolder = '';
   static const String _rawSuffix = '_raw.wav';
   static const String _enhancedSuffix = '_enhanced.wav';
 
@@ -29,9 +33,13 @@ final class HiveRecordingService {
   HiveRecordingService({required this._storage, Future<Directory> Function()? documentsFolder})
     : _documentsFolder = documentsFolder ?? getApplicationDocumentsDirectory;
 
-  /// Opens the box and creates the folder; returns this for `registerSingletonAsync`.
+  /// Opens the box and creates the folder (not on the web); returns this for `registerSingletonAsync`.
   Future<HiveRecordingService> init() async {
     _box = await _storage.openBox(_boxName);
+    if (kIsWeb) {
+      _folder = _noFolder;
+      return this;
+    }
     final Directory documents = await _documentsFolder();
     final String storage = LocalStorageService.storageFolder.isEmpty
         ? documents.path

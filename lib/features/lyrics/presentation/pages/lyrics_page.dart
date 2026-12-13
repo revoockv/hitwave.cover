@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart' show ValueListenable, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:watch_it/watch_it.dart';
 
@@ -124,15 +124,16 @@ final class LyricsPage extends WatchingWidget {
               onPressed: isRecording ? null : () => _openTuner(context),
               icon: const Icon(Icons.graphic_eq),
             ),
-            IconButton(
-              tooltip: t.recordings.title,
-              onPressed: () => _openRecordings(context),
-              icon: Badge(
-                isLabelVisible: recordingCount > 0,
-                label: Text('$recordingCount'),
-                child: const Icon(Icons.library_music_outlined),
+            if (!kIsWeb)
+              IconButton(
+                tooltip: t.recordings.title,
+                onPressed: () => _openRecordings(context),
+                icon: Badge(
+                  isLabelVisible: recordingCount > 0,
+                  label: Text('$recordingCount'),
+                  child: const Icon(Icons.library_music_outlined),
+                ),
               ),
-            ),
           ],
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,6 +209,7 @@ final class LyricsPage extends WatchingWidget {
                   constraints: const BoxConstraints(maxWidth: AppTheme.maxContentWidth),
                   child: LyricsControlsWrapper(
                     lyricsPageController: lyricsPageController,
+                    canRecord: !kIsWeb,
                     onSpeedChosen: (double speed) => _onSpeedChosen(lyricsPageController, speed),
                     onLeadInChosen: (double leadIn) => _onLeadInChosen(lyricsPageController, leadIn),
                     speedLabel: t.song.speed,
@@ -244,7 +246,8 @@ final class LyricsPage extends WatchingWidget {
       layout: layout,
       initialSpeed: song.scrollSpeedOn(layout),
       initialLeadIn: song.leadInOn(layout),
-      record: preferences.record,
+      // The web has no file system to keep a take in.
+      record: !kIsWeb && preferences.record,
       trimSilence: preferences.trimSilence,
       countPractice: preferences.countPractice,
     );
