@@ -718,9 +718,6 @@ class Translations$sync$en {
 	/// en: '{device} stopped syncing: {reason}'
 	String peerStopped({required Object device, required Object reason}) => '${device} stopped syncing: ${reason}';
 
-	/// en: 'Practice sessions: {n}'
-	String practiceItem({required Object n}) => 'Practice sessions: ${n}';
-
 	/// en: 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.'
 	String get qrHint => 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.';
 
@@ -1890,7 +1887,6 @@ extension on Translations {
 			'sync.orPaste' => 'or paste the code from another device',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} stopped syncing: ${reason}',
-			'sync.practiceItem' => ({required Object n}) => 'Practice sessions: ${n}',
 			'sync.qrHint' => 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.',
 			'sync.received' => 'Added here',
 			'sync.restoredHere' => 'Was deleted on this device',

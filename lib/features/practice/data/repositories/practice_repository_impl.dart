@@ -154,6 +154,21 @@ final class PracticeRepositoryImpl implements PracticeRepository, DisposableReso
   }
 
   @override
+  Set<String> deletedSessionIds() => Set<String>.unmodifiable(_deletedIds);
+
+  @override
+  Future<Result<void, PracticeFailure>> forgetDeletedSessions(Set<String> ids) async {
+    try {
+      await _store.unmarkDeleted(ids);
+      _deletedIds.removeAll(ids);
+      return Result.ok;
+    } on Exception catch (e) {
+      _logger.e('$_importLog$_failureLog$e');
+      return const Result.failure(PracticeFailure.importSessions);
+    }
+  }
+
+  @override
   Future<Result<void, PracticeFailure>> deleteSession(String sessionId) async {
     if (!_models.containsKey(sessionId)) return Result.ok;
     try {

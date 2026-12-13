@@ -40,4 +40,31 @@ void main() {
     expect(controller.chosenController.value, <String>{'delete', 'cover'});
     controller.dispose();
   });
+
+  test('practice of a song that is not there yet is ticked with the song and unticked with it', () {
+    const SyncChange song = SyncChange(
+      id: 'song',
+      kind: SyncChangeKind.add,
+      direction: SyncDirection.toHere,
+      subject: SyncSubject.song,
+    );
+    const SyncChange practice = SyncChange(
+      id: 'practice',
+      kind: SyncChangeKind.add,
+      direction: SyncDirection.toHere,
+      subject: SyncSubject.practice,
+      requires: 'song',
+    );
+    final SyncPageController controller = SyncPageController()..resetChosen(const <SyncChange>[song, practice, cover]);
+
+    controller.setChosen(song, false);
+    expect(controller.chosenController.value, <String>{'cover'});
+
+    controller.setAllChosen(const <SyncChange>[practice], true);
+    expect(controller.chosenController.value, <String>{'song', 'practice', 'cover'});
+
+    controller.setChosen(practice, false);
+    expect(controller.chosenController.value, <String>{'song', 'cover'});
+    controller.dispose();
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/presentation/theme.dart';
+import '../../domain/entities/sync_category.dart';
 import '../../domain/entities/sync_change.dart';
 import 'sync_change_group_widget.dart';
 
@@ -20,6 +21,9 @@ final class SyncChangesTexts {
 
   /// Label of the "all" checkbox of a group.
   final String allLabel;
+
+  /// Heading of a category.
+  final String Function(SyncCategory category) categoryTitleOf;
 
   /// Label of the apply button with the number of chosen changes.
   final String Function(int count) applyLabel;
@@ -43,6 +47,7 @@ final class SyncChangesTexts {
     required this.toHereTitle,
     required this.toThereTitle,
     required this.allLabel,
+    required this.categoryTitleOf,
     required this.applyLabel,
     required this.cancelLabel,
     required this.badgeOf,
@@ -51,7 +56,7 @@ final class SyncChangesTexts {
   });
 }
 
-/// The changes of a synchronisation, in two groups (to this device, to the other one), each with a
+/// The changes of a synchronisation, in two groups (to this device, to the other one) by category, each with a
 /// checkbox and a coloured badge (add, delete, change), and under the list the buttons that go on or cancel.
 /// Fills the height it is given.
 /// Knows nothing about use cases.

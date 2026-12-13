@@ -1,6 +1,8 @@
 import '../../../../core/presentation/l10n/app_translations.dart';
 import '../../../../core/presentation/theme.dart';
+import '../../../practice/presentation/l10n/practice_texts.dart';
 import '../../domain/entities/song_difference.dart';
+import '../../domain/entities/sync_category.dart';
 import '../../domain/entities/sync_change.dart';
 import '../../domain/entities/sync_failure.dart';
 import '../../domain/entities/sync_state.dart';
@@ -65,6 +67,7 @@ extension SyncChangeText on SyncChange {
   static const String _dateSeparator = '.';
   static const String _timeSeparator = ':';
   static const String _listSeparator = ', ';
+  static const String _lineSeparator = '\n';
   static const String _zero = '0';
 
   /// What is added, deleted or changed, in the language of [t].
@@ -72,17 +75,31 @@ extension SyncChangeText on SyncChange {
     final String song = songTitle ?? t.sync.goneSong;
     final DateTime? recordedAt = coverRecordedAt;
     return switch (subject) {
-      SyncSubject.practice => t.sync.practiceItem(n: count),
+      SyncSubject.songsOpened => t.song.recentlyOpened,
+      SyncSubject.coversPlayed => t.song.recentlyPlayed,
       SyncSubject.cover when recordedAt != null => t.sync.coverTitle(song: song, date: _date(recordedAt)),
       SyncSubject.song when kind == SyncChangeKind.add && count > 0 =>
         '${t.sync.songItem(song: song)}$_listSeparator${t.sync.withCovers(n: count)}',
-      SyncSubject.song || SyncSubject.cover => t.sync.songItem(song: song),
+      SyncSubject.song || SyncSubject.cover || SyncSubject.practice => t.sync.songItem(song: song),
     };
   }
 
-  /// When it was deleted, what differs or that it was deleted, with the other device named
+  /// When it was deleted, what differs, how much there is or that it was deleted, with the other device named
   /// [peer]; `null` when there is nothing to tell.
   String? detail(Translations t, String peer) {
+    final String? amount = switch (subject) {
+      SyncSubject.practice =>
+        '${t.practiceTexts.sessionsText(count)}$_listSeparator${t.practiceTexts.timeText(practiceTime)}',
+      SyncSubject.songsOpened => t.sync.songsCount(n: count),
+      SyncSubject.coversPlayed => t.sync.coversCount(n: count),
+      SyncSubject.song || SyncSubject.cover => null,
+    };
+    final String? state = _state(t, peer);
+    if (amount == null || state == null) return amount ?? state;
+    return '$amount$_lineSeparator$state';
+  }
+
+  String? _state(Translations t, String peer) {
     final DateTime? at = deletedAt;
     if (kind == SyncChangeKind.delete && at != null) {
       final String time = '${_two(at.hour)}$_timeSeparator${_two(at.minute)}';
@@ -144,6 +161,7 @@ extension SyncWidgetTexts on Translations {
     toHereTitle: sync.toHere(device: peerName),
     toThereTitle: sync.toThere(device: peerName),
     allLabel: sync.all,
+    categoryTitleOf: _categoryTitleOf,
     applyLabel: _applyLabel,
     cancelLabel: common.cancel,
     badgeOf: _badgeOf,
@@ -166,6 +184,13 @@ extension SyncWidgetTexts on Translations {
   );
 
   String _applyLabel(int count) => sync.applyChosen(n: count);
+
+  String _categoryTitleOf(SyncCategory category) => switch (category) {
+    SyncCategory.songs => song.tabSongs,
+    SyncCategory.covers => song.tabCovers,
+    SyncCategory.practice => settings.clearPractice,
+    SyncCategory.history => settings.clearHistory,
+  };
 
   String _badgeOf(SyncChange change) => change.badge(this);
 

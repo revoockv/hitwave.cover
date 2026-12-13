@@ -3,13 +3,14 @@ import 'sync_snapshot_model.dart';
 import 'sync_song_key_model.dart';
 
 /// What the user decided that the hosting device must do before it merges: delete, update and
-/// forget deletions of songs and covers.
+/// forget deletions of songs, covers and practice sessions.
 final class SyncPlanModel {
   static const String _deleteSongsField = 'deleteSongs';
   static const String _forgetSongsField = 'forgetSongs';
   static const String _updateSongsField = 'updateSongs';
   static const String _deleteCoversField = 'deleteCovers';
   static const String _forgetCoversField = 'forgetCovers';
+  static const String _forgetSessionsField = 'forgetSessions';
 
   /// Songs to delete there.
   final List<SyncSongKeyModel> deleteSongs;
@@ -26,6 +27,9 @@ final class SyncPlanModel {
   /// Covers whose deletion is forgotten there (they come back with this exchange).
   final List<String> forgetCovers;
 
+  /// Practice sessions whose deletion is forgotten there (they come back with this snapshot).
+  final Set<String> forgetSessions;
+
   /// Creates a [SyncPlanModel].
   const SyncPlanModel({
     required this.deleteSongs,
@@ -33,6 +37,7 @@ final class SyncPlanModel {
     required this.updateSongs,
     required this.deleteCovers,
     required this.forgetCovers,
+    required this.forgetSessions,
   });
 
   /// Nothing to do.
@@ -42,6 +47,7 @@ final class SyncPlanModel {
     updateSongs: <Song>[],
     deleteCovers: <String>[],
     forgetCovers: <String>[],
+    forgetSessions: <String>{},
   );
 
   /// Reads the JSON of the other device.
@@ -54,6 +60,7 @@ final class SyncPlanModel {
     ],
     deleteCovers: (json[_deleteCoversField] as List<dynamic>? ?? const <dynamic>[]).cast<String>(),
     forgetCovers: (json[_forgetCoversField] as List<dynamic>? ?? const <dynamic>[]).cast<String>(),
+    forgetSessions: (json[_forgetSessionsField] as List<dynamic>? ?? const <dynamic>[]).cast<String>().toSet(),
   );
 
   /// The JSON to send.
@@ -63,6 +70,7 @@ final class SyncPlanModel {
     _updateSongsField: <Map<String, dynamic>>[for (final Song song in updateSongs) SyncSnapshotModel.songToJson(song)],
     _deleteCoversField: deleteCovers,
     _forgetCoversField: forgetCovers,
+    _forgetSessionsField: forgetSessions.toList(),
   };
 
   static List<SyncSongKeyModel> _keys(Object? json) => <SyncSongKeyModel>[

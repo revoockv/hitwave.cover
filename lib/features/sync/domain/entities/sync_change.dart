@@ -29,8 +29,14 @@ enum SyncSubject {
   /// One cover.
   cover,
 
-  /// Practice sessions.
+  /// The practice sessions of one song.
   practice,
+
+  /// When the songs were last opened.
+  songsOpened,
+
+  /// When the covers were last played.
+  coversPlayed,
 }
 
 /// One change of a synchronisation that the user chooses to make or not.
@@ -50,8 +56,8 @@ final class SyncChange {
   /// What it is about.
   final SyncSubject subject;
 
-  /// "Artist — Name" of the song (of the cover's song for a cover); `null` when that song is gone
-  /// or for practice sessions.
+  /// "Artist — Name" of the song (of the song of a cover or of practice sessions); `null` when that song is gone
+  /// or for the history.
   final String? songTitle;
 
   /// When the cover was recorded; `null` unless [subject] is [SyncSubject.cover].
@@ -63,8 +69,11 @@ final class SyncChange {
   /// What differs in a song that is updated.
   final Set<SongDifference> differences;
 
-  /// The covers that come with an added song, or the number of practice sessions.
+  /// The covers that come with an added song, or the number of practice sessions, of songs opened or of covers played.
   final int count;
+
+  /// How long the practice sessions lasted together; zero unless [subject] is [SyncSubject.practice].
+  final Duration practiceTime;
 
   /// Whether it brings back something deleted on the device it is made on.
   final bool restores;
@@ -72,6 +81,10 @@ final class SyncChange {
   /// Id of the change that cannot be made together with this one (deleting on one device or
   /// bringing back on the other, taking one version or the other); `null` when there is none.
   final String? excludes;
+
+  /// Id of the change this one cannot be made without (the song the practice sessions belong to, when the device does
+  /// not have it yet); `null` when there is none.
+  final String? requires;
 
   /// Whether the change is chosen when the list is shown.
   final bool chosenFirst;
@@ -87,8 +100,10 @@ final class SyncChange {
     this.deletedAt,
     this.differences = const <SongDifference>{},
     this.count = 0,
+    this.practiceTime = Duration.zero,
     this.restores = false,
     this.excludes,
+    this.requires,
     this.chosenFirst = true,
   });
 }

@@ -333,7 +333,6 @@
     "orPaste": "or paste the code from another device",
     "peerStep": "{device}: {step}",
     "peerStopped": "{device} stopped syncing: {reason}",
-    "practiceItem": "Practice sessions: {n}",
     "qrHint": "On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.",
     "received": "Added here",
     "restoredHere": "Was deleted on this device",

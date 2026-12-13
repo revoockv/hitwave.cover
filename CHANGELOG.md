@@ -14,8 +14,13 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 - The scroll speed is shown in pixels per second, from 1 to 40, and every step of the slider changes it. The fastest
   speed is twice what it was; songs keep the speed saved with them.
 
+- Sync lets you choose everything: the practice statistics song by song, and the recently opened and played ones. Songs,
+  covers, statistics and history each have a checkbox for all of them, so you can sync only the statistics.
+- Practice that you deleted can be brought back from the other device.
+
 ### Fixes
 
+- Sync no longer offers deleted practice again and again without bringing it back.
 - The lyrics scroll at the same speed on slow and fast devices.
 - The web version starts again, and no longer offers recording, which a browser cannot keep.
 
