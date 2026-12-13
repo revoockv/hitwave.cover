@@ -61,7 +61,8 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   static const String _enhancedSuffix = '_enhanced.wav';
   static const String _newSongId = '';
   static const String _idSeparator = ':';
-  static const String _practiceRef = 'sessions';
+  static const String _restoreRef = 'restore';
+  static const String _historyRef = 'history';
   static const String _titleSeparator = ' — ';
   static final RegExp _lineEnd = RegExp(r'\r\n?');
   static const String _newLine = '\n';
@@ -342,6 +343,8 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         skipSongs: decisions.skipSongs,
         skipCovers: decisions.skipCovers,
         skipSessions: decisions.skipSessions,
+        skipOpened: decisions.skipOpened,
+        skipPlayed: decisions.skipPlayed,
       )).plus(deleted: decisions.deletedHere, updated: decisions.updatedHere);
 
       final SyncSnapshotModel local = _withoutSkipped(_snapshot(), decisions);
@@ -393,7 +396,8 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   }
 
   /// Every change between [local] and [remote], those made on this device first. Covers of a song
-  /// that is added or deleted go with the song; practice sessions are one change each way.
+  /// that is added or deleted go with the song; practice sessions are one change per song each way, and go with a deleted
+  /// song that is brought back.
   List<_Change> _findChanges(SyncSnapshotModel local, SyncSnapshotModel remote) {
     final Map<String, Song> localSongs = <String, Song>{for (final Song song in local.songs) _keyOf(song): song};
     final Map<String, Song> remoteSongs = <String, Song>{for (final Song song in remote.songs) _keyOf(song): song};
@@ -468,10 +472,12 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
     covers(local, remote, remoteSongs, SyncDirection.toThere);
 
     // Practice sessions.
-    final int sessionsToHere = _newSessions(remote, local);
-    if (sessionsToHere > 0) here.add(_practiceChange(SyncDirection.toHere, sessionsToHere));
-    final int sessionsToThere = _newSessions(local, remote);
-    if (sessionsToThere > 0) there.add(_practiceChange(SyncDirection.toThere, sessionsToThere));
+    here.addAll(_practiceChanges(remote, local, localSongs, localDeleted, SyncDirection.toHere));
+    there.addAll(_practiceChanges(local, remote, remoteSongs, remoteDeleted, SyncDirection.toThere));
+
+    // History.
+    here.addAll(_historyChanges(remote, local, localSongs, localDeleted, SyncDirection.toHere));
+    there.addAll(_historyChanges(local, remote, remoteSongs, remoteDeleted, SyncDirection.toThere));
     return <_Change>[...here, ...there];
   }
 
@@ -483,6 +489,7 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
     final List<Song> updateThere = <Song>[];
     final List<String> deleteCoversThere = <String>[];
     final List<String> forgetCoversThere = <String>[];
+    final Set<String> forgetSessionsThere = <String>{};
     final _Decisions decisions = _Decisions(
       plan: SyncPlanModel(
         deleteSongs: deleteThere,
@@ -490,6 +497,7 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         updateSongs: updateThere,
         deleteCovers: deleteCoversThere,
         forgetCovers: forgetCoversThere,
+        forgetSessions: forgetSessionsThere,
       ),
     );
 
@@ -537,9 +545,25 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         case (SyncSubject.cover, SyncChangeKind.delete, SyncDirection.toThere):
           if (isChosen) deleteCoversThere.add(coverId!);
         case (SyncSubject.practice, _, SyncDirection.toHere):
-          if (!isChosen) decisions.skipSessions = true;
+          if (!isChosen) {
+            decisions.skipSessions.addAll(item.sessionIds);
+          } else if (change.restores) {
+            _throwOnFailure(await _practice.forgetDeletedSessions(item.sessionIds));
+          }
         case (SyncSubject.practice, _, SyncDirection.toThere):
-          if (!isChosen) decisions.skipSessionsThere = true;
+          if (!isChosen) {
+            decisions.skipSessionsThere.addAll(item.sessionIds);
+          } else if (change.restores) {
+            forgetSessionsThere.addAll(item.sessionIds);
+          }
+        case (SyncSubject.songsOpened, _, SyncDirection.toHere):
+          decisions.skipOpened = !isChosen;
+        case (SyncSubject.songsOpened, _, SyncDirection.toThere):
+          decisions.skipOpenedThere = !isChosen;
+        case (SyncSubject.coversPlayed, _, SyncDirection.toHere):
+          decisions.skipPlayed = !isChosen;
+        case (SyncSubject.coversPlayed, _, SyncDirection.toThere):
+          decisions.skipPlayedThere = !isChosen;
         case (SyncSubject.cover, SyncChangeKind.update, _):
           break; // A cover is never updated.
       }
@@ -547,7 +571,7 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
     return decisions;
   }
 
-  /// [snapshot] without the songs, covers and practice sessions the other device must not get.
+  /// [snapshot] without the songs, covers, practice sessions and history the other device must not get.
   static SyncSnapshotModel _withoutSkipped(SyncSnapshotModel snapshot, _Decisions decisions) {
     final List<Song> songs = <Song>[
       for (final Song song in snapshot.songs)
@@ -560,15 +584,17 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         for (final SyncRecordingModel recording in snapshot.recordings)
           if (songIds.contains(recording.songId) && !decisions.skipCoversThere.contains(recording.id)) recording,
       ],
-      sessions: decisions.skipSessionsThere
-          ? const <PracticeSession>[]
-          : <PracticeSession>[
-              for (final PracticeSession session in snapshot.sessions)
-                if (songIds.contains(session.songId)) session,
-            ],
-      history: snapshot.history,
+      sessions: <PracticeSession>[
+        for (final PracticeSession session in snapshot.sessions)
+          if (songIds.contains(session.songId) && !decisions.skipSessionsThere.contains(session.id)) session,
+      ],
+      history: UsageHistory(
+        songsOpened: decisions.skipOpenedThere ? const <UsageTime>[] : snapshot.history.songsOpened,
+        coversPlayed: decisions.skipPlayedThere ? const <UsageTime>[] : snapshot.history.coversPlayed,
+      ),
       deletedSongs: snapshot.deletedSongs,
       deletedCovers: snapshot.deletedCovers,
+      deletedSessions: snapshot.deletedSessions,
     );
   }
 
@@ -602,6 +628,9 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
     }
     for (final String id in plan.forgetCovers) {
       await _tombstones.forgetCover(id);
+    }
+    if (plan.forgetSessions.isNotEmpty) {
+      _throwOnFailure(await _practice.forgetDeletedSessions(plan.forgetSessions));
     }
     return _Applied(deleted: deleted, updated: updated);
   }
@@ -655,17 +684,20 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
       history: _history.watchHistory().value,
       deletedSongs: _tombstones.deletedSongs(),
       deletedCovers: _tombstones.deletedCovers(),
+      deletedSessions: _practice.deletedSessionIds(),
     );
   }
 
-  /// Adds what [remote] has and this device misses, except [skipSongs] (by key) and [skipCovers]
-  /// (by id); the files of its covers are in [folder]. Whatever comes back stops being deleted.
+  /// Adds what [remote] has and this device misses, except [skipSongs] (by key), [skipCovers] and
+  /// [skipSessions] (by id) and, when asked, the times of the history; the files of its covers are in [folder]. Whatever comes back stops being deleted.
   Future<SyncCountsModel> _merge(
     SyncSnapshotModel remote,
     Directory? folder, {
     Set<String> skipSongs = const <String>{},
     Set<String> skipCovers = const <String>{},
-    bool skipSessions = false,
+    Set<String> skipSessions = const <String>{},
+    bool skipOpened = false,
+    bool skipPlayed = false,
   }) async {
     final Map<String, String> localByKey = <String, String>{
       for (final Song song in _songs.watchSongs().value) _keyOf(song): song.id,
@@ -746,8 +778,10 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
 
     final Set<String> localSessions = _practice.watchSessions().value.map(_sessionId).toSet();
     final List<PracticeSession> sessions = <PracticeSession>[
-      for (final PracticeSession session in skipSessions ? const <PracticeSession>[] : remote.sessions)
-        if (!localSessions.contains(session.id) && songIds[session.songId] != null)
+      for (final PracticeSession session in remote.sessions)
+        if (!localSessions.contains(session.id) &&
+            !skipSessions.contains(session.id) &&
+            songIds[session.songId] != null)
           PracticeSession(
             id: session.id,
             songId: songIds[session.songId]!,
@@ -762,9 +796,9 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         UsageHistory(
           songsOpened: <UsageTime>[
             for (final UsageTime opened in remote.history.songsOpened)
-              if (songIds[opened.id] != null) UsageTime(id: songIds[opened.id]!, at: opened.at),
+              if (!skipOpened && songIds[opened.id] != null) UsageTime(id: songIds[opened.id]!, at: opened.at),
           ],
-          coversPlayed: remote.history.coversPlayed,
+          coversPlayed: skipPlayed ? const <UsageTime>[] : remote.history.coversPlayed,
         ),
       ),
     );
@@ -863,16 +897,6 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         coverId: cover.id,
       );
 
-  static _Change _practiceChange(SyncDirection direction, int count) => _Change(
-    change: SyncChange(
-      id: _changeId(SyncChangeKind.add, direction, SyncSubject.practice, _practiceRef),
-      kind: SyncChangeKind.add,
-      direction: direction,
-      subject: SyncSubject.practice,
-      count: count,
-    ),
-  );
-
   static String _changeId(SyncChangeKind kind, SyncDirection direction, SyncSubject subject, String ref) =>
       '${direction.name}$_idSeparator${kind.name}$_idSeparator${subject.name}$_idSeparator$ref';
 
@@ -880,11 +904,99 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   static int _coversOf(SyncSnapshotModel snapshot, String songId) =>
       snapshot.recordings.where((SyncRecordingModel recording) => recording.songId == songId).length;
 
-  /// The practice sessions of [from] that [to] misses.
-  static int _newSessions(SyncSnapshotModel from, SyncSnapshotModel to) {
+  /// The practice sessions of [from] that [to] misses, one change per song; those deleted there are a change of their
+  /// own, not ticked. Sessions of a song deleted there are left out: they come back with the song.
+  static List<_Change> _practiceChanges(
+    SyncSnapshotModel from,
+    SyncSnapshotModel to,
+    Map<String, Song> songsOfTo,
+    Map<String, DateTime?> deletedOfTo,
+    SyncDirection direction,
+  ) {
+    final Map<String, Song> songs = <String, Song>{for (final Song song in from.songs) song.id: song};
     final Set<String> known = to.sessions.map(_sessionId).toSet();
-    return from.sessions.where((PracticeSession session) => !known.contains(session.id)).length;
+    final Map<String, List<PracticeSession>> added = <String, List<PracticeSession>>{};
+    final Map<String, List<PracticeSession>> deleted = <String, List<PracticeSession>>{};
+    final Map<String, Song> songOfKey = <String, Song>{};
+    for (final PracticeSession session in from.sessions) {
+      final Song? song = songs[session.songId];
+      if (song == null || known.contains(session.id)) continue;
+      final String key = _keyOf(song);
+      if (!songsOfTo.containsKey(key) && deletedOfTo.containsKey(key)) continue;
+      songOfKey[key] = song;
+      (to.deletedSessions.contains(session.id) ? deleted : added)
+          .putIfAbsent(key, () => <PracticeSession>[])
+          .add(session);
+    }
+    _Change change(String key, List<PracticeSession> sessions, {required bool restores}) => _Change(
+      change: SyncChange(
+        id: _changeId(
+          SyncChangeKind.add,
+          direction,
+          SyncSubject.practice,
+          restores ? '$_restoreRef$_idSeparator$key' : key,
+        ),
+        kind: SyncChangeKind.add,
+        direction: direction,
+        subject: SyncSubject.practice,
+        songTitle: _songTitle(songOfKey[key]!),
+        count: sessions.length,
+        practiceTime: sessions.fold(Duration.zero, (Duration sum, PracticeSession session) => sum + session.duration),
+        restores: restores,
+        requires: songsOfTo.containsKey(key) ? null : _changeId(SyncChangeKind.add, direction, SyncSubject.song, key),
+        chosenFirst: !restores,
+      ),
+      sessionIds: sessions.map(_sessionId).toSet(),
+    );
+    return <_Change>[
+      for (final MapEntry<String, List<PracticeSession>> entry in added.entries)
+        change(entry.key, entry.value, restores: false),
+      for (final MapEntry<String, List<PracticeSession>> entry in deleted.entries)
+        change(entry.key, entry.value, restores: true),
+    ];
   }
+
+  /// The openings of songs and the playbacks of covers that are later in [from] than in [to], one change each.
+  static List<_Change> _historyChanges(
+    SyncSnapshotModel from,
+    SyncSnapshotModel to,
+    Map<String, Song> songsOfTo,
+    Map<String, DateTime?> deletedOfTo,
+    SyncDirection direction,
+  ) {
+    final Map<String, String> keys = <String, String>{for (final Song song in from.songs) song.id: _keyOf(song)};
+    final Set<String> covers = from.recordings.map(_syncRecordingId).toSet();
+    final int opened = from.history.songsOpened.where((UsageTime time) {
+      final String? key = keys[time.id];
+      if (key == null) return false;
+      final Song? song = songsOfTo[key];
+      return song == null ? !deletedOfTo.containsKey(key) : _isLater(time.at, to.history.songOpenedAt(song.id));
+    }).length;
+    final int played = from.history.coversPlayed
+        .where(
+          (UsageTime time) =>
+              covers.contains(time.id) &&
+              !to.deletedCovers.containsKey(time.id) &&
+              _isLater(time.at, to.history.coverPlayedAt(time.id)),
+        )
+        .length;
+    return <_Change>[
+      if (opened > 0) _historyChange(SyncSubject.songsOpened, direction, opened),
+      if (played > 0) _historyChange(SyncSubject.coversPlayed, direction, played),
+    ];
+  }
+
+  static _Change _historyChange(SyncSubject subject, SyncDirection direction, int count) => _Change(
+    change: SyncChange(
+      id: _changeId(SyncChangeKind.add, direction, subject, _historyRef),
+      kind: SyncChangeKind.add,
+      direction: direction,
+      subject: subject,
+      count: count,
+    ),
+  );
+
+  static bool _isLater(DateTime time, DateTime? other) => other == null || time.isAfter(other);
 
   /// What differs between [here] and [there]: lyrics, album.
   /// The speed and the space above the lyrics are settings of each device, not of the song.
@@ -947,7 +1059,17 @@ final class _Change {
   /// The cover of a cover change.
   final String? coverId;
 
-  const _Change({required this.change, this.song, this.otherSong, this.songKey, this.coverId});
+  /// The practice sessions of a practice change.
+  final Set<String> sessionIds;
+
+  const _Change({
+    required this.change,
+    this.song,
+    this.otherSong,
+    this.songKey,
+    this.coverId,
+    this.sessionIds = const <String>{},
+  });
 
   String get id => change.id;
 
@@ -999,15 +1121,23 @@ final class _Decisions {
   final Set<String> skipSongs = <String>{};
   final Set<String> skipCovers = <String>{};
 
-  /// Whether the practice sessions of the other device are not taken here.
-  bool skipSessions = false;
+  /// Practice sessions (by id) of the other device not to take here.
+  final Set<String> skipSessions = <String>{};
+
+  /// Whether the openings of songs and the playbacks of covers of the other device are not taken here.
+  bool skipOpened = false;
+  bool skipPlayed = false;
 
   /// Songs (by key) and covers (by id) of this device not to send.
   final Set<String> skipSongsThere = <String>{};
   final Set<String> skipCoversThere = <String>{};
 
-  /// Whether the practice sessions of this device are not sent.
-  bool skipSessionsThere = false;
+  /// Practice sessions (by id) of this device not to send.
+  final Set<String> skipSessionsThere = <String>{};
+
+  /// Whether the openings of songs and the playbacks of covers of this device are not sent.
+  bool skipOpenedThere = false;
+  bool skipPlayedThere = false;
 
   int deletedHere = 0;
   int updatedHere = 0;

@@ -185,9 +185,31 @@ final class FakePractice implements PracticeRepository {
   @override
   ValueListenable<List<PracticeSession>> watchSessions() => sessions;
 
+  final Set<String> deleted = <String>{};
+
+  @override
+  Set<String> deletedSessionIds() => Set<String>.of(deleted);
+
+  @override
+  Future<Result<void, PracticeFailure>> forgetDeletedSessions(Set<String> ids) async {
+    deleted.removeAll(ids);
+    return Result.ok;
+  }
+
+  @override
+  Future<Result<void, PracticeFailure>> deleteSession(String sessionId) async {
+    sessions.value = sessions.value.where((PracticeSession s) => s.id != sessionId).toList();
+    deleted.add(sessionId);
+    return Result.ok;
+  }
+
   @override
   Future<Result<void, PracticeFailure>> importSessions(List<PracticeSession> added) async {
-    sessions.value = <PracticeSession>[...sessions.value, ...added];
+    sessions.value = <PracticeSession>[
+      ...sessions.value,
+      for (final PracticeSession session in added)
+        if (!deleted.contains(session.id)) session,
+    ];
     return Result.ok;
   }
 
@@ -324,6 +346,7 @@ void main() {
       <(SyncDirection, SyncChangeKind, SyncSubject, int)>[
         (SyncDirection.toHere, SyncChangeKind.add, SyncSubject.cover, 0),
         (SyncDirection.toHere, SyncChangeKind.add, SyncSubject.practice, 1),
+        (SyncDirection.toHere, SyncChangeKind.add, SyncSubject.songsOpened, 1),
         (SyncDirection.toThere, SyncChangeKind.add, SyncSubject.song, 1),
         (SyncDirection.toThere, SyncChangeKind.add, SyncSubject.practice, 1),
       ],
@@ -498,6 +521,145 @@ void main() {
     await host.hostFor(guest);
     expect(Device.changesOf(guest), hasLength(3));
     await guest.sync.stopSync();
+    await host.sync.stopSync();
+  });
+
+  test('statistics are chosen song by song, alone, and with the song they need', () async {
+    final Device host = await Device.create(
+      name: 'host',
+      root: root,
+      songs: <Song>[song('h1', 'A', 'Shared'), song('h2', 'B', 'Other'), song('h3', 'C', 'New')],
+      sessions: <PracticeSession>[session('s1', 'h1'), session('s2', 'h1'), session('s3', 'h2'), session('s4', 'h3')],
+    );
+    host.recordings.add('c', 'h1', enhanced: false);
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g1', 'A', 'Shared'), song('g2', 'B', 'Other')],
+    );
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    final List<SyncChange> practice = changes.where((SyncChange c) => c.subject == SyncSubject.practice).toList();
+    expect(practice.map((SyncChange c) => (c.songTitle, c.count, c.practiceTime.inMinutes)), <(String, int, int)>[
+      ('A — Shared', 2, 10),
+      ('B — Other', 1, 5),
+      ('C — New', 1, 5),
+    ]);
+    final SyncChange newSong = changes.singleWhere((SyncChange c) => c.subject == SyncSubject.song);
+    expect(practice.map((SyncChange c) => c.requires), <String?>[null, null, newSong.id]);
+
+    await guest.sync.applyChanges(<String>{practice.first.id});
+
+    expect(guest.practice.sessions.value.map((PracticeSession s) => (s.id, s.songId)), <(String, String)>[
+      ('s1', 'g1'),
+      ('s2', 'g1'),
+    ]);
+    expect(guest.songNames, <String>['Shared', 'Other']);
+    expect(guest.coverIds, isEmpty);
+    await host.sync.stopSync();
+  });
+
+  test('statistics not ticked are not sent to the other device either', () async {
+    final Device host = await Device.create(name: 'host', root: root, songs: <Song>[song('h', 'A', 'One')]);
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g', 'A', 'One'), song('g2', 'B', 'Two')],
+      sessions: <PracticeSession>[session('s1', 'g'), session('s2', 'g2')],
+    );
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    final SyncChange unticked = changes.singleWhere(
+      (SyncChange c) => c.subject == SyncSubject.practice && c.songTitle == 'A — One',
+    );
+    await guest.sync.applyChanges(<String>{
+      for (final SyncChange c in changes)
+        if (c.id != unticked.id) c.id,
+    });
+
+    expect(host.practice.sessions.value.map((PracticeSession s) => s.id), <String>['s2']);
+    await host.sync.stopSync();
+  });
+
+  test('deleted practice is offered unticked and comes back only when ticked, on either device', () async {
+    List<PracticeSession> both(String songId) => <PracticeSession>[session('x', songId), session('y', songId)];
+    final Device host = await Device.create(
+      name: 'host',
+      root: root,
+      songs: <Song>[song('h', 'A', 'One')],
+      sessions: both('h'),
+    );
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g', 'A', 'One')],
+      sessions: both('g'),
+    );
+    await host.practice.deleteSession('x');
+    await guest.practice.deleteSession('y');
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    expect(changes.map((SyncChange c) => (c.direction, c.restores, c.chosenFirst)), <(SyncDirection, bool, bool)>[
+      (SyncDirection.toHere, true, false),
+      (SyncDirection.toThere, true, false),
+    ]);
+    await guest.sync.applyChanges(const <String>{});
+    expect(guest.practice.sessions.value.map((PracticeSession s) => s.id), <String>['x']);
+    expect(host.practice.sessions.value.map((PracticeSession s) => s.id), <String>['y']);
+
+    await host.hostFor(guest);
+    await guest.sync.applyChanges(changes.map((SyncChange c) => c.id).toSet());
+    expect(guest.practice.sessions.value.map((PracticeSession s) => s.id).toSet(), <String>{'x', 'y'});
+    expect(host.practice.sessions.value.map((PracticeSession s) => s.id).toSet(), <String>{'x', 'y'});
+
+    await host.hostFor(guest);
+    expect(guest.sync.watchSyncState().value, isA<DoneSyncState>());
+    await host.sync.stopSync();
+  });
+
+  test('the history is chosen too: openings and playbacks apart, only the later ones', () async {
+    final Device host = await Device.create(
+      name: 'host',
+      root: root,
+      songs: <Song>[song('h', 'A', 'One'), song('h2', 'B', 'Two')],
+      history: UsageHistory(
+        songsOpened: <UsageTime>[
+          UsageTime(id: 'h', at: DateTime(2026, 12)),
+          UsageTime(id: 'h2', at: DateTime(2026, 10)),
+        ],
+        coversPlayed: <UsageTime>[UsageTime(id: 'c', at: DateTime(2026, 12))],
+      ),
+    );
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g', 'A', 'One'), song('g2', 'B', 'Two')],
+      history: UsageHistory(
+        songsOpened: <UsageTime>[
+          UsageTime(id: 'g', at: DateTime(2026, 11)),
+          UsageTime(id: 'g2', at: DateTime(2026, 11)),
+        ],
+      ),
+    );
+    host.recordings.add('c', 'h', enhanced: false);
+    guest.recordings.add('c', 'g', enhanced: false);
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    expect(changes.map((SyncChange c) => (c.direction, c.subject, c.count)), <(SyncDirection, SyncSubject, int)>[
+      (SyncDirection.toHere, SyncSubject.songsOpened, 1),
+      (SyncDirection.toHere, SyncSubject.coversPlayed, 1),
+      (SyncDirection.toThere, SyncSubject.songsOpened, 1),
+    ]);
+
+    await guest.sync.applyChanges(<String>{changes[1].id});
+
+    expect(guest.history.history.value.coverPlayedAt('c'), DateTime(2026, 12));
+    expect(guest.history.history.value.songOpenedAt('g'), DateTime(2026, 11));
+    expect(host.history.history.value.songOpenedAt('h2'), DateTime(2026, 10));
     await host.sync.stopSync();
   });
 

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/presentation/theme.dart';
+import '../../domain/entities/sync_category.dart';
 import '../../domain/entities/sync_change.dart';
-import 'sync_change_widget.dart';
+import 'sync_change_category_widget.dart';
 import 'sync_changes_widget.dart';
 
-/// The changes made on one device, under a heading with "all" checkbox; a sliver that builds only the changes on
-/// the screen, as there may be thousands.
+/// The changes made on one device, under a heading with "all" checkbox, by category; a sliver that builds only the
+/// changes on the screen, as there may be thousands.
 final class SyncChangeGroupWidget extends StatelessWidget {
   /// Title of the group ("to here", "to there").
   final String title;
@@ -65,19 +66,16 @@ final class SyncChangeGroupWidget extends StatelessWidget {
             ),
           ),
         ),
-        SliverList.builder(
-          itemCount: changes.length,
-          itemBuilder: (BuildContext context, int index) {
-            final SyncChange change = changes[index];
-            return SyncChangeWidget(
-              key: ValueKey<String>(change.id),
-              change: change,
-              isChosen: chosen.contains(change.id),
+        for (final SyncCategory category in SyncCategory.values)
+          if (changes.any(category.contains))
+            SyncChangeCategoryWidget(
+              category: category,
+              changes: changes.where(category.contains).toList(),
+              chosen: chosen,
               texts: texts,
-              onChanged: (bool? value) => onChosenChanged(change, value ?? false),
-            );
-          },
-        ),
+              onChosenChanged: onChosenChanged,
+              onAllChosenChanged: onAllChosenChanged,
+            ),
       ],
     );
   }

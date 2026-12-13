@@ -106,6 +106,7 @@ final class SyncSnapshotModel {
   static const String _coversPlayedField = 'coversPlayedAt';
   static const String _deletedSongsField = 'deletedSongs';
   static const String _deletedCoversField = 'deletedCovers';
+  static const String _deletedSessionsField = 'deletedSessions';
   static const String _idField = 'id';
   static const String _authorField = 'author';
   static const String _nameField = 'name';
@@ -138,6 +139,9 @@ final class SyncSnapshotModel {
   /// The covers deleted on the device by id, with the time when it is known.
   final Map<String, DateTime?> deletedCovers;
 
+  /// Ids of the practice sessions deleted on the device; empty from a device with an older version of the app.
+  final Set<String> deletedSessions;
+
   /// Creates a [SyncSnapshotModel].
   const SyncSnapshotModel({
     required this.songs,
@@ -146,6 +150,7 @@ final class SyncSnapshotModel {
     required this.history,
     required this.deletedSongs,
     required this.deletedCovers,
+    this.deletedSessions = const <String>{},
   });
 
   /// Reads the JSON text of another device.
@@ -177,6 +182,7 @@ final class SyncSnapshotModel {
           in (json[_deletedCoversField] as Map<String, dynamic>? ?? const <String, dynamic>{}).entries)
         entry.key: DateTime.tryParse(entry.value as String? ?? '')?.toLocal(),
     },
+    deletedSessions: (json[_deletedSessionsField] as List<dynamic>? ?? const <dynamic>[]).cast<String>().toSet(),
   );
 
   /// The JSON text to send.
@@ -202,6 +208,7 @@ final class SyncSnapshotModel {
       for (final MapEntry<String, DateTime?> entry in deletedCovers.entries)
         entry.key: entry.value?.toUtc().toIso8601String(),
     },
+    _deletedSessionsField: deletedSessions.toList(),
   };
 
   /// The JSON of [song].

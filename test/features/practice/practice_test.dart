@@ -223,7 +223,18 @@ void main() {
       Hive.init(directory.path);
       final PracticeRepositoryImpl reopened = await open();
       await reopened.importSessions(<PracticeSession>[deleted]);
+      expect(reopened.deletedSessionIds(), <String>{deleted.id});
       expect(reopened.watchSessions().value.single.songId, 'song-2');
+
+      // Only when the user asks for it.
+      expect((await reopened.forgetDeletedSessions(<String>{deleted.id})).isSuccess, isTrue);
+      await reopened.importSessions(<PracticeSession>[deleted]);
+      expect(reopened.watchSessions().value, hasLength(2));
+      await Hive.close();
+      Hive.init(directory.path);
+      final PracticeRepositoryImpl restored = await open();
+      expect(restored.watchSessions().value, hasLength(2));
+      expect(restored.deletedSessionIds(), isEmpty);
     });
 
     test('sessions follow a song moved into the account and go with a deleted one', () async {

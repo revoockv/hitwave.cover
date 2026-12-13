@@ -370,7 +370,6 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String get orPaste => 'или вставите код из другого устројства';
 	@override String peerStep({required Object device, required Object step}) => '${device}: ${step}';
 	@override String peerStopped({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}';
-	@override String practiceItem({required Object n}) => 'Тренингы: ${n}';
 	@override String get qrHint => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.';
 	@override String get received => 'Додано ту';
 	@override String get restoredHere => 'Было одстрањено на том устројству';
@@ -1119,7 +1118,6 @@ extension on TranslationsIsv {
 			'sync.orPaste' => 'или вставите код из другого устројства',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}',
-			'sync.practiceItem' => ({required Object n}) => 'Тренингы: ${n}',
 			'sync.qrHint' => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.',
 			'sync.received' => 'Додано ту',
 			'sync.restoredHere' => 'Было одстрањено на том устројству',
