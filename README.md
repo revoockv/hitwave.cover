@@ -132,16 +132,22 @@ template version is wanted) in one commit. To try an unreleased skill once:
 `CLEAN_ARCH_DIR=~/.agents/skills/revoockv-flutter-clean-arch tool/check.sh`.
 
 **Release**: `tool/release.sh X.Y.Z` on `develop`, after the CI of `develop` passed. It refuses to run on a
-dirty or unpushed `develop`, on a version that is not higher or a tag that exists, and when the checks fail; then
-it merges into `main`, tags `vX.Y.Z` and pushes everything at once. A tag is never moved: a failed release is
-fixed on `develop` and released as the next patch version.
+dirty or unpushed `develop`, on a version that is not higher or a tag that exists, without notes in the changelog, and
+when the checks fail; then it merges into `main`, tags `vX.Y.Z` and pushes everything at once. A tag is never moved: a
+failed release is fixed on `develop` and released as the next patch version.
+
+**Changelog**: every change that a user notices gets a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md), as a
+breaking change, a feature or a fix; `tool/release.sh` turns the section into the new version and checks that the number
+fits it (semver). `tool/release_notes.sh` makes the notes of the GitHub release from it, with download links and
+install instructions. Do not edit the notes on GitHub: a change of `CHANGELOG.md` on `develop` writes them all again.
 
 **CI** (`.github/workflows/ci.yml`): every push to `develop` and every pull request runs
 `flutter analyze`, the tests and the architecture linter. A pushed tag `vX.Y.Z` also builds the app
 for Android (APK), Windows, Linux and the web and attaches the builds to the GitHub release of that tag;
 **Run workflow** in the Actions tab makes the same builds as workflow artifacts. The macOS build is off for now
 (GitHub's macOS runners are often unavailable): build it on a Mac with `flutter build macos --release` and add
-it to the release by hand. The Windows build is not signed, so Windows asks to confirm the first start.
+it to the release by hand, then run the **Release notes** workflow to give it a download link.
+The Windows build is not signed, so Windows asks to confirm the first start.
 
 **Screenshots**: run on macOS (the demo data lives in its own storage folder and is deleted afterwards),
 then copy the PNGs from the printed folder to `docs/screenshots/` (`themes.png` is `phone_settings` and the four

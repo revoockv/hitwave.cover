@@ -6,10 +6,13 @@
 # It stops before changing anything when:
 #   - it is not on a clean develop equal to origin/develop;
 #   - X.Y.Z is not above the version in pubspec.yaml, or the tag vX.Y.Z exists here or on GitHub;
+#   - CHANGELOG.md has nothing under Unreleased, or X.Y.Z is too small a step for it (semver: breaking changes raise X,
+#     features at least Y);
 #   - CI of develop's last commit failed or is still running (when GitHub answers);
 #   - tool/check.sh fails (the same checks as CI).
-# Then: release/X.Y.Z (version X.Y.Z+<build+1>) → main (--no-ff) + tag vX.Y.Z → develop, and ONE atomic push of
-# main, develop and the tag: either all of them reach GitHub or none.
+# Then: release/X.Y.Z (version X.Y.Z+<build+1>, Unreleased in CHANGELOG.md becomes X.Y.Z with today's date) →
+# main (--no-ff) + tag vX.Y.Z → develop, and ONE atomic push of main, develop and the tag: either all of them reach
+# GitHub or none.
 #
 # A tag is never moved. When the release run fails, fix it on develop and release the next patch version.
 set -euo pipefail
@@ -37,6 +40,16 @@ build="$(sed -n 's/^version: [0-9.]*+\([0-9]*\)$/\1/p' pubspec.yaml)"
 git rev-parse -q --verify "refs/tags/v$version" >/dev/null && fail "tag v$version already exists here"
 [[ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ]] || fail "tag v$version already exists on GitHub"
 
+# The notes, and whether the version says what they say.
+notes="$(tool/release_notes.sh Unreleased)" || fail "write what changed under Unreleased in CHANGELOG.md first"
+IFS=. read -r old_major old_minor _ <<< "$current"
+IFS=. read -r major minor _ <<< "$version"
+if grep -q '^### Breaking changes' <<< "$notes"; then
+  (( major > old_major )) || fail "CHANGELOG.md has breaking changes: release $((old_major + 1)).0.0"
+elif grep -q '^### Features' <<< "$notes"; then
+  (( major > old_major || minor > old_minor )) || fail "CHANGELOG.md has features: release $old_major.$((old_minor + 1)).0"
+fi
+
 # 3. CI of develop's last commit (skipped with a warning when GitHub does not answer, e.g. its rate limit).
 sha="$(git rev-parse develop)"
 ci="$(curl -fsS "https://api.github.com/repos/$repo/actions/runs?head_sha=$sha&per_page=1" 2>/dev/null \
@@ -55,6 +68,8 @@ tool/check.sh
 next="$version+$((build + 1))"
 git checkout -q -b "release/$version"
 sed -i.bak "s/^version: .*/version: $next/" pubspec.yaml && rm pubspec.yaml.bak
+awk -v heading="## [$version] - $(date +%F)" '{ print } /^## \[Unreleased\]/ { print ""; print heading }' \
+  CHANGELOG.md > CHANGELOG.md.new && mv CHANGELOG.md.new CHANGELOG.md
 git commit -qam "[RELEASE-$version] bump version to $next"
 git checkout -q main
 git merge -q --ff-only origin/main
