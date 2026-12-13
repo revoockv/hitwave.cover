@@ -53,6 +53,12 @@ dart run flutter_launcher_icons
 # in one size only; these are drawn from the SVG at each size instead. Linux gets a window icon of its own.
 render_at() { rsvg-convert -w "$1" -h "$1" "$source_svg" -o "$2"; }
 render_at 32 web/favicon.png
+# An installed web app: Android cuts its own shape out of the maskable icons, so the guitar stays in their middle 80%;
+# iOS rounds the square itself.
+sed 's#<g clip-path="url(\#tile)">#<g>#; s#translate(512 466) scale(1.12)#translate(512 512) scale(0.92)#' \
+  "$source_svg" > "$out/maskable.svg"
+for size in 192 512; do rsvg-convert -w "$size" -h "$size" "$out/maskable.svg" -o "web/icons/Icon-maskable-$size.png"; done
+rsvg-convert -w 180 -h 180 "$out/square.svg" -o web/icons/apple-touch-icon.png
 mkdir -p linux/runner/resources
 render_at 256 linux/runner/resources/app_icon.png
 for size in 16 24 32 48 64 128 256; do render_at "$size" "$out/ico_$size.png"; done

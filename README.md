@@ -103,8 +103,13 @@ flutter pub get
 flutter run
 ```
 
-The web build has no file system and no sync between devices: there the app keeps the songs and
-the lyrics without recording and vocal enhancement.
+The web version is an installable app (PWA): `tool/build_web.sh` builds it into `build/web`, with a service worker
+(`web/service_worker.js`) that keeps every file in the browser, so it opens without a network. A new version downloads
+in the background and starts the next time the app is opened. Serve it over HTTPS (browsers allow the offline mode and
+the microphone only there and on `localhost`); for a subfolder pass `--base-href /folder/`. `flutter build web` alone
+makes a version without the offline mode.
+
+Recording, vocal enhancement and sync between devices are not in the web version yet.
 
 ## Development
 
