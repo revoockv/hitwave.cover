@@ -9,6 +9,15 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 
 ## [Unreleased]
 
+### Features
+
+- The scroll speed is shown in pixels per second, from 1 to 40, and every step of the slider changes it. The fastest
+  speed is twice what it was; songs keep the speed saved with them.
+
+### Fixes
+
+- The lyrics scroll at the same speed on slow and fast devices.
+
 ## [1.3.0] - 2026-12-10
 
 ### Features

@@ -48,6 +48,8 @@ void main() {
 
     expect(read.name, 'A World Without Love');
     expect(read.scrollSpeed, 0.7);
+    expect(read.toEntity().scrollSpeed, 14);
+    expect(BackupSongModel.fromEntity(read.toEntity()).scrollSpeed, closeTo(0.7, 0.02));
     expect(read.wideLeadIn, 0.2);
     expect(read.leadIn, isNull);
   });

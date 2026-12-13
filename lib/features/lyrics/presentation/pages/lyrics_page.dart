@@ -211,6 +211,7 @@ final class LyricsPage extends WatchingWidget {
                     onSpeedChosen: (double speed) => _onSpeedChosen(lyricsPageController, speed),
                     onLeadInChosen: (double leadIn) => _onLeadInChosen(lyricsPageController, leadIn),
                     speedLabel: t.song.speed,
+                    speedTextOf: (int speed) => t.song.speedValue(n: speed),
                     leadInLabel: t.song.leadIn,
                     stopLabel: t.song.pause,
                     startLabel: t.song.start,

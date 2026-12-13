@@ -1,4 +1,5 @@
 import '../../../song/domain/entities/cover.dart';
+import '../../../song/domain/entities/scroll_speed.dart';
 import '../../../song/domain/entities/song.dart';
 
 /// One song of a backup file, as it is written in its JSON.
@@ -32,7 +33,7 @@ final class BackupSongModel {
   /// Ids of the covers of the song on the device that made the backup.
   final List<String> coverIds;
 
-  /// Saved auto-scroll speed on a phone, or `null` when never set.
+  /// Saved auto-scroll speed on a phone as [ScrollSpeed] stores it, or `null` when never set.
   final double? scrollSpeed;
 
   /// Saved space above the lyrics on a phone, or `null` when never set.
@@ -66,9 +67,9 @@ final class BackupSongModel {
     album: song.album,
     lyrics: song.lyrics,
     coverIds: song.covers.map(_coverId).toList(),
-    scrollSpeed: song.scrollSpeed,
+    scrollSpeed: ScrollSpeed.toStored(song.scrollSpeed),
     leadIn: song.leadIn,
-    wideScrollSpeed: song.wideScrollSpeed,
+    wideScrollSpeed: ScrollSpeed.toStored(song.wideScrollSpeed),
     wideLeadIn: song.wideLeadIn,
   );
 
@@ -111,9 +112,9 @@ final class BackupSongModel {
     album: album,
     lyrics: lyrics,
     covers: const <Cover>[],
-    scrollSpeed: scrollSpeed,
+    scrollSpeed: ScrollSpeed.fromStored(scrollSpeed),
     leadIn: leadIn,
-    wideScrollSpeed: wideScrollSpeed,
+    wideScrollSpeed: ScrollSpeed.fromStored(wideScrollSpeed),
     wideLeadIn: wideLeadIn,
   );
 
@@ -125,9 +126,9 @@ final class BackupSongModel {
     album: album,
     lyrics: lyrics,
     covers: coverIds.map(_coverOf).toList(),
-    scrollSpeed: scrollSpeed,
+    scrollSpeed: ScrollSpeed.fromStored(scrollSpeed),
     leadIn: leadIn,
-    wideScrollSpeed: wideScrollSpeed,
+    wideScrollSpeed: ScrollSpeed.fromStored(wideScrollSpeed),
     wideLeadIn: wideLeadIn,
   );
 

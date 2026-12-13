@@ -13,7 +13,7 @@ final class UpdateSongScrollSpeedUseCase {
   /// Creates a new [UpdateSongScrollSpeedUseCase] use case.
   UpdateSongScrollSpeedUseCase(this._repository);
 
-  /// Saves [speed] (0.0–1.0) for the song identified by [songId] on [layout].
+  /// Saves [speed] (pixels per second) for the song identified by [songId] on [layout].
   Future<Result<void, SongFailure>> call({
     required String songId,
     required LyricsLayout layout,

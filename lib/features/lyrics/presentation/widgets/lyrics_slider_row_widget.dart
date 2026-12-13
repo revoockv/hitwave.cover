@@ -8,6 +8,9 @@ final class LyricsSliderRowWidget extends StatelessWidget {
   /// Width of [label], the same for every row.
   final double labelWidth;
 
+  /// Least width of [valueText], the same for every row.
+  final double valueWidth;
+
   /// Current value.
   final double value;
 
@@ -34,6 +37,7 @@ final class LyricsSliderRowWidget extends StatelessWidget {
     super.key,
     required this.label,
     required this.labelWidth,
+    required this.valueWidth,
     required this.value,
     required this.min,
     required this.max,
@@ -65,11 +69,15 @@ final class LyricsSliderRowWidget extends StatelessWidget {
             onChangeEnd: onChangeEnd,
           ),
         ),
-        Text(
-          valueText,
-          style: textTheme.labelLarge?.copyWith(
-            color: colorScheme.primary,
-            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        ConstrainedBox(
+          constraints: BoxConstraints(minWidth: valueWidth),
+          child: Text(
+            valueText,
+            textAlign: TextAlign.end,
+            style: textTheme.labelLarge?.copyWith(
+              color: colorScheme.primary,
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],

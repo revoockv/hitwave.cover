@@ -5,6 +5,7 @@ import '../../../practice/domain/entities/practice_session.dart';
 import '../../../recordings/domain/entities/recording.dart';
 import '../../../recordings/domain/entities/recording_status.dart';
 import '../../../song/domain/entities/cover.dart';
+import '../../../song/domain/entities/scroll_speed.dart';
 import '../../../song/domain/entities/song.dart';
 import 'sync_song_key_model.dart';
 
@@ -210,9 +211,9 @@ final class SyncSnapshotModel {
     _nameField: song.name,
     _albumField: song.album,
     _lyricsField: song.lyrics,
-    _scrollSpeedField: song.scrollSpeed,
+    _scrollSpeedField: ScrollSpeed.toStored(song.scrollSpeed),
     _leadInField: song.leadIn,
-    _wideScrollSpeedField: song.wideScrollSpeed,
+    _wideScrollSpeedField: ScrollSpeed.toStored(song.wideScrollSpeed),
     _wideLeadInField: song.wideLeadIn,
   };
 
@@ -225,9 +226,9 @@ final class SyncSnapshotModel {
     album: json[_albumField] as String?,
     lyrics: json[_lyricsField] as String,
     covers: const <Cover>[],
-    scrollSpeed: (json[_scrollSpeedField] as num?)?.toDouble(),
+    scrollSpeed: ScrollSpeed.fromStored((json[_scrollSpeedField] as num?)?.toDouble()),
     leadIn: (json[_leadInField] as num?)?.toDouble(),
-    wideScrollSpeed: (json[_wideScrollSpeedField] as num?)?.toDouble(),
+    wideScrollSpeed: ScrollSpeed.fromStored((json[_wideScrollSpeedField] as num?)?.toDouble()),
     wideLeadIn: (json[_wideLeadInField] as num?)?.toDouble(),
   );
 
