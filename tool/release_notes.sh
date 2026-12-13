@@ -43,7 +43,7 @@ for path in "$@"; do
       how="\`mkdir hitwave-cover && tar -xzf $file -C hitwave-cover\`, then start \`hitwave-cover/hitwave.cover\`. Needs GTK 3 and, from 1.2.0 on, GStreamer (\`gstreamer1.0-plugins-good\`)." ;;
     *-web.zip)
       system="Web (to host yourself)"
-      how="Unpack it to the root of a web server; to try it, run \`python3 -m http.server\` in the folder. No recording and no sync in the browser." ;;
+      how="Unpack it to the root of a web server with HTTPS, open it and install it from the browser menu; to try it, run \`python3 -m http.server\` in the folder. No recording and no sync in the browser." ;;
     *) fail "no install instruction for $file: add it to tool/release_notes.sh" ;;
   esac
   [[ "$how" != android ]] || how="Open the file on the device and allow installing from this source when Android asks."

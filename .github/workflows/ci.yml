@@ -90,7 +90,7 @@ jobs:
       - name: Web
         if: matrix.target == 'web'
         run: |
-          flutter build web --release
+          tool/build_web.sh
           mkdir -p dist && (cd build/web && zip -qr "../../dist/$NAME.zip" .)
       - name: Linux
         if: matrix.target == 'linux'

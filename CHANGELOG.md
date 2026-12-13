@@ -17,12 +17,14 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 - Sync lets you choose everything: the practice statistics song by song, and the recently opened and played ones. Songs,
   covers, statistics and history each have a checkbox for all of them, so you can sync only the statistics.
 - Practice that you deleted can be brought back from the other device.
+- The web version installs like an app and opens without a network. An update downloads in the background and starts
+  the next time you open the app.
 
 ### Fixes
 
 - Sync no longer offers deleted practice again and again without bringing it back.
 - The lyrics scroll at the same speed on slow and fast devices.
-- The web version starts again, and no longer offers recording, which a browser cannot keep.
+- The web version starts again, and no longer offers recording, which does not work there yet.
 
 ## [1.3.0] - 2026-12-10
 
