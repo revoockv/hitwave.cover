@@ -106,4 +106,22 @@ final class SyncChange {
     this.requires,
     this.chosenFirst = true,
   });
+
+  /// This change, ticked or not when the list is shown.
+  SyncChange withChosenFirst(bool chosenFirst) => SyncChange(
+    id: id,
+    kind: kind,
+    direction: direction,
+    subject: subject,
+    songTitle: songTitle,
+    coverRecordedAt: coverRecordedAt,
+    deletedAt: deletedAt,
+    differences: differences,
+    count: count,
+    practiceTime: practiceTime,
+    restores: restores,
+    excludes: excludes,
+    requires: requires,
+    chosenFirst: chosenFirst,
+  );
 }

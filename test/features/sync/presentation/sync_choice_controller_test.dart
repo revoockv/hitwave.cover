@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_change.dart';
-import 'package:hitwave.cover/features/sync/presentation/controllers/sync_page_controller.dart';
+import 'package:hitwave.cover/features/sync/presentation/controllers/sync_choice_controller.dart';
 
 void main() {
   const SyncChange delete = SyncChange(
@@ -27,7 +27,8 @@ void main() {
   );
 
   test('starts with the changes chosen first; ticking one unticks the one it excludes', () {
-    final SyncPageController controller = SyncPageController()..resetChosen(const <SyncChange>[delete, restore, cover]);
+    final SyncChoiceController controller = SyncChoiceController()
+      ..resetChosen(const <SyncChange>[delete, restore, cover]);
     expect(controller.chosenController.value, <String>{'delete', 'cover'});
 
     controller.setChosen(restore, true);
@@ -55,7 +56,8 @@ void main() {
       subject: SyncSubject.practice,
       requires: 'song',
     );
-    final SyncPageController controller = SyncPageController()..resetChosen(const <SyncChange>[song, practice, cover]);
+    final SyncChoiceController controller = SyncChoiceController()
+      ..resetChosen(const <SyncChange>[song, practice, cover]);
 
     controller.setChosen(song, false);
     expect(controller.chosenController.value, <String>{'cover'});

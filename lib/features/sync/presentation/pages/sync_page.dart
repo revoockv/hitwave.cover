@@ -9,7 +9,7 @@ import '../../domain/entities/sync_state.dart';
 import '../controllers/sync_page_controller.dart';
 import '../di/sync_getters.dart';
 import '../../domain/entities/sync_change.dart';
-import '../widgets/sync_changes_widget.dart';
+import '../wrappers/sync_choice_wrapper.dart';
 import '../widgets/sync_qr_widget.dart';
 import '../widgets/sync_summary_widget.dart';
 import 'sync_scanner_page.dart';
@@ -33,12 +33,6 @@ final class SyncPage extends WatchingWidget {
       dispose: _disposeSyncPageController,
     );
     final SyncState state = watch(watchSyncStateUseCase()).value;
-    final Set<String> chosen = watch(syncPageController.chosenController).value;
-    registerHandler(
-      target: watchSyncStateUseCase(),
-      handler: (BuildContext context, SyncState state, void Function() cancel) =>
-          _onStateChanged(syncPageController, state),
-    );
     final ThemeData theme = Theme.of(context);
 
     final Widget content = switch (state) {
@@ -56,13 +50,10 @@ final class SyncPage extends WatchingWidget {
           Text(syncing.text(t), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
         ],
       ),
-      ReviewSyncState(:final List<SyncChange> changes, :final String peerName) => SyncChangesWidget(
+      ReviewSyncState(:final List<SyncChange> changes, :final String peerName) => SyncChoiceWrapper(
         changes: changes,
-        chosen: chosen,
         texts: t.syncChanges(peerName.isEmpty ? t.sync.anotherDevice : peerName),
-        onChosenChanged: syncPageController.setChosen,
-        onAllChosenChanged: syncPageController.setAllChosen,
-        onApplyPressed: () => _apply(syncPageController),
+        onApplyPressed: _apply,
         onCancelPressed: stopSyncUseCase.call,
       ),
       DoneSyncState(:final summary) => SyncSummaryWidget(
@@ -131,13 +122,8 @@ final class SyncPage extends WatchingWidget {
 
   static SyncPageController _createSyncPageController() => SyncPageController();
 
-  /// New changes start with the ones chosen first ticked.
-  static void _onStateChanged(SyncPageController syncPageController, SyncState state) {
-    if (state case ReviewSyncState(:final List<SyncChange> changes)) syncPageController.resetChosen(changes);
-  }
-
-  static Future<void> _apply(SyncPageController syncPageController) async {
-    await applySyncChangesUseCase(syncPageController.chosenController.value);
+  static Future<void> _apply(Set<String> chosen) async {
+    await applySyncChangesUseCase(chosen);
   }
 
   static void _disposeSyncPageController(SyncPageController syncPageController) => syncPageController.dispose();

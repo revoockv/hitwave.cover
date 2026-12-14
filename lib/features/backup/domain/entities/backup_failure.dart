@@ -6,6 +6,9 @@ enum BackupFailure {
   /// The songs could not be imported.
   importSongs,
 
+  /// The picked file is not a backup of the app.
+  notABackup,
+
   /// The backup could not be shared.
   shareBackup,
 }

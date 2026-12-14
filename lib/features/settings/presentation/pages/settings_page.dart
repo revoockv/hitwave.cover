@@ -6,14 +6,11 @@ import '../../../../core/domain/entities/result.dart';
 import '../../../../core/presentation/l10n/app_translations.dart';
 import '../../../../core/presentation/theme.dart';
 import '../../../backup/domain/entities/backup_failure.dart';
-import '../../../backup/domain/entities/import_decision.dart';
-import '../../../backup/domain/entities/import_conflict.dart';
-import '../../../backup/domain/entities/import_plan.dart';
-import '../../../backup/domain/entities/import_summary.dart';
+import '../../../backup/domain/entities/import_review.dart';
 import '../../../backup/presentation/di/backup_getters.dart';
 import '../../../backup/presentation/l10n/backup_texts.dart';
+import '../../../backup/presentation/pages/import_page.dart';
 import '../../../backup/presentation/widgets/backup_options_dialog_widget.dart';
-import '../../../backup/presentation/widgets/import_conflict_dialog_widget.dart';
 import '../../../history/domain/entities/history_failure.dart';
 import '../../../history/presentation/di/history_getters.dart';
 import '../../../history/presentation/l10n/history_texts.dart';
@@ -28,6 +25,8 @@ import '../../../song/domain/entities/song_failure.dart';
 import '../../../song/presentation/di/song_getters.dart';
 import '../../../song/presentation/l10n/song_texts.dart';
 import '../../../sync/presentation/di/sync_getters.dart';
+import '../../../sync/domain/entities/sync_summary.dart';
+import '../../../sync/presentation/l10n/sync_texts.dart';
 import '../../../sync/presentation/pages/sync_page.dart';
 import '../../domain/entities/accent_color.dart';
 import '../../domain/entities/app_language.dart';
@@ -179,63 +178,34 @@ final class SettingsPage extends WatchingWidget {
     );
   }
 
+  /// Opens a backup and lets the user choose what to take from it.
   Future<void> _onImportPressed(BuildContext context) async {
     final Translations t = context.t;
-    final bool? includeRecordings = await _askIncludeRecordings(context, t.song.importSongs, t.song.importQuestion);
-    if (includeRecordings == null) return;
-    final Result<ImportPlan?, BackupFailure> opened = await openImportUseCase(includeRecordings: includeRecordings);
-    final ImportPlan plan;
+    final Result<ImportReview?, BackupFailure> opened = await openImportUseCase();
+    final ImportReview review;
     switch (opened) {
-      case SuccessResult<ImportPlan?, BackupFailure>(:final ImportPlan? value):
+      case SuccessResult<ImportReview?, BackupFailure>(:final ImportReview? value):
         if (value == null) return;
-        plan = value;
-      case FailureResult<ImportPlan?, BackupFailure>(:final BackupFailure failure):
+        review = value;
+      case FailureResult<ImportReview?, BackupFailure>(:final BackupFailure failure):
         if (context.mounted) _showMessage(ScaffoldMessenger.of(context), failure.text(t));
         return;
     }
-    if (!context.mounted) {
+    if (!context.mounted || review.changes.isEmpty) {
       await cancelImportUseCase();
+      if (context.mounted) _showMessage(ScaffoldMessenger.of(context), t.backup.nothingNew);
       return;
     }
-    final List<ImportDecision>? decisions = await _askImportDecisions(context, plan.conflicts);
-    if (decisions == null) {
-      await cancelImportUseCase();
-      return;
-    }
-    final Result<ImportSummary, BackupFailure> result = await applyImportUseCase(decisions);
-    if (!context.mounted) return;
-    _showMessage(
-      ScaffoldMessenger.of(context),
-      result.when(
-        success: (ImportSummary summary) =>
-            t.backup.importSummary(added: summary.added, replaced: summary.replaced, skipped: summary.skipped),
-        failure: (BackupFailure failure) => failure.text(t),
+    final Result<SyncSummary, BackupFailure>? result = await Navigator.of(context).push(
+      MaterialPageRoute<Result<SyncSummary, BackupFailure>>(
+        builder: (BuildContext context) => ImportPage(review: review),
       ),
     );
-  }
-
-  /// Asks, song by song, what to do with the [conflicts]; an answer may go for all the others.
-  /// `null` when the import is cancelled.
-  Future<List<ImportDecision>?> _askImportDecisions(BuildContext context, List<ImportConflict> conflicts) async {
-    final List<ImportDecision> decisions = <ImportDecision>[];
-    for (int i = 0; i < conflicts.length; i++) {
-      if (!context.mounted) return null;
-      final ImportConflictAnswer? answer = await showDialog<ImportConflictAnswer>(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) => ImportConflictDialogWidget(
-          othersCount: conflicts.length - i - 1,
-          texts: context.t.importConflict(conflicts[i], conflicts.length - i - 1),
-        ),
-      );
-      if (answer == null) return null;
-      final Iterable<ImportConflict> answered = answer.isForOthers ? conflicts.skip(i) : <ImportConflict>[conflicts[i]];
-      for (final ImportConflict conflict in answered) {
-        decisions.add(ImportDecision.forConflict(conflict, answer.choice));
-      }
-      if (answer.isForOthers) break;
-    }
-    return decisions;
+    if (result == null || !context.mounted) return;
+    _showMessage(
+      ScaffoldMessenger.of(context),
+      result.when(success: t.importResult, failure: (BackupFailure failure) => failure.text(t)),
+    );
   }
 
   Future<void> _onSharePressed(BuildContext context) async {

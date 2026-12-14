@@ -1,34 +1,25 @@
 {
   "appTitle": "Hitwave Cover",
   "backup": {
-    "cancelImport": "Cancel import",
-    "conflictMessage": "“{song}” is already in your songs.",
-    "conflictTitle": "This song is already here",
     "exportDialogTitle": "Choose a folder for the export",
     "failure": {
       "exportSongs": "Could not export the songs",
       "importSongs": "Could not import the songs",
+      "notABackup": "This file is not a backup of Hitwave Cover",
       "shareBackup": "Could not share the backup"
     },
-    "forOthers": {
-      "one": "Do the same for the other {n} song",
-      "other": "Do the same for the other {n} songs"
-    },
+    "fromFile": "From «{file}»",
+    "importChosen": "Import the ticked ({n})",
     "importHint": "From a file, also from Google Drive",
-    "importSummary": "Import finished: added {added}, replaced {replaced}, skipped {skipped}",
+    "importResult": "Import finished: {list}",
     "includeRecordings": "Include takes",
-    "keepBoth": "Keep both",
-    "keepBothHint": "Add the song from the file next to yours, with a number",
-    "otherLyrics": "The lyrics in the file are different.",
+    "nothingNew": "Everything in this file is already here",
     "recordingsNote": "Takes are kept only on this device; with them the file becomes a ZIP archive.",
-    "replace": "Replace",
-    "replaceHint": "Take the lyrics from the file; your covers and takes stay",
-    "sameLyrics": "The lyrics in the file are the same.",
+    "reviewMessage": "Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.",
+    "reviewTitle": "Choose what to import",
     "share": "Share a backup",
     "shareHint": "Save it to Google Drive or send it to another app",
-    "shareQuestion": "The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.",
-    "skip": "Skip",
-    "skipHint": "Keep yours as it is"
+    "shareQuestion": "The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive."
   },
   "common": {
     "cancel": "Cancel",
@@ -231,7 +222,7 @@
     "edit": "Edit",
     "editSong": "Edit song",
     "exportDone": "Export finished",
-    "exportQuestion": "The songs will be saved to a file in the chosen folder.",
+    "exportQuestion": "The songs, practice and history will be saved to a file. On import you choose what to take from it.",
     "exportSongs": "Export",
     "failure": {
       "addCover": "Could not add the cover.",
@@ -245,7 +236,6 @@
       "updateSong": "Could not update the song.",
       "updateSpeed": "Could not save the speed."
     },
-    "importQuestion": "The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.",
     "importSongs": "Import",
     "leadIn": "Lead-in",
     "lyrics": "Lyrics",

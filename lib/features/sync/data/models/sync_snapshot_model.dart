@@ -18,6 +18,14 @@ final class SyncRecordingModel {
   static const String _keptFromField = 'keptFromSeconds';
   static const String _keptToField = 'keptToSeconds';
   static const String _hasEnhancedField = 'hasEnhanced';
+  static const String _rawFileField = 'rawFile';
+  static const String _enhancedFileField = 'enhancedFile';
+  static const String _separator = '/';
+  static const String _unsafeIdError = 'A recording has no usable id';
+  static final RegExp _safeId = RegExp(r'^[\w-]+$');
+
+  /// Folder of the files of the recordings in a backup archive.
+  static const String archiveFolder = 'recordings';
   static const String _rawSuffix = '_raw.wav';
   static const String _enhancedSuffix = '_enhanced.wav';
 
@@ -64,15 +72,16 @@ final class SyncRecordingModel {
     hasEnhanced: recording.status == RecordingStatus.enhanced && recording.enhancedPath != null,
   );
 
-  /// Reads the JSON of another device.
+  /// Reads the JSON of another device or of a backup. The id becomes a part of file names, so an id that could lead out
+  /// of the folder is refused; the first backups have it only in the name of the raw file.
   factory SyncRecordingModel.fromJson(Map<String, dynamic> json) => SyncRecordingModel(
-    id: json[_idField] as String,
+    id: _idOf(json),
     songId: json[_songIdField] as String,
     recordedAt: DateTime.parse(json[_recordedAtField] as String).toLocal(),
     durationSeconds: (json[_durationField] as num).toDouble(),
-    keptFromSeconds: (json[_keptFromField] as num).toDouble(),
+    keptFromSeconds: (json[_keptFromField] as num?)?.toDouble() ?? 0,
     keptToSeconds: (json[_keptToField] as num?)?.toDouble(),
-    hasEnhanced: json[_hasEnhancedField] as bool,
+    hasEnhanced: json[_hasEnhancedField] as bool? ?? json[_enhancedFileField] != null,
   );
 
   /// The JSON to send.
@@ -84,7 +93,31 @@ final class SyncRecordingModel {
     _keptFromField: keptFromSeconds,
     _keptToField: keptToSeconds,
     _hasEnhancedField: hasEnhanced,
+    _rawFileField: archiveName(rawFile),
+    _enhancedFileField: hasEnhanced ? archiveName(enhancedFile) : null,
   };
+
+  /// This recording under another [id].
+  SyncRecordingModel withId(String id) => SyncRecordingModel(
+    id: id,
+    songId: songId,
+    recordedAt: recordedAt,
+    durationSeconds: durationSeconds,
+    keptFromSeconds: keptFromSeconds,
+    keptToSeconds: keptToSeconds,
+    hasEnhanced: hasEnhanced,
+  );
+
+  static String _idOf(Map<String, dynamic> json) {
+    final String id =
+        json[_idField] as String? ??
+        (json[_rawFileField] as String).replaceFirst(archiveName(''), '').replaceFirst(_rawSuffix, '');
+    if (!_safeId.hasMatch(id)) throw const FormatException(_unsafeIdError);
+    return id;
+  }
+
+  /// Name in a backup archive of the file called [name] in transfers.
+  static String archiveName(String name) => '$archiveFolder$_separator$name';
 
   /// Name of the raw file in transfers.
   String get rawFile => fileName(id, enhanced: false);
@@ -120,6 +153,11 @@ final class SyncSnapshotModel {
   static const String _startedAtField = 'startedAt';
   static const String _secondsField = 'seconds';
   static const String _newSongId = '';
+  static const String _versionField = 'version';
+  static const String _exportedAtField = 'exportedAt';
+  static const String _version = '1.2';
+  static const String _indent = '  ';
+  static const String _notABackupError = 'Not a backup of the app';
 
   /// The songs.
   final List<Song> songs;
@@ -157,21 +195,36 @@ final class SyncSnapshotModel {
   factory SyncSnapshotModel.fromJsonText(String text) =>
       SyncSnapshotModel.fromJson(jsonDecode(text) as Map<String, dynamic>);
 
+  /// Reads the text of a backup file, also of the first versions: they have no practice, history and deletions, and
+  /// some hold the JSON once more as a text.
+  factory SyncSnapshotModel.fromFileText(String text) {
+    try {
+      final Object? json = jsonDecode(text);
+      return SyncSnapshotModel.fromJson((json is String ? jsonDecode(json) : json) as Map<String, dynamic>);
+    } on Exception {
+      rethrow;
+    } catch (_) {
+      // A JSON of something else has other types at the same places.
+      throw const FormatException(_notABackupError);
+    }
+  }
+
   /// Reads the JSON of another device.
   factory SyncSnapshotModel.fromJson(Map<String, dynamic> json) => SyncSnapshotModel(
     songs: <Song>[
       for (final dynamic song in json[_songsField] as List<dynamic>) songFromJson(song as Map<String, dynamic>),
     ],
     recordings: <SyncRecordingModel>[
-      for (final dynamic recording in json[_recordingsField] as List<dynamic>)
+      for (final dynamic recording in json[_recordingsField] as List<dynamic>? ?? const <dynamic>[])
         SyncRecordingModel.fromJson(recording as Map<String, dynamic>),
     ],
     sessions: <PracticeSession>[
-      for (final dynamic session in json[_sessionsField] as List<dynamic>) _session(session as Map<String, dynamic>),
+      for (final dynamic session in json[_sessionsField] as List<dynamic>? ?? const <dynamic>[])
+        _session(session as Map<String, dynamic>),
     ],
     history: UsageHistory(
-      songsOpened: _usageTimes(_times(json[_songsOpenedField] as Map<String, dynamic>)),
-      coversPlayed: _usageTimes(_times(json[_coversPlayedField] as Map<String, dynamic>)),
+      songsOpened: _usageTimes(_times(json[_songsOpenedField] as Map<String, dynamic>? ?? const <String, dynamic>{})),
+      coversPlayed: _usageTimes(_times(json[_coversPlayedField] as Map<String, dynamic>? ?? const <String, dynamic>{})),
     ),
     deletedSongs: <SyncSongKeyModel>[
       for (final dynamic song in json[_deletedSongsField] as List<dynamic>? ?? const <dynamic>[])
@@ -187,6 +240,22 @@ final class SyncSnapshotModel {
 
   /// The JSON text to send.
   String toJsonText() => jsonEncode(toJson());
+
+  /// The text of a backup file made at [exportedAt].
+  String toFileText(DateTime exportedAt) => const JsonEncoder.withIndent(
+    _indent,
+  ).convert(<String, dynamic>{_versionField: _version, _exportedAtField: exportedAt.toIso8601String(), ...toJson()});
+
+  /// This snapshot with other [recordings].
+  SyncSnapshotModel withRecordings(List<SyncRecordingModel> recordings) => SyncSnapshotModel(
+    songs: songs,
+    recordings: recordings,
+    sessions: sessions,
+    history: history,
+    deletedSongs: deletedSongs,
+    deletedCovers: deletedCovers,
+    deletedSessions: deletedSessions,
+  );
 
   /// The JSON to send.
   Map<String, dynamic> toJson() => <String, dynamic>{

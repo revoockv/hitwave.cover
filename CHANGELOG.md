@@ -17,6 +17,11 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 - Sync lets you choose everything: the practice statistics song by song, and the recently opened and played ones. Songs,
   covers, statistics and history each have a checkbox for all of them, so you can sync only the statistics.
 - Practice that you deleted can be brought back from the other device.
+- Import shows what the file has and this device does not, and what differs, and you tick what to take: songs, covers,
+  practice, history. What would replace or delete something of yours is not ticked at first. This replaces the question
+  about every song; "Keep both" is gone.
+- A backup also holds the practice statistics and the history, so a file can move everything between any two devices,
+  the web version included. Backups of the older versions still open.
 - The web version installs like an app and opens without a network. An update downloads in the background and starts
   the next time you open the app.
 - The web version records covers: takes are kept in the browser, and you can play, enhance, share and back them up like

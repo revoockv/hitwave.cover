@@ -60,32 +60,20 @@ class _Translations$backup$isv extends Translations$backup$en {
 	final TranslationsIsv _root; // ignore: unused_field
 
 	// Translations
-	@override String get cancelImport => 'Ануловати импорт';
-	@override String conflictMessage({required Object song}) => '«${song}» уж јест међу вашими пєсњами.';
-	@override String get conflictTitle => 'Та пєсња уж јест';
 	@override String get exportDialogTitle => 'Изберите папку за експорт';
 	@override late final _Translations$backup$failure$isv failure = _Translations$backup$failure$isv._(_root);
-	@override String forOthers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n,
-		few: 'Сдєлати то само за друге ${n} пєсње',
-		many: 'Сдєлати то само за другых ${n} пєснеј',
-		one: 'Сдєлати то само за другу ${n} пєсњу',
-		other: 'Сдєлати то само за другых ${n} пєснеј',
-	);
+	@override String fromFile({required Object file}) => 'Из «${file}»';
+	@override String importChosen({required Object n}) => 'Импортовати означене (${n})';
 	@override String get importHint => 'Из фајла, такоже из Google Drive';
-	@override String importSummary({required Object added, required Object replaced, required Object skipped}) => 'Импорт укончены: додано ${added}, замєњено ${replaced}, пропушчено ${skipped}';
+	@override String importResult({required Object list}) => 'Импорт укончены: ${list}';
 	@override String get includeRecordings => 'Вкључити записы';
-	@override String get keepBoth => 'Оставити обе';
-	@override String get keepBothHint => 'Додати пєсњу из фајла поред вашеј, с числом';
-	@override String get otherLyrics => 'Текст в фајлу јест другы.';
+	@override String get nothingNew => 'Все из того фајла уж јест ту';
 	@override String get recordingsNote => 'Записы сут само на том устројству; с њими фајл стане ZIP-архивом.';
-	@override String get replace => 'Замєнити';
-	@override String get replaceHint => 'Взети текст из фајла; ваши каверы и записы оставајут';
-	@override String get sameLyrics => 'Текст в фајлу јест једнаки.';
+	@override String get reviewMessage => 'Внесене будут само означене измєны; все друго на том устројству остане, како јест. Что бы ту нєчто замєнило или одстранило, изпрва не јест означено.';
+	@override String get reviewTitle => 'Изберите, что импортовати';
 	@override String get share => 'Подєлити резервну копију';
 	@override String get shareHint => 'Схраните ју в Google Drive или пошлите в другу апликацију';
-	@override String get shareQuestion => 'Пєсње будут подєљене како фајл, кторы можете схранити в Google Drive. Записы идут само в ZIP-архиву.';
-	@override String get skip => 'Пропустити';
-	@override String get skipHint => 'Оставити вашу како јест';
+	@override String get shareQuestion => 'Пєсње, тренингы и хисторија будут подєљене како фајл, кторы можете схранити в Google Drive или отворити на другом устројству. Записы идут само в ZIP-архиву.';
 }
 
 // Path: common
@@ -294,10 +282,9 @@ class _Translations$song$isv extends Translations$song$en {
 	@override String get edit => 'Уредити';
 	@override String get editSong => 'Уредити пєсњу';
 	@override String get exportDone => 'Експорт укончены';
-	@override String get exportQuestion => 'Пєсње будут схрањене в фајл в избраној папке.';
+	@override String get exportQuestion => 'Пєсње, тренингы и хисторија будут схрањене в фајл. При импорту изберете, что из њего взети.';
 	@override String get exportSongs => 'Експортовати';
 	@override late final _Translations$song$failure$isv failure = _Translations$song$failure$isv._(_root);
-	@override String get importQuestion => 'Пєсње из фајла будут додане к вашим; за пєсњу, ктору уж имате, изберете, что сдєлати. Записы идут само из ZIP-архива.';
 	@override String get importSongs => 'Импортовати';
 	@override String get leadIn => 'Вступ';
 	@override String get lyrics => 'Текст пєсњи';
@@ -460,6 +447,7 @@ class _Translations$backup$failure$isv extends Translations$backup$failure$en {
 	// Translations
 	@override String get exportSongs => 'Не удало се експортовати пєсње';
 	@override String get importSongs => 'Не удало се импортовати пєсње';
+	@override String get notABackup => 'Тој фајл не јест резервна копија Hitwave Cover';
 	@override String get shareBackup => 'Не удало се подєлити резервну копију';
 }
 
@@ -846,29 +834,23 @@ extension on TranslationsIsv {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'appTitle' => 'Hitwave Cover',
-			'backup.cancelImport' => 'Ануловати импорт',
-			'backup.conflictMessage' => ({required Object song}) => '«${song}» уж јест међу вашими пєсњами.',
-			'backup.conflictTitle' => 'Та пєсња уж јест',
 			'backup.exportDialogTitle' => 'Изберите папку за експорт',
 			'backup.failure.exportSongs' => 'Не удало се експортовати пєсње',
 			'backup.failure.importSongs' => 'Не удало се импортовати пєсње',
+			'backup.failure.notABackup' => 'Тој фајл не јест резервна копија Hitwave Cover',
 			'backup.failure.shareBackup' => 'Не удало се подєлити резервну копију',
-			'backup.forOthers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n, few: 'Сдєлати то само за друге ${n} пєсње', many: 'Сдєлати то само за другых ${n} пєснеј', one: 'Сдєлати то само за другу ${n} пєсњу', other: 'Сдєлати то само за другых ${n} пєснеј', ), 
+			'backup.fromFile' => ({required Object file}) => 'Из «${file}»',
+			'backup.importChosen' => ({required Object n}) => 'Импортовати означене (${n})',
 			'backup.importHint' => 'Из фајла, такоже из Google Drive',
-			'backup.importSummary' => ({required Object added, required Object replaced, required Object skipped}) => 'Импорт укончены: додано ${added}, замєњено ${replaced}, пропушчено ${skipped}',
+			'backup.importResult' => ({required Object list}) => 'Импорт укончены: ${list}',
 			'backup.includeRecordings' => 'Вкључити записы',
-			'backup.keepBoth' => 'Оставити обе',
-			'backup.keepBothHint' => 'Додати пєсњу из фајла поред вашеј, с числом',
-			'backup.otherLyrics' => 'Текст в фајлу јест другы.',
+			'backup.nothingNew' => 'Все из того фајла уж јест ту',
 			'backup.recordingsNote' => 'Записы сут само на том устројству; с њими фајл стане ZIP-архивом.',
-			'backup.replace' => 'Замєнити',
-			'backup.replaceHint' => 'Взети текст из фајла; ваши каверы и записы оставајут',
-			'backup.sameLyrics' => 'Текст в фајлу јест једнаки.',
+			'backup.reviewMessage' => 'Внесене будут само означене измєны; все друго на том устројству остане, како јест. Что бы ту нєчто замєнило или одстранило, изпрва не јест означено.',
+			'backup.reviewTitle' => 'Изберите, что импортовати',
 			'backup.share' => 'Подєлити резервну копију',
 			'backup.shareHint' => 'Схраните ју в Google Drive или пошлите в другу апликацију',
-			'backup.shareQuestion' => 'Пєсње будут подєљене како фајл, кторы можете схранити в Google Drive. Записы идут само в ZIP-архиву.',
-			'backup.skip' => 'Пропустити',
-			'backup.skipHint' => 'Оставити вашу како јест',
+			'backup.shareQuestion' => 'Пєсње, тренингы и хисторија будут подєљене како фајл, кторы можете схранити в Google Drive или отворити на другом устројству. Записы идут само в ZIP-архиву.',
 			'common.cancel' => 'Ануловати',
 			'common.clear' => 'Очистити',
 			'common.delete' => 'Одстранити',
@@ -1031,7 +1013,7 @@ extension on TranslationsIsv {
 			'song.edit' => 'Уредити',
 			'song.editSong' => 'Уредити пєсњу',
 			'song.exportDone' => 'Експорт укончены',
-			'song.exportQuestion' => 'Пєсње будут схрањене в фајл в избраној папке.',
+			'song.exportQuestion' => 'Пєсње, тренингы и хисторија будут схрањене в фајл. При импорту изберете, что из њего взети.',
 			'song.exportSongs' => 'Експортовати',
 			'song.failure.addCover' => 'Не удало се додати кавер.',
 			'song.failure.addSong' => 'Не удало се додати пєсњу.',
@@ -1043,7 +1025,6 @@ extension on TranslationsIsv {
 			'song.failure.updateLyrics' => 'Не удало се схранити текст.',
 			'song.failure.updateSong' => 'Не удало се обновити пєсњу.',
 			'song.failure.updateSpeed' => 'Не удало се схранити быстрост.',
-			'song.importQuestion' => 'Пєсње из фајла будут додане к вашим; за пєсњу, ктору уж имате, изберете, что сдєлати. Записы идут само из ZIP-архива.',
 			'song.importSongs' => 'Импортовати',
 			'song.leadIn' => 'Вступ',
 			'song.lyrics' => 'Текст пєсњи',
