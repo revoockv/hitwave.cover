@@ -60,55 +60,37 @@ class Translations$backup$en {
 
 	// Translations
 
-	/// en: 'Cancel import'
-	String get cancelImport => 'Cancel import';
-
-	/// en: '“{song}” is already in your songs.'
-	String conflictMessage({required Object song}) => '“${song}” is already in your songs.';
-
-	/// en: 'This song is already here'
-	String get conflictTitle => 'This song is already here';
-
 	/// en: 'Choose a folder for the export'
 	String get exportDialogTitle => 'Choose a folder for the export';
 
 	late final Translations$backup$failure$en failure = Translations$backup$failure$en.internal(_root);
 
-	/// en: '(one) {Do the same for the other {n} song} (other) {Do the same for the other {n} songs}'
-	String forOthers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Do the same for the other ${n} song',
-		other: 'Do the same for the other ${n} songs',
-	);
+	/// en: 'From «{file}»'
+	String fromFile({required Object file}) => 'From «${file}»';
+
+	/// en: 'Import the ticked ({n})'
+	String importChosen({required Object n}) => 'Import the ticked (${n})';
 
 	/// en: 'From a file, also from Google Drive'
 	String get importHint => 'From a file, also from Google Drive';
 
-	/// en: 'Import finished: added {added}, replaced {replaced}, skipped {skipped}'
-	String importSummary({required Object added, required Object replaced, required Object skipped}) => 'Import finished: added ${added}, replaced ${replaced}, skipped ${skipped}';
+	/// en: 'Import finished: {list}'
+	String importResult({required Object list}) => 'Import finished: ${list}';
 
 	/// en: 'Include takes'
 	String get includeRecordings => 'Include takes';
 
-	/// en: 'Keep both'
-	String get keepBoth => 'Keep both';
-
-	/// en: 'Add the song from the file next to yours, with a number'
-	String get keepBothHint => 'Add the song from the file next to yours, with a number';
-
-	/// en: 'The lyrics in the file are different.'
-	String get otherLyrics => 'The lyrics in the file are different.';
+	/// en: 'Everything in this file is already here'
+	String get nothingNew => 'Everything in this file is already here';
 
 	/// en: 'Takes are kept only on this device; with them the file becomes a ZIP archive.'
 	String get recordingsNote => 'Takes are kept only on this device; with them the file becomes a ZIP archive.';
 
-	/// en: 'Replace'
-	String get replace => 'Replace';
+	/// en: 'Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.'
+	String get reviewMessage => 'Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.';
 
-	/// en: 'Take the lyrics from the file; your covers and takes stay'
-	String get replaceHint => 'Take the lyrics from the file; your covers and takes stay';
-
-	/// en: 'The lyrics in the file are the same.'
-	String get sameLyrics => 'The lyrics in the file are the same.';
+	/// en: 'Choose what to import'
+	String get reviewTitle => 'Choose what to import';
 
 	/// en: 'Share a backup'
 	String get share => 'Share a backup';
@@ -116,14 +98,8 @@ class Translations$backup$en {
 	/// en: 'Save it to Google Drive or send it to another app'
 	String get shareHint => 'Save it to Google Drive or send it to another app';
 
-	/// en: 'The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.'
-	String get shareQuestion => 'The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.';
-
-	/// en: 'Skip'
-	String get skip => 'Skip';
-
-	/// en: 'Keep yours as it is'
-	String get skipHint => 'Keep yours as it is';
+	/// en: 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.'
+	String get shareQuestion => 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.';
 }
 
 // Path: common
@@ -525,16 +501,13 @@ class Translations$song$en {
 	/// en: 'Export finished'
 	String get exportDone => 'Export finished';
 
-	/// en: 'The songs will be saved to a file in the chosen folder.'
-	String get exportQuestion => 'The songs will be saved to a file in the chosen folder.';
+	/// en: 'The songs, practice and history will be saved to a file. On import you choose what to take from it.'
+	String get exportQuestion => 'The songs, practice and history will be saved to a file. On import you choose what to take from it.';
 
 	/// en: 'Export'
 	String get exportSongs => 'Export';
 
 	late final Translations$song$failure$en failure = Translations$song$failure$en.internal(_root);
-
-	/// en: 'The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.'
-	String get importQuestion => 'The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.';
 
 	/// en: 'Import'
 	String get importSongs => 'Import';
@@ -901,6 +874,9 @@ class Translations$backup$failure$en {
 
 	/// en: 'Could not import the songs'
 	String get importSongs => 'Could not import the songs';
+
+	/// en: 'This file is not a backup of Hitwave Cover'
+	String get notABackup => 'This file is not a backup of Hitwave Cover';
 
 	/// en: 'Could not share the backup'
 	String get shareBackup => 'Could not share the backup';
@@ -1615,29 +1591,23 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'appTitle' => 'Hitwave Cover',
-			'backup.cancelImport' => 'Cancel import',
-			'backup.conflictMessage' => ({required Object song}) => '“${song}” is already in your songs.',
-			'backup.conflictTitle' => 'This song is already here',
 			'backup.exportDialogTitle' => 'Choose a folder for the export',
 			'backup.failure.exportSongs' => 'Could not export the songs',
 			'backup.failure.importSongs' => 'Could not import the songs',
+			'backup.failure.notABackup' => 'This file is not a backup of Hitwave Cover',
 			'backup.failure.shareBackup' => 'Could not share the backup',
-			'backup.forOthers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Do the same for the other ${n} song', other: 'Do the same for the other ${n} songs', ), 
+			'backup.fromFile' => ({required Object file}) => 'From «${file}»',
+			'backup.importChosen' => ({required Object n}) => 'Import the ticked (${n})',
 			'backup.importHint' => 'From a file, also from Google Drive',
-			'backup.importSummary' => ({required Object added, required Object replaced, required Object skipped}) => 'Import finished: added ${added}, replaced ${replaced}, skipped ${skipped}',
+			'backup.importResult' => ({required Object list}) => 'Import finished: ${list}',
 			'backup.includeRecordings' => 'Include takes',
-			'backup.keepBoth' => 'Keep both',
-			'backup.keepBothHint' => 'Add the song from the file next to yours, with a number',
-			'backup.otherLyrics' => 'The lyrics in the file are different.',
+			'backup.nothingNew' => 'Everything in this file is already here',
 			'backup.recordingsNote' => 'Takes are kept only on this device; with them the file becomes a ZIP archive.',
-			'backup.replace' => 'Replace',
-			'backup.replaceHint' => 'Take the lyrics from the file; your covers and takes stay',
-			'backup.sameLyrics' => 'The lyrics in the file are the same.',
+			'backup.reviewMessage' => 'Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.',
+			'backup.reviewTitle' => 'Choose what to import',
 			'backup.share' => 'Share a backup',
 			'backup.shareHint' => 'Save it to Google Drive or send it to another app',
-			'backup.shareQuestion' => 'The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.',
-			'backup.skip' => 'Skip',
-			'backup.skipHint' => 'Keep yours as it is',
+			'backup.shareQuestion' => 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.',
 			'common.cancel' => 'Cancel',
 			'common.clear' => 'Clear',
 			'common.delete' => 'Delete',
@@ -1800,7 +1770,7 @@ extension on Translations {
 			'song.edit' => 'Edit',
 			'song.editSong' => 'Edit song',
 			'song.exportDone' => 'Export finished',
-			'song.exportQuestion' => 'The songs will be saved to a file in the chosen folder.',
+			'song.exportQuestion' => 'The songs, practice and history will be saved to a file. On import you choose what to take from it.',
 			'song.exportSongs' => 'Export',
 			'song.failure.addCover' => 'Could not add the cover.',
 			'song.failure.addSong' => 'Could not add the song.',
@@ -1812,7 +1782,6 @@ extension on Translations {
 			'song.failure.updateLyrics' => 'Could not save the lyrics.',
 			'song.failure.updateSong' => 'Could not update the song.',
 			'song.failure.updateSpeed' => 'Could not save the speed.',
-			'song.importQuestion' => 'The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.',
 			'song.importSongs' => 'Import',
 			'song.leadIn' => 'Lead-in',
 			'song.lyrics' => 'Lyrics',

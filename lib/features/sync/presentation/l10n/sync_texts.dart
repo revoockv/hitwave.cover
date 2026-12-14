@@ -18,6 +18,7 @@ extension SyncFailureText on SyncFailure {
   String text(Translations t) => switch (this) {
     SyncFailure.emptyCode => t.sync.failure.emptyCode,
     SyncFailure.notACode => t.sync.failure.notACode,
+    SyncFailure.notABackup => t.backup.failure.notABackup,
     SyncFailure.noNetwork => t.sync.failure.noNetwork,
     SyncFailure.host => t.sync.failure.host,
     SyncFailure.busy => t.sync.failure.busy,
@@ -99,6 +100,13 @@ extension SyncChangeText on SyncChange {
     return '$amount$_lineSeparator$state';
   }
 
+  /// The [detail] of a change that comes from the file called [fileName]: the file does not say which device made it.
+  String? detailInFile(Translations t, String fileName) {
+    final DateTime? at = deletedAt;
+    if (kind != SyncChangeKind.delete || at == null) return detail(t, fileName);
+    return t.sync.deletedThereAt(date: _date(at), time: '${_two(at.hour)}$_timeSeparator${_two(at.minute)}');
+  }
+
   String? _state(Translations t, String peer) {
     final DateTime? at = deletedAt;
     if (kind == SyncChangeKind.delete && at != null) {
@@ -169,6 +177,28 @@ extension SyncWidgetTexts on Translations {
     detailOf: (SyncChange change) => change.detail(this, peerName),
   );
 
+  /// The texts of the review of what can be taken from the file called [fileName].
+  SyncChangesTexts importChanges(String fileName) => SyncChangesTexts(
+    titleText: backup.reviewTitle,
+    messageText: backup.reviewMessage,
+    toHereTitle: backup.fromFile(file: fileName),
+    toThereTitle: backup.fromFile(file: fileName),
+    allLabel: sync.all,
+    categoryTitleOf: _categoryTitleOf,
+    applyLabel: _importLabel,
+    cancelLabel: common.cancel,
+    badgeOf: _badgeOf,
+    titleOf: _titleOf,
+    detailOf: (SyncChange change) => change.detailInFile(this, fileName),
+  );
+
+  /// What an import changed here, counted.
+  String importResult(SyncSummary summary) => backup.importResult(
+    list:
+        _counts(summary.songsReceived, summary.coversReceived, summary.sessionsReceived) +
+        _changes(summary.deletedHere, summary.updatedHere),
+  );
+
   /// The texts of the result of a synchronisation, counted.
   SyncSummaryTexts syncSummary(SyncSummary summary) => SyncSummaryTexts(
     titleText: sync.synced,
@@ -182,6 +212,8 @@ extension SyncWidgetTexts on Translations {
         _changes(summary.deletedThere, summary.updatedThere),
     doneLabel: sync.done,
   );
+
+  String _importLabel(int count) => backup.importChosen(n: count);
 
   String _applyLabel(int count) => sync.applyChosen(n: count);
 

@@ -1,17 +1,15 @@
 import '../../../../core/domain/entities/result.dart';
+import '../../../sync/domain/entities/sync_summary.dart';
 import '../entities/backup_failure.dart';
-import '../entities/import_decision.dart';
-import '../entities/import_summary.dart';
 import '../repositories/backup_repository.dart';
 
-/// Imports the opened backup.
+/// Takes the chosen changes from the opened backup.
 final class ApplyImportUseCase {
   final BackupRepository _repository;
 
   /// Creates an [ApplyImportUseCase].
   ApplyImportUseCase(this._repository);
 
-  /// Imports the opened backup; [decisions] say what to do with the conflicts, one without a decision is skipped.
-  Future<Result<ImportSummary, BackupFailure>> call(List<ImportDecision> decisions) =>
-      _repository.applyImport(decisions);
+  /// Makes the changes whose ids are in [chosen].
+  Future<Result<SyncSummary, BackupFailure>> call(Set<String> chosen) => _repository.applyImport(chosen);
 }

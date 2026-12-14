@@ -81,8 +81,9 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Sync between devices** over the local Wi‑Fi network: one device shows a QR code, the other
   scans it. Songs, covers, practice and history are merged; nothing is deleted without asking —
   the app shows the differences and lets you choose what to do on both devices.
-- **Backup**: export the songs to a file and import them back; with the takes, the file is a
-  ZIP archive.
+- **Backup**: export the songs, practice and history to a file; with the takes, the file is a ZIP archive. An import
+  compares the file with the device and lets you choose what to take, like the sync does. It works on every platform,
+  so a file also moves everything between the web version and the apps.
 - **Settings → Data** also clears the songs, the covers, the practice statistics or the history.
 
 ### Settings

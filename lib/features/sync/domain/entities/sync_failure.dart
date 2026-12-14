@@ -9,6 +9,9 @@ enum SyncFailure {
   /// The text is not a sync code of the app.
   notACode,
 
+  /// The file is not a backup of the app.
+  notABackup,
+
   /// This device is not in a network.
   noNetwork,
 
