@@ -13,6 +13,7 @@
 <h1>Connection test</h1>
 <p>Open this page on both devices, on the same Wi-Fi. Press the first button on
 one device, then the second button on the other. Keep both screens on.</p>
+<button id="camera" hidden>0. Allow the camera (shows the real address)</button>
 <button id="first">1. Start on this device</button>
 <button id="second">2. Connect from this device</button>
 <p id="status" role="status">Not started</p>
@@ -28,6 +29,7 @@ let finished = false;
 async function finish(outcome) {
   if (finished) return;
   finished = true;
+  camera?.getTracks().forEach(track => track.stop());
   result.outcome = outcome;
   say(outcome);
   $('details').textContent = JSON.stringify(result, null, 2);
@@ -137,11 +139,24 @@ function useChannel(pc, channel, isFirst) {
   if (channel.readyState === 'open') opened(); else channel.onopen = opened;
 }
 
+// A browser that may use the camera stops hiding its address. The camera stays
+// on until the test ends, because Safari shows the address only meanwhile.
+let camera;
+$('camera').hidden = !navigator.mediaDevices;
+$('camera').onclick = async () => {
+  try {
+    camera = await navigator.mediaDevices.getUserMedia({ video: true });
+    $('camera').disabled = true;
+    say('Camera allowed. Now press button 1 or 2');
+  } catch (e) { say('Camera not allowed: ' + e.message); }
+};
+
 async function run(isFirst) {
   $('first').disabled = $('second').disabled = true;
   try {
     result.device = isFirst ? 'first' : 'second';
     result.browser = navigator.userAgent;
+    result.cameraAllowed = !!camera;
     if (!window.RTCPeerConnection) throw new Error('this browser has no direct connections here');
     const pc = new RTCPeerConnection({ iceServers: [] });  // no outside server
     window.connection = pc;
@@ -159,6 +174,9 @@ async function run(isFirst) {
     }
     await gathered(pc);
     result.code = describe(pc.localDescription.sdp);
+    result.states = [];
+    pc.addEventListener('iceconnectionstatechange',
+      () => result.states.push(pc.iceConnectionState));
     await post(isFirst ? '/offer' : '/answer', pc.localDescription);
     if (isFirst) {
       say('Ready. Now press button 2 on the other device');

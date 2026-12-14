@@ -76,6 +76,7 @@ if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8092
     server = ThreadingHTTPServer(("", port), Handler)
     print(f"Open on both devices: http://{wifi_address()}:{port}", flush=True)
+    print(f"To allow the camera, open on this computer: http://localhost:{port}", flush=True)
     print("Stop with Ctrl+C. The results appear below.", flush=True)
     try:
         server.serve_forever()
