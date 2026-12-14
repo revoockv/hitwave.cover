@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../domain/entities/enhance_progress.dart';
 
 /// The engine's `progress` event.
@@ -36,6 +38,21 @@ final class EnhanceProgressModel {
   factory EnhanceProgressModel.fromEntity(EnhanceProgress entity) {
     return EnhanceProgressModel(step: entity.step, steps: entity.steps, label: entity.label, fraction: entity.fraction);
   }
+
+  /// Reads the `progress` event as JSON text.
+  factory EnhanceProgressModel.fromJsonText(String text) =>
+      EnhanceProgressModel.fromJson(jsonDecode(text) as Map<String, dynamic>);
+
+  /// The `progress` event as JSON text.
+  String toJsonText() => jsonEncode(toJson());
+
+  /// The `progress` event.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    _stepKey: step,
+    _stepsKey: steps,
+    _labelKey: label,
+    _fractionKey: fraction,
+  };
 
   /// Converts the model into a domain entity.
   EnhanceProgress toEntity() => EnhanceProgress(step: step, steps: steps, label: label, fraction: fraction);

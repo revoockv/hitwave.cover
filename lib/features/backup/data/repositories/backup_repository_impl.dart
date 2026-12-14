@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -120,7 +121,7 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
 
       final List<Song> songs = _songRepository.watchSongs().value;
       final Set<String> songIds = songs.map(_songId).toSet();
-      final List<Recording> recordings = includeRecordings && _dataSource.supportsDirectorySelection
+      final List<Recording> recordings = includeRecordings
           ? _recordingsRepository
                 .watchRecordings()
                 .value
@@ -157,8 +158,13 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
           '$_exportToFileLog$filePath$_closingQuoteLog',
         );
       } else {
-        await _dataSource.triggerExportDownload(model.toJson(indent: _jsonIndent));
-        _logger.i('$_exportSuccessLog${songs.length}$_exportWebLog');
+        await _dataSource.triggerExportDownload(
+          fileName: recordings.isEmpty ? _jsonFileName : _zipFileName,
+          content: recordings.isEmpty
+              ? Stream<Uint8List>.value(utf8.encode(model.toJson(indent: _jsonIndent)))
+              : _archive.zipParts(json: model.toJson(), files: _filesOf(recordings, recordingModels)),
+        );
+        _logger.i('$_exportSuccessLog${recordings.length}$_exportRecordingsLog${songs.length}$_exportWebLog');
       }
 
       _status.value = _statusSuccess;
@@ -237,7 +243,7 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
       final Uint8List? bytes = file.bytes;
       final OpenedBackup backup = path != null
           ? await _archive.openFile(path)
-          : _archive.openBytes(name: file.name, bytes: bytes ?? Uint8List(0));
+          : await _archive.openBytes(name: file.name, bytes: bytes ?? Uint8List(0));
       extractedFolder = backup.extractedFolder;
       final BackupDataModel model = BackupDataModel.fromJson(backup.json);
 

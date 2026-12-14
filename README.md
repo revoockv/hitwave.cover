@@ -109,7 +109,11 @@ in the background and starts the next time the app is opened. Serve it over HTTP
 the microphone only there and on `localhost`); for a subfolder pass `--base-href /folder/`. `flutter build web` alone
 makes a version without the offline mode.
 
-Recording, vocal enhancement and sync between devices are not in the web version yet.
+A browser gives a page no folder, so the takes are kept in its storage (IndexedDB, `BrowserFilesDataSource`), and the
+enhancement and the MP3s are made in a Web Worker: `tool/build_web.sh` compiles it from `lib/audio_worker.dart`. Under
+`flutter run -d chrome` there is no worker, and the page stands still during that work.
+
+Sync between devices is not in the web version yet.
 
 ## Development
 

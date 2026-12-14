@@ -19,12 +19,14 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 - Practice that you deleted can be brought back from the other device.
 - The web version installs like an app and opens without a network. An update downloads in the background and starts
   the next time you open the app.
+- The web version records covers: takes are kept in the browser, and you can play, enhance, share and back them up like
+  in the other versions. The browser allows the microphone only on HTTPS sites.
 
 ### Fixes
 
 - Sync no longer offers deleted practice again and again without bringing it back.
 - The lyrics scroll at the same speed on slow and fast devices.
-- The web version starts again, and no longer offers recording, which does not work there yet.
+- The web version starts again.
 
 ## [1.3.0] - 2026-12-10
 

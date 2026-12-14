@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:logger/logger.dart';
 import 'package:watch_it/watch_it.dart';
 
+import '../../../../core/data/data_sources/app_files_data_source.dart';
+import '../../../../core/data/data_sources/audio_worker_data_source.dart';
 import '../../../../core/data/data_sources/local_storage_service.dart';
 import '../../../../core/presentation/di/core_di.dart';
-import '../../data/data_sources/unsupported_vocal_enhance_engine.dart'
-    if (dart.library.io) '../../data/data_sources/vocal_enhance_engine.dart';
+import '../../data/data_sources/browser_vocal_enhance_data_source.dart';
+import '../../data/data_sources/package_vocal_enhance_data_source.dart';
 import '../../data/data_sources/hive_enhance_options_service.dart';
 import '../../data/data_sources/vocal_enhance_data_source.dart';
 import '../../data/repositories/vocal_enhance_repository_impl.dart';
@@ -22,7 +25,12 @@ import '../../domain/use_cases/watch_enhance_progress_use_case.dart';
 /// isolate.
 void registerAndInitVocalEnhance() {
   // 1. data sources
-  di.registerLazySingleton<VocalEnhanceDataSource>(createVocalEnhanceDataSource, dispose: disposeResource);
+  di.registerLazySingleton<VocalEnhanceDataSource>(
+    () => kIsWeb
+        ? BrowserVocalEnhanceDataSource(files: di<AppFilesDataSource>(), worker: di<AudioWorkerDataSource>())
+        : PackageVocalEnhanceDataSource(),
+    dispose: disposeResource,
+  );
   di.registerSingletonAsync<HiveEnhanceOptionsService>(
     () => HiveEnhanceOptionsService(storage: di<LocalStorageService>()).init(),
     dependsOn: <Type>[LocalStorageService],
@@ -35,7 +43,7 @@ void registerAndInitVocalEnhance() {
       store: di<HiveEnhanceOptionsService>(),
       logger: di<Logger>(),
     ).init(),
-    dependsOn: <Type>[HiveEnhanceOptionsService],
+    dependsOn: <Type>[HiveEnhanceOptionsService, AppFilesDataSource],
     dispose: disposeResource,
   );
 

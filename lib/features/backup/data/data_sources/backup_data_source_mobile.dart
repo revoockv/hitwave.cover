@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
@@ -36,7 +37,7 @@ final class BackupDataSourceMobile implements BackupDataSource {
   Future<String?> pickExportDirectory(String title) => FilePicker.getDirectoryPath(dialogTitle: title);
 
   @override
-  Future<void> triggerExportDownload(String jsonString) async {
+  Future<void> triggerExportDownload({required String fileName, required Stream<Uint8List> content}) async {
     // No-op on mobile/desktop — files are written to disk directly.
   }
 }

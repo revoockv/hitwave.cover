@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
@@ -510,5 +511,27 @@ void main() {
     expect(engine.applied.first.$2, isEmpty);
     expect(engine.applied.last.$1, EnhancePreset.studio);
     expect(engine.applied.last.$2, const <EnhanceSetting>[EnhanceSetting('air_db', 3)]);
+  });
+
+  test('a ZIP made part by part for a browser opens like one written to the disk', () async {
+    final File take = File('${directory.path}/take.wav')
+      ..writeAsBytesSync(List<int>.generate(50000, (int i) => i % 251));
+    final BackupArchiveDataSource archive = BackupArchiveDataSource();
+    final BytesBuilder zip = BytesBuilder();
+    await archive
+        .zipParts(
+          json: '{"songs":[]}',
+          files: <String, String>{'recordings/a_raw.wav': take.path, 'recordings/b_raw.wav': take.path},
+        )
+        .forEach(zip.add);
+    final File file = File('${directory.path}/backup.zip')..writeAsBytesSync(zip.takeBytes());
+
+    final OpenedBackup opened = await archive.openFile(file.path);
+    addTearDown(() => archive.deleteFolder(opened.extractedFolder!));
+
+    expect(opened.json, '{"songs":[]}');
+    for (final String name in <String>['a', 'b']) {
+      expect(File('${opened.extractedFolder}/recordings/${name}_raw.wav').readAsBytesSync(), take.readAsBytesSync());
+    }
   });
 }

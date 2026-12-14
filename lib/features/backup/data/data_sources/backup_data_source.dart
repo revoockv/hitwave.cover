@@ -37,10 +37,10 @@ abstract interface class BackupDataSource {
   /// Returns `null` if the user cancels the picker or no directory is selected.
   Future<String?> pickExportDirectory(String title);
 
-  /// Triggers a browser download with the given JSON string.
+  /// Triggers a browser download of [content] as [fileName].
   ///
   /// On mobile/desktop this is a no-op (files are written to disk directly).
   /// On web this creates a Blob, generates an object URL, and triggers
   /// a download via a hidden anchor element.
-  Future<void> triggerExportDownload(String jsonString);
+  Future<void> triggerExportDownload({required String fileName, required Stream<Uint8List> content});
 }

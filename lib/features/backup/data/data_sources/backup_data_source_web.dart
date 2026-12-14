@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -12,7 +13,7 @@ import 'backup_data_source.dart';
 /// repository triggers a browser download directly.
 final class BackupDataSourceWeb implements BackupDataSource {
   static const List<String> _allowedExtensions = <String>['json', 'zip'];
-  static const String _backupFileName = 'backup.json';
+  static const Duration _downloadTime = Duration(minutes: 1);
   static const String _anchorTag = 'a';
 
   @override
@@ -34,16 +35,19 @@ final class BackupDataSourceWeb implements BackupDataSource {
   }
 
   @override
-  Future<void> triggerExportDownload(String jsonString) async {
-    // universal_html lets this compile on Android without breaking.
-    final blob = html.Blob([jsonString]);
-    final url = html.Url.createObjectUrlFromBlob(blob);
+  Future<void> triggerExportDownload({required String fileName, required Stream<Uint8List> content}) async {
+    // Every part becomes a blob of its own, which the browser may move out of the memory.
+    final List<html.Blob> parts = <html.Blob>[
+      await for (final Uint8List part in content) html.Blob(<Object>[part]),
+    ];
+    final String url = html.Url.createObjectUrlFromBlob(html.Blob(parts));
 
-    final anchor = html.document.createElement(_anchorTag) as html.AnchorElement;
+    final html.AnchorElement anchor = html.document.createElement(_anchorTag) as html.AnchorElement;
     anchor.href = url;
-    anchor.download = _backupFileName;
+    anchor.download = fileName;
     anchor.click();
 
-    html.Url.revokeObjectUrl(url);
+    // A big file is still being saved when the click returns.
+    Timer(_downloadTime, () => html.Url.revokeObjectUrl(url));
   }
 }
