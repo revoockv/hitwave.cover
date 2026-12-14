@@ -25,9 +25,6 @@ final class LyricsControlsWidget extends StatelessWidget {
   /// Least width of the slider values, so the sliders are equally long and do not change while a value does.
   static const double _valueWidth = 52;
 
-  /// Shows the space as percent of the screen height.
-  static const int _percent = 100;
-
   /// Percent sign after the space value.
   static const String _percentSign = '%';
 
@@ -223,7 +220,7 @@ final class LyricsControlsWidget extends StatelessWidget {
                             min: minLeadIn,
                             max: maxLeadIn,
                             divisions: _leadInDivisions,
-                            valueText: '${(leadIn * _percent).round()}$_percentSign',
+                            valueText: '${(leadIn * AppTheme.percent).round()}$_percentSign',
                             onChanged: onLeadInChanged,
                             onChangeEnd: onLeadInChosen,
                           ),

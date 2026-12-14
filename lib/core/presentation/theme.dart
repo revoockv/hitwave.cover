@@ -87,6 +87,9 @@ final class AppTheme {
   /// Digits of a two-digit date or time part ("05").
   static const int twoDigits = 2;
 
+  /// The whole, in percent.
+  static const int percent = 100;
+
   /// Accent colors the user can choose from.
   /// Orange — the accent of a first start.
   static const Color accentOrange = Color(0xFFF97316);

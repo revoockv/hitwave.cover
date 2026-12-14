@@ -642,6 +642,8 @@ class Translations$sync$en {
 	/// en: 'Code copied'
 	String get codeCopied => 'Code copied';
 
+	late final Translations$sync$codes$en codes = Translations$sync$codes$en.internal(_root);
+
 	/// en: 'Connect'
 	String get connect => 'Connect';
 
@@ -1125,6 +1127,39 @@ class Translations$sync$badge$en {
 	String get update => 'Change';
 }
 
+// Path: sync.codes
+class Translations$sync$codes$en {
+	Translations$sync$codes$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.'
+	String get message => 'One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.';
+
+	/// en: 'Everything from the other device is already here'
+	String get nothingNew => 'Everything from the other device is already here';
+
+	/// en: 'Read {percent}%. Keep the camera on the codes.'
+	String progress({required Object percent}) => 'Read ${percent}%. Keep the camera on the codes.';
+
+	/// en: 'Read the codes'
+	String get receive => 'Read the codes';
+
+	/// en: 'On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.'
+	String get receiveHint => 'On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.';
+
+	/// en: 'Show the codes'
+	String get send => 'Show the codes';
+
+	/// en: 'On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s.'
+	String sendHint({required Object n}) => 'On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.';
+
+	/// en: 'With the web version, or without Wi‑Fi'
+	String get title => 'With the web version, or without Wi‑Fi';
+}
+
 // Path: sync.difference
 class Translations$sync$difference$en {
 	Translations$sync$difference$en.internal(this._root);
@@ -1177,6 +1212,9 @@ class Translations$sync$failure$en {
 
 	/// en: 'The other device stopped syncing'
 	String get peerStopped => 'The other device stopped syncing';
+
+	/// en: 'There is too much data for QR codes. Use Export and Import.'
+	String get tooBigForCodes => 'There is too much data for QR codes. Use Export and Import.';
 }
 
 // Path: sync.step
@@ -1829,6 +1867,14 @@ extension on Translations {
 			'sync.badge.delete' => 'Delete',
 			'sync.badge.update' => 'Change',
 			'sync.codeCopied' => 'Code copied',
+			'sync.codes.message' => 'One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.',
+			'sync.codes.nothingNew' => 'Everything from the other device is already here',
+			'sync.codes.progress' => ({required Object percent}) => 'Read ${percent}%. Keep the camera on the codes.',
+			'sync.codes.receive' => 'Read the codes',
+			'sync.codes.receiveHint' => 'On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.',
+			'sync.codes.send' => 'Show the codes',
+			'sync.codes.sendHint' => ({required Object n}) => 'On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.',
+			'sync.codes.title' => 'With the web version, or without Wi‑Fi',
 			'sync.connect' => 'Connect',
 			'sync.copyCode' => 'Copy code',
 			'sync.coverTitle' => ({required Object song, required Object date}) => 'Cover of “${song}” from ${date}',
@@ -1851,6 +1897,7 @@ extension on Translations {
 			'sync.failure.notACode' => 'This is not a sync code of Hitwave Cover',
 			'sync.failure.nothingWaits' => 'No sync is waiting for decisions',
 			'sync.failure.peerStopped' => 'The other device stopped syncing',
+			'sync.failure.tooBigForCodes' => 'There is too much data for QR codes. Use Export and Import.',
 			'sync.goneSong' => 'a song that is gone',
 			'sync.intro' => 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.',
 			'sync.orPaste' => 'or paste the code from another device',

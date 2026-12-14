@@ -292,6 +292,16 @@
       "update": "Change"
     },
     "codeCopied": "Code copied",
+    "codes": {
+      "message": "One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.",
+      "nothingNew": "Everything from the other device is already here",
+      "progress": "Read {percent}%. Keep the camera on the codes.",
+      "receive": "Read the codes",
+      "receiveHint": "On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.",
+      "send": "Show the codes",
+      "sendHint": "On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s.",
+      "title": "With the web version, or without Wi‑Fi"
+    },
     "connect": "Connect",
     "copyCode": "Copy code",
     "coverTitle": "Cover of “{song}” from {date}",
@@ -316,7 +326,8 @@
       "noNetwork": "No network connection. Connect to Wi‑Fi.",
       "notACode": "This is not a sync code of Hitwave Cover",
       "nothingWaits": "No sync is waiting for decisions",
-      "peerStopped": "The other device stopped syncing"
+      "peerStopped": "The other device stopped syncing",
+      "tooBigForCodes": "There is too much data for QR codes. Use Export and Import."
     },
     "goneSong": "a song that is gone",
     "intro": "Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.",

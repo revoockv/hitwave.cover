@@ -24,7 +24,6 @@ import '../../../recordings/presentation/l10n/recordings_texts.dart';
 import '../../../song/domain/entities/song_failure.dart';
 import '../../../song/presentation/di/song_getters.dart';
 import '../../../song/presentation/l10n/song_texts.dart';
-import '../../../sync/presentation/di/sync_getters.dart';
 import '../../../sync/domain/entities/sync_summary.dart';
 import '../../../sync/presentation/l10n/sync_texts.dart';
 import '../../../sync/presentation/pages/sync_page.dart';
@@ -128,8 +127,7 @@ final class SettingsPage extends WatchingWidget {
               enabled: !isBackupRunning,
               onTap: () => _onSharePressed(context),
             ),
-          if (isSyncSupportedUseCase())
-            ListTile(leading: const Icon(Icons.sync), title: Text(t.song.sync), onTap: () => _onSyncPressed(context)),
+          ListTile(leading: const Icon(Icons.sync), title: Text(t.song.sync), onTap: () => _onSyncPressed(context)),
           ListTile(
             leading: Icon(Icons.delete_sweep_outlined, color: theme.colorScheme.error),
             title: Text(t.settings.clearData, style: TextStyle(color: theme.colorScheme.error)),
