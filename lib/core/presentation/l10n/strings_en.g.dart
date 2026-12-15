@@ -681,6 +681,9 @@ class Translations$sync$en {
 	/// en: 'a song that is gone'
 	String get goneSong => 'a song that is gone';
 
+	/// en: 'Hide the list'
+	String get hideList => 'Hide the list';
+
 	/// en: 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.'
 	String get intro => 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.';
 
@@ -722,6 +725,9 @@ class Translations$sync$en {
 
 	/// en: 'practice: {n}'
 	String sessionsCount({required Object n}) => 'practice: ${n}';
+
+	/// en: 'Show the list'
+	String get showList => 'Show the list';
 
 	/// en: 'Show QR code'
 	String get showQr => 'Show QR code';
@@ -1899,6 +1905,7 @@ extension on Translations {
 			'sync.failure.peerStopped' => 'The other device stopped syncing',
 			'sync.failure.tooBigForCodes' => 'There is too much data for QR codes. Use Export and Import.',
 			'sync.goneSong' => 'a song that is gone',
+			'sync.hideList' => 'Hide the list',
 			'sync.intro' => 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.',
 			'sync.orPaste' => 'or paste the code from another device',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
@@ -1913,6 +1920,7 @@ extension on Translations {
 			'sync.scanTitle' => 'Scan the QR code',
 			'sync.sent' => 'Added to the other device',
 			'sync.sessionsCount' => ({required Object n}) => 'practice: ${n}',
+			'sync.showList' => 'Show the list',
 			'sync.showQr' => 'Show QR code',
 			'sync.songItem' => ({required Object song}) => 'Song «${song}»',
 			'sync.songsCount' => ({required Object n}) => 'songs: ${n}',

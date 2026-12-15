@@ -20,6 +20,12 @@ final class SyncChangeGroupWidget extends StatelessWidget {
   /// The ids of the chosen changes.
   final Set<String> chosen;
 
+  /// The sections whose changes are hidden.
+  final Set<String> closed;
+
+  /// The key of the section of a category of this group.
+  final String Function(SyncCategory category) sectionOf;
+
   /// The texts.
   final SyncChangesTexts texts;
 
@@ -29,6 +35,9 @@ final class SyncChangeGroupWidget extends StatelessWidget {
   /// Called with the changes of the group and whether they are all chosen now.
   final void Function(List<SyncChange> changes, bool isChosen) onAllChosenChanged;
 
+  /// Called with a section by the button that shows or hides its changes.
+  final ValueChanged<String> onClosedToggled;
+
   /// Creates a new [SyncChangeGroupWidget].
   const SyncChangeGroupWidget({
     super.key,
@@ -36,9 +45,12 @@ final class SyncChangeGroupWidget extends StatelessWidget {
     required this.icon,
     required this.changes,
     required this.chosen,
+    required this.closed,
+    required this.sectionOf,
     required this.texts,
     required this.onChosenChanged,
     required this.onAllChosenChanged,
+    required this.onClosedToggled,
   });
 
   @override
@@ -72,9 +84,11 @@ final class SyncChangeGroupWidget extends StatelessWidget {
               category: category,
               changes: changes.where(category.contains).toList(),
               chosen: chosen,
+              isClosed: closed.contains(sectionOf(category)),
               texts: texts,
               onChosenChanged: onChosenChanged,
               onAllChosenChanged: onAllChosenChanged,
+              onClosedToggled: () => onClosedToggled(sectionOf(category)),
             ),
       ],
     );

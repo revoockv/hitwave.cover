@@ -354,6 +354,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String get done => 'Готово';
 	@override late final _Translations$sync$failure$isv failure = _Translations$sync$failure$isv._(_root);
 	@override String get goneSong => 'пєсња, кторој уж нема';
+	@override String get hideList => 'Скрыти список';
 	@override String get intro => 'Прєнесите пєсње, каверы, тренингы и хисторију међу устројствами. Прєд каждоју измєноју видите все измєны за оба устројства, додавања и одстрањења, и означајете те, кторе трєба внести.';
 	@override String get orPaste => 'или вставите код из другого устројства';
 	@override String peerStep({required Object device, required Object step}) => '${device}: ${step}';
@@ -368,6 +369,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String get scanTitle => 'Сканујте QR-код';
 	@override String get sent => 'Додано на друго устројство';
 	@override String sessionsCount({required Object n}) => 'тренингы: ${n}';
+	@override String get showList => 'Показати список';
 	@override String get showQr => 'Показати QR-код';
 	@override String songItem({required Object song}) => 'Пєсња «${song}»';
 	@override String songsCount({required Object n}) => 'пєсње: ${n}';
@@ -1123,6 +1125,7 @@ extension on TranslationsIsv {
 			'sync.failure.peerStopped' => 'Друго устројство зауставило синхронизацију',
 			'sync.failure.tooBigForCodes' => 'Даных јест много за QR-коды. Користајте експорт и импорт.',
 			'sync.goneSong' => 'пєсња, кторој уж нема',
+			'sync.hideList' => 'Скрыти список',
 			'sync.intro' => 'Прєнесите пєсње, каверы, тренингы и хисторију међу устројствами. Прєд каждоју измєноју видите все измєны за оба устројства, додавања и одстрањења, и означајете те, кторе трєба внести.',
 			'sync.orPaste' => 'или вставите код из другого устројства',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
@@ -1137,6 +1140,7 @@ extension on TranslationsIsv {
 			'sync.scanTitle' => 'Сканујте QR-код',
 			'sync.sent' => 'Додано на друго устројство',
 			'sync.sessionsCount' => ({required Object n}) => 'тренингы: ${n}',
+			'sync.showList' => 'Показати список',
 			'sync.showQr' => 'Показати QR-код',
 			'sync.songItem' => ({required Object song}) => 'Пєсња «${song}»',
 			'sync.songsCount' => ({required Object n}) => 'пєсње: ${n}',

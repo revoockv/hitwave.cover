@@ -6,6 +6,7 @@ import 'package:hitwave.cover/features/sync/domain/entities/song_difference.dart
 import 'package:hitwave.cover/features/sync/domain/entities/sync_change.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_state.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_step.dart';
+import 'package:hitwave.cover/features/sync/presentation/controllers/sync_choice_controller.dart';
 import 'package:hitwave.cover/features/sync/presentation/l10n/sync_texts.dart';
 import 'package:hitwave.cover/features/sync/presentation/widgets/sync_change_widget.dart';
 import 'package:hitwave.cover/features/sync/presentation/widgets/sync_changes_widget.dart';
@@ -91,9 +92,12 @@ void main() {
               builder: (BuildContext context) => SyncChangesWidget(
                 changes: changes,
                 chosen: const <String>{'a', 'd', 'p'},
+                closed: const <String>{},
+                sectionOf: SyncChoiceController.sectionOf,
                 texts: context.t.syncChanges('Galaxy A07'),
                 onChosenChanged: (SyncChange change, bool isChosen) => ticked.add((change.id, isChosen)),
                 onAllChosenChanged: (List<SyncChange> _, bool _) {},
+                onClosedToggled: (String _) {},
                 onApplyPressed: () {},
                 onCancelPressed: () {},
               ),
@@ -109,11 +113,12 @@ void main() {
     });
   }
 
-  testWidgets('a category is ticked as a whole', (WidgetTester tester) async {
+  testWidgets('a category is ticked as a whole and hidden by its heading', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final List<(String, bool)> ticked = <(String, bool)>[];
+    final List<String> toggled = <String>[];
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const <LocalizationsDelegate<Object>>[
@@ -126,10 +131,13 @@ void main() {
             builder: (BuildContext context) => SyncChangesWidget(
               changes: changes,
               chosen: const <String>{'p'},
+              closed: const <String>{'toThere.history'},
+              sectionOf: SyncChoiceController.sectionOf,
               texts: context.t.syncChanges('Galaxy A07'),
               onChosenChanged: (SyncChange _, bool _) {},
               onAllChosenChanged: (List<SyncChange> all, bool isChosen) =>
                   ticked.add((all.map((SyncChange c) => c.id).join(), isChosen)),
+              onClosedToggled: toggled.add,
               onApplyPressed: () {},
               onCancelPressed: () {},
             ),
@@ -140,9 +148,16 @@ void main() {
 
     expect(find.text('1/2'), findsOneWidget);
     expect(find.text('4 sessions, 1 h 15 min'), findsOneWidget);
-    await tester.tap(find.text('Practice statistics'));
-    await tester.tap(find.text('Recently opened and played'));
+    // The checkbox of a heading ticks its category, the rest of the heading shows or hides it.
+    Finder checkboxOf(String heading) =>
+        find.descendant(of: find.widgetWithText(ListTile, heading), matching: find.byType(Checkbox));
+    await tester.tap(checkboxOf('Practice statistics'));
+    await tester.tap(checkboxOf('Recently opened and played'));
     expect(ticked, <(String, bool)>[('pb', true), ('o', true)]);
+    // A hidden category keeps its heading only.
+    expect(find.text('Recently opened'), findsNothing);
+    await tester.tap(find.text('Practice statistics'));
+    expect(toggled, <String>['toThere.practice']);
   });
 
   testWidgets('thousands of changes build only those on the screen and keep the buttons in reach', (
@@ -170,9 +185,12 @@ void main() {
                   ),
               ],
               chosen: const <String>{},
+              closed: const <String>{},
+              sectionOf: SyncChoiceController.sectionOf,
               texts: context.t.syncChanges('Galaxy A07'),
               onChosenChanged: (SyncChange _, bool _) {},
               onAllChosenChanged: (List<SyncChange> _, bool _) {},
+              onClosedToggled: (String _) {},
               onApplyPressed: () {},
               onCancelPressed: () {},
             ),

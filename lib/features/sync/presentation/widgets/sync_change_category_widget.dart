@@ -6,7 +6,7 @@ import 'sync_change_widget.dart';
 import 'sync_changes_widget.dart';
 
 /// The changes of one category on one device (its songs, its practice statistics…), under a heading whose checkbox
-/// ticks or unticks them all; a sliver that builds only the changes on the screen.
+/// ticks or unticks them all and whose arrow shows or hides them; a sliver that builds only the changes on the screen.
 final class SyncChangeCategoryWidget extends StatelessWidget {
   static const String _of = '/';
 
@@ -19,6 +19,9 @@ final class SyncChangeCategoryWidget extends StatelessWidget {
   /// The ids of the chosen changes.
   final Set<String> chosen;
 
+  /// Whether the changes are hidden, only the heading is shown.
+  final bool isClosed;
+
   /// The texts.
   final SyncChangesTexts texts;
 
@@ -28,15 +31,20 @@ final class SyncChangeCategoryWidget extends StatelessWidget {
   /// Called with the changes of the category and whether they are all chosen now.
   final void Function(List<SyncChange> changes, bool isChosen) onAllChosenChanged;
 
+  /// Called by the heading, which shows or hides the changes.
+  final VoidCallback onClosedToggled;
+
   /// Creates a new [SyncChangeCategoryWidget].
   const SyncChangeCategoryWidget({
     super.key,
     required this.category,
     required this.changes,
     required this.chosen,
+    required this.isClosed,
     required this.texts,
     required this.onChosenChanged,
     required this.onAllChosenChanged,
+    required this.onClosedToggled,
   });
 
   @override
@@ -47,29 +55,41 @@ final class SyncChangeCategoryWidget extends StatelessWidget {
     return SliverMainAxisGroup(
       slivers: <Widget>[
         SliverToBoxAdapter(
-          child: CheckboxListTile(
-            tristate: true,
-            value: all,
-            onChanged: (bool? value) => onAllChosenChanged(changes, all != true),
-            controlAffinity: ListTileControlAffinity.leading,
+          child: ListTile(
             contentPadding: EdgeInsets.zero,
+            onTap: onClosedToggled,
+            leading: Checkbox(
+              tristate: true,
+              value: all,
+              onChanged: (bool? value) => onAllChosenChanged(changes, all != true),
+            ),
             title: Text(texts.categoryTitleOf(category), style: theme.textTheme.titleSmall),
-            secondary: Text('$ticked$_of${changes.length}', style: theme.textTheme.labelMedium),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text('$ticked$_of${changes.length}', style: theme.textTheme.labelMedium),
+                Icon(
+                  isClosed ? Icons.expand_more : Icons.expand_less,
+                  semanticLabel: isClosed ? texts.showListLabel : texts.hideListLabel,
+                ),
+              ],
+            ),
           ),
         ),
-        SliverList.builder(
-          itemCount: changes.length,
-          itemBuilder: (BuildContext context, int index) {
-            final SyncChange change = changes[index];
-            return SyncChangeWidget(
-              key: ValueKey<String>(change.id),
-              change: change,
-              isChosen: chosen.contains(change.id),
-              texts: texts,
-              onChanged: (bool? value) => onChosenChanged(change, value ?? false),
-            );
-          },
-        ),
+        if (!isClosed)
+          SliverList.builder(
+            itemCount: changes.length,
+            itemBuilder: (BuildContext context, int index) {
+              final SyncChange change = changes[index];
+              return SyncChangeWidget(
+                key: ValueKey<String>(change.id),
+                change: change,
+                isChosen: chosen.contains(change.id),
+                texts: texts,
+                onChanged: (bool? value) => onChosenChanged(change, value ?? false),
+              );
+            },
+          ),
       ],
     );
   }

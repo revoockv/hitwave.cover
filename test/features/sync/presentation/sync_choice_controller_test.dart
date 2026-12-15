@@ -69,4 +69,19 @@ void main() {
     expect(controller.chosenController.value, <String>{'song', 'cover'});
     controller.dispose();
   });
+
+  test('a long section starts hidden, a short one shown, and each opens and closes', () {
+    final SyncChoiceController controller = SyncChoiceController()
+      ..resetChosen(<SyncChange>[
+        for (int i = 0; i < 21; i++)
+          SyncChange(id: '$i', kind: SyncChangeKind.add, direction: SyncDirection.toHere, subject: SyncSubject.song),
+        cover,
+      ]);
+    expect(controller.closedController.value, <String>{'toHere.songs'});
+
+    controller.toggleClosed('toHere.songs');
+    controller.toggleClosed('toHere.covers');
+    expect(controller.closedController.value, <String>{'toHere.covers'});
+    controller.dispose();
+  });
 }
