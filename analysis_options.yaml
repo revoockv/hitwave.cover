@@ -4,6 +4,7 @@ analyzer:
     package_names: ignore
   exclude:
     - build/**
+    - third_party/**
     - android/**
     - ios/**
     - web/**

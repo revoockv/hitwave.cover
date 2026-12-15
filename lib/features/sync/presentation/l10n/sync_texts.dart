@@ -8,6 +8,7 @@ import '../../domain/entities/sync_failure.dart';
 import '../../domain/entities/sync_state.dart';
 import '../../domain/entities/sync_step.dart';
 import '../../domain/entities/sync_summary.dart';
+import '../widgets/code_transfer_widget.dart';
 import '../widgets/sync_changes_widget.dart';
 import '../widgets/sync_qr_widget.dart';
 import '../widgets/sync_summary_widget.dart';
@@ -19,6 +20,7 @@ extension SyncFailureText on SyncFailure {
     SyncFailure.emptyCode => t.sync.failure.emptyCode,
     SyncFailure.notACode => t.sync.failure.notACode,
     SyncFailure.notABackup => t.backup.failure.notABackup,
+    SyncFailure.tooBigForCodes => t.sync.failure.tooBigForCodes,
     SyncFailure.noNetwork => t.sync.failure.noNetwork,
     SyncFailure.host => t.sync.failure.host,
     SyncFailure.busy => t.sync.failure.busy,
@@ -162,6 +164,14 @@ extension SyncWidgetTexts on Translations {
     cancelLabel: common.cancel,
   );
 
+  /// The texts of the section about the transfer by changing QR codes.
+  CodeTransferTexts get codeTransfer => CodeTransferTexts(
+    titleText: sync.codes.title,
+    messageText: sync.codes.message,
+    sendLabel: sync.codes.send,
+    receiveLabel: sync.codes.receive,
+  );
+
   /// The texts of the review of the changes with the device [peerName].
   SyncChangesTexts syncChanges(String peerName) => SyncChangesTexts(
     titleText: sync.reviewTitle,
@@ -192,6 +202,9 @@ extension SyncWidgetTexts on Translations {
     detailOf: (SyncChange change) => change.detailInFile(this, fileName),
   );
 
+  /// The texts of the review of what another device showed as QR codes.
+  SyncChangesTexts get codeChanges => importChanges(sync.anotherDevice);
+
   /// What an import changed here, counted.
   String importResult(SyncSummary summary) => backup.importResult(
     list:
@@ -212,6 +225,13 @@ extension SyncWidgetTexts on Translations {
         _changes(summary.deletedThere, summary.updatedThere),
     doneLabel: sync.done,
   );
+
+  /// How to send by QR codes and how long showing everything once takes.
+  String codeSendHint(Duration roundTime) => sync.codes.sendHint(n: roundTime.inSeconds + 1);
+
+  /// How much of the codes is read.
+  String codeProgress(double fraction) =>
+      fraction == 0 ? sync.codes.receiveHint : sync.codes.progress(percent: (fraction * AppTheme.percent).floor());
 
   String _importLabel(int count) => backup.importChosen(n: count);
 

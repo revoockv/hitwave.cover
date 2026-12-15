@@ -10,14 +10,18 @@ import '../controllers/sync_page_controller.dart';
 import '../di/sync_getters.dart';
 import '../../domain/entities/sync_change.dart';
 import '../wrappers/sync_choice_wrapper.dart';
+import '../widgets/code_transfer_widget.dart';
 import '../widgets/sync_qr_widget.dart';
+import 'receive_codes_page.dart';
+import 'send_codes_page.dart';
 import '../widgets/sync_summary_widget.dart';
 import 'sync_scanner_page.dart';
 import '../../domain/entities/sync_failure.dart';
 import '../l10n/sync_texts.dart';
 
 /// Synchronises the songs, covers, practice and history with another device on the same Wi‑Fi:
-/// one device shows a QR code, the other scans it (or takes the code typed by hand).
+/// one device shows a QR code, the other scans it (or takes the code typed by hand). The web version cannot use the
+/// network that way; with it, and without Wi‑Fi, changing QR codes carry the data.
 final class SyncPage extends WatchingWidget {
   static const String _codeHint = 'hitwave-sync:…';
   static const double _iconSize = 64;
@@ -66,36 +70,44 @@ final class SyncPage extends WatchingWidget {
         children: <Widget>[
           Icon(Icons.sync, size: _iconSize, color: theme.colorScheme.primary),
           const SizedBox(height: AppTheme.spacingMedium),
-          Text(t.sync.intro, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
-          if (state case final FailedSyncState failed) ...<Widget>[
-            const SizedBox(height: AppTheme.spacingMedium),
-            Text(
-              failed.text(context.t),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+          if (isSyncSupportedUseCase()) ...<Widget>[
+            Text(t.sync.intro, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            if (state case final FailedSyncState failed) ...<Widget>[
+              const SizedBox(height: AppTheme.spacingMedium),
+              Text(
+                failed.text(context.t),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: AppTheme.spacingLarge),
+            FilledButton.icon(
+              onPressed: startSyncHostingUseCase.call,
+              icon: const Icon(Icons.qr_code_2),
+              label: Text(t.sync.showQr),
             ),
+            const SizedBox(height: AppTheme.spacingSmall),
+            OutlinedButton.icon(
+              onPressed: () => _scan(context),
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(t.sync.scanQr),
+            ),
+            const SizedBox(height: AppTheme.spacingLarge),
+            Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
+            const SizedBox(height: AppTheme.spacingSmall),
+            TextField(
+              controller: syncPageController.codeController,
+              decoration: const InputDecoration(hintText: _codeHint, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: AppTheme.spacingSmall),
+            OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
+            const SizedBox(height: AppTheme.spacingExtraLarge),
           ],
-          const SizedBox(height: AppTheme.spacingLarge),
-          FilledButton.icon(
-            onPressed: startSyncHostingUseCase.call,
-            icon: const Icon(Icons.qr_code_2),
-            label: Text(t.sync.showQr),
+          CodeTransferWidget(
+            texts: t.codeTransfer,
+            onSendPressed: () => _open(context, const SendCodesPage()),
+            onReceivePressed: () => _open(context, const ReceiveCodesPage()),
           ),
-          const SizedBox(height: AppTheme.spacingSmall),
-          OutlinedButton.icon(
-            onPressed: () => _scan(context),
-            icon: const Icon(Icons.qr_code_scanner),
-            label: Text(t.sync.scanQr),
-          ),
-          const SizedBox(height: AppTheme.spacingLarge),
-          Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
-          const SizedBox(height: AppTheme.spacingSmall),
-          TextField(
-            controller: syncPageController.codeController,
-            decoration: const InputDecoration(hintText: _codeHint, border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: AppTheme.spacingSmall),
-          OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
         ],
       ),
     };
@@ -132,6 +144,10 @@ final class SyncPage extends WatchingWidget {
   static void _onPopped(bool didPop, Object? result) {
     if (watchSyncStateUseCase().value is SyncingSyncState) return;
     stopSyncUseCase();
+  }
+
+  static void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext context) => page));
   }
 
   Future<void> _scan(BuildContext context) async {

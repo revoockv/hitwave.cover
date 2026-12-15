@@ -340,6 +340,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String applyChosen({required Object n}) => 'Синхронизовати означене (${n})';
 	@override late final _Translations$sync$badge$isv badge = _Translations$sync$badge$isv._(_root);
 	@override String get codeCopied => 'Код скопированы';
+	@override late final _Translations$sync$codes$isv codes = _Translations$sync$codes$isv._(_root);
 	@override String get connect => 'Подкључити се';
 	@override String get copyCode => 'Копировати код';
 	@override String coverTitle({required Object song, required Object date}) => 'Кавер «${song}» од ${date}';
@@ -580,6 +581,23 @@ class _Translations$sync$badge$isv extends Translations$sync$badge$en {
 	@override String get update => 'Измєнити';
 }
 
+// Path: sync.codes
+class _Translations$sync$codes$isv extends Translations$sync$codes$en {
+	_Translations$sync$codes$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get message => 'Једно устројство показује QR-коды, кторе се мєњајут, друго чита их камероју и даваје избрати, что взети. Тако идут пєсње, тренингы и хисторија; каверы прєносите прєз експорт и импорт.';
+	@override String get nothingNew => 'Все из другого устројства уж јест ту';
+	@override String progress({required Object percent}) => 'Прочитано ${percent}%. Држите камеру на кодах.';
+	@override String get receive => 'Читати коды';
+	@override String get receiveHint => 'На другом устројству отворите «Синхронизација» → «Показати коды» и наведите камеру, да был видны цєлы код.';
+	@override String get send => 'Показати коды';
+	@override String sendHint({required Object n}) => 'На другом устројству отворите «Синхронизација» → «Читати коды» и наведите камеру сјемо. Не затварајте страницу, доколє оно не каже, же все прочитано. Једен круг траје около ${n} с.';
+	@override String get title => 'С веб-версијеју или без Wi‑Fi';
+}
+
 // Path: sync.difference
 class _Translations$sync$difference$isv extends Translations$sync$difference$en {
 	_Translations$sync$difference$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
@@ -608,6 +626,7 @@ class _Translations$sync$failure$isv extends Translations$sync$failure$en {
 	@override String get notACode => 'То не јест код синхронизације Hitwave Cover';
 	@override String get nothingWaits => 'Нема синхронизације, ктора чека на рєшења';
 	@override String get peerStopped => 'Друго устројство зауставило синхронизацију';
+	@override String get tooBigForCodes => 'Даных јест много за QR-коды. Користајте експорт и импорт.';
 }
 
 // Path: sync.step
@@ -1072,6 +1091,14 @@ extension on TranslationsIsv {
 			'sync.badge.delete' => 'Одстранити',
 			'sync.badge.update' => 'Измєнити',
 			'sync.codeCopied' => 'Код скопированы',
+			'sync.codes.message' => 'Једно устројство показује QR-коды, кторе се мєњајут, друго чита их камероју и даваје избрати, что взети. Тако идут пєсње, тренингы и хисторија; каверы прєносите прєз експорт и импорт.',
+			'sync.codes.nothingNew' => 'Все из другого устројства уж јест ту',
+			'sync.codes.progress' => ({required Object percent}) => 'Прочитано ${percent}%. Држите камеру на кодах.',
+			'sync.codes.receive' => 'Читати коды',
+			'sync.codes.receiveHint' => 'На другом устројству отворите «Синхронизација» → «Показати коды» и наведите камеру, да был видны цєлы код.',
+			'sync.codes.send' => 'Показати коды',
+			'sync.codes.sendHint' => ({required Object n}) => 'На другом устројству отворите «Синхронизација» → «Читати коды» и наведите камеру сјемо. Не затварајте страницу, доколє оно не каже, же все прочитано. Једен круг траје около ${n} с.',
+			'sync.codes.title' => 'С веб-версијеју или без Wi‑Fi',
 			'sync.connect' => 'Подкључити се',
 			'sync.copyCode' => 'Копировати код',
 			'sync.coverTitle' => ({required Object song, required Object date}) => 'Кавер «${song}» од ${date}',
@@ -1094,6 +1121,7 @@ extension on TranslationsIsv {
 			'sync.failure.notACode' => 'То не јест код синхронизације Hitwave Cover',
 			'sync.failure.nothingWaits' => 'Нема синхронизације, ктора чека на рєшења',
 			'sync.failure.peerStopped' => 'Друго устројство зауставило синхронизацију',
+			'sync.failure.tooBigForCodes' => 'Даных јест много за QR-коды. Користајте експорт и импорт.',
 			'sync.goneSong' => 'пєсња, кторој уж нема',
 			'sync.intro' => 'Прєнесите пєсње, каверы, тренингы и хисторију међу устројствами. Прєд каждоју измєноју видите все измєны за оба устројства, додавања и одстрањења, и означајете те, кторе трєба внести.',
 			'sync.orPaste' => 'или вставите код из другого устројства',

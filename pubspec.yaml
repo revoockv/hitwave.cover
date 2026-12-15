@@ -61,12 +61,18 @@ dependencies:
   share_plus: ^13.3.1
   url_launcher: ^6.3.3
   qr_flutter: ^4.1.0
+  qr: ^3.0.2
   # QR scanner without Google services (F-Droid); camera_desktop is its camera on macOS, Windows and Linux.
   flutter_zxing: ^4.0.0
   camera_desktop: ^2.0.0
   glint_audio_pure: ^0.7.0
   slang: ^4.19.2
   slang_flutter: ^4.19.0
+
+dependency_overrides:
+  # 4.0.0 with the web camera reading frames without OffscreenCanvas (Safari before iOS 16.4); see third_party/README.md.
+  flutter_zxing:
+    path: third_party/flutter_zxing
 
 dev_dependencies:
   flutter_test:
