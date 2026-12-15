@@ -23,6 +23,8 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 - Sync works with the web version too, without any network: one device shows changing QR codes, the other reads them
   with its camera, and you tick what to take. This carries songs, practice and history; covers go by Export and Import.
   Reading the codes also works in the web version on iPhones before iOS 16.4.
+- In the lists of sync and import, a category's changes hide behind its heading: tap it to show or hide them. Long lists
+  start hidden; the heading still says how many are ticked.
 - A backup also holds the practice statistics and the history, so a file can move everything between any two devices,
   the web version included. Backups of the older versions still open.
 - The web version installs like an app and opens without a network. An update downloads in the background and starts

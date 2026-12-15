@@ -22,6 +22,12 @@ final class SyncChangesTexts {
   /// Label of the "all" checkbox of a group.
   final String allLabel;
 
+  /// What the button that shows the changes of a category says.
+  final String showListLabel;
+
+  /// What the button that hides the changes of a category says.
+  final String hideListLabel;
+
   /// Heading of a category.
   final String Function(SyncCategory category) categoryTitleOf;
 
@@ -47,6 +53,8 @@ final class SyncChangesTexts {
     required this.toHereTitle,
     required this.toThereTitle,
     required this.allLabel,
+    required this.showListLabel,
+    required this.hideListLabel,
     required this.categoryTitleOf,
     required this.applyLabel,
     required this.cancelLabel,
@@ -57,7 +65,8 @@ final class SyncChangesTexts {
 }
 
 /// The changes of a synchronisation, in two groups (to this device, to the other one) by category, each with a
-/// checkbox and a coloured badge (add, delete, change), and under the list the buttons that go on or cancel.
+/// checkbox and a coloured badge (add, delete, change), and under the list the buttons that go on or cancel. The changes
+/// of a category can be hidden behind its heading.
 /// Fills the height it is given.
 /// Knows nothing about use cases.
 final class SyncChangesWidget extends StatelessWidget {
@@ -67,6 +76,12 @@ final class SyncChangesWidget extends StatelessWidget {
   /// Ids of the ticked changes.
   final Set<String> chosen;
 
+  /// The sections whose changes are hidden.
+  final Set<String> closed;
+
+  /// The key of the section of a category in a direction.
+  final String Function(SyncDirection direction, SyncCategory category) sectionOf;
+
   /// The texts.
   final SyncChangesTexts texts;
 
@@ -75,6 +90,9 @@ final class SyncChangesWidget extends StatelessWidget {
 
   /// Called with the changes of a group and whether they are all ticked now.
   final void Function(List<SyncChange> changes, bool isChosen) onAllChosenChanged;
+
+  /// Called with a section by the button that shows or hides its changes.
+  final ValueChanged<String> onClosedToggled;
 
   /// Called by the button that makes the ticked changes.
   final VoidCallback onApplyPressed;
@@ -87,9 +105,12 @@ final class SyncChangesWidget extends StatelessWidget {
     super.key,
     required this.changes,
     required this.chosen,
+    required this.closed,
+    required this.sectionOf,
     required this.texts,
     required this.onChosenChanged,
     required this.onAllChosenChanged,
+    required this.onClosedToggled,
     required this.onApplyPressed,
     required this.onCancelPressed,
   });
@@ -121,9 +142,12 @@ final class SyncChangesWidget extends StatelessWidget {
                             icon: Icons.south,
                             changes: toHere,
                             chosen: chosen,
+                            closed: closed,
+                            sectionOf: _sectionOf(SyncDirection.toHere),
                             texts: texts,
                             onChosenChanged: onChosenChanged,
                             onAllChosenChanged: onAllChosenChanged,
+                            onClosedToggled: onClosedToggled,
                           ),
                         if (toThere.isNotEmpty)
                           SyncChangeGroupWidget(
@@ -131,9 +155,12 @@ final class SyncChangesWidget extends StatelessWidget {
                             icon: Icons.north,
                             changes: toThere,
                             chosen: chosen,
+                            closed: closed,
+                            sectionOf: _sectionOf(SyncDirection.toThere),
                             texts: texts,
                             onChosenChanged: onChosenChanged,
                             onAllChosenChanged: onAllChosenChanged,
+                            onClosedToggled: onClosedToggled,
                           ),
                       ],
                     ),
@@ -159,6 +186,9 @@ final class SyncChangesWidget extends StatelessWidget {
       ),
     );
   }
+
+  String Function(SyncCategory category) _sectionOf(SyncDirection direction) =>
+      (SyncCategory category) => sectionOf(direction, category);
 
   static bool _isToHere(SyncChange change) => change.direction == SyncDirection.toHere;
 

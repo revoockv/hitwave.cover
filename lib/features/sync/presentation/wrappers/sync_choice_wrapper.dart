@@ -36,12 +36,16 @@ final class SyncChoiceWrapper extends WatchingWidget {
       dispose: _disposeSyncChoiceController,
     );
     final Set<String> chosen = watch(syncChoiceController.chosenController).value;
+    final Set<String> closed = watch(syncChoiceController.closedController).value;
     return SyncChangesWidget(
       changes: changes,
       chosen: chosen,
+      closed: closed,
+      sectionOf: SyncChoiceController.sectionOf,
       texts: texts,
       onChosenChanged: syncChoiceController.setChosen,
       onAllChosenChanged: syncChoiceController.setAllChosen,
+      onClosedToggled: syncChoiceController.toggleClosed,
       onApplyPressed: () => onApplyPressed(syncChoiceController.chosenController.value),
       onCancelPressed: onCancelPressed,
     );

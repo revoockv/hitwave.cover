@@ -330,6 +330,7 @@
       "tooBigForCodes": "There is too much data for QR codes. Use Export and Import."
     },
     "goneSong": "a song that is gone",
+    "hideList": "Hide the list",
     "intro": "Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.",
     "orPaste": "or paste the code from another device",
     "peerStep": "{device}: {step}",
@@ -344,6 +345,7 @@
     "scanTitle": "Scan the QR code",
     "sent": "Added to the other device",
     "sessionsCount": "practice: {n}",
+    "showList": "Show the list",
     "showQr": "Show QR code",
     "songItem": "Song «{song}»",
     "songsCount": "songs: {n}",
