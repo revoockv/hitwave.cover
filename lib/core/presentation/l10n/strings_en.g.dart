@@ -409,9 +409,6 @@ class Translations$settings$en {
 	/// en: 'Language'
 	String get language => 'Language';
 
-	/// en: 'Recording'
-	String get recording => 'Recording';
-
 	/// en: 'Settings'
 	String get open => 'Settings';
 
@@ -427,8 +424,13 @@ class Translations$settings$en {
 	/// en: 'To learn more about the project or support it, visit its page'
 	String get projectHint => 'To learn more about the project or support it, visit its page';
 
+	/// en: 'Recording'
+	String get recording => 'Recording';
+
 	/// en: 'Could not save the settings'
 	String get saveFailed => 'Could not save the settings';
+
+	late final Translations$settings$storage$en storage = Translations$settings$storage$en.internal(_root);
 
 	/// en: 'Support'
 	String get support => 'Support';
@@ -1032,6 +1034,36 @@ class Translations$settings$colors$en {
 
 	/// en: 'Violet'
 	String get violet => 'Violet';
+}
+
+// Path: settings.storage
+class Translations$settings$storage$en {
+	Translations$settings$storage$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Storage'
+	String get title => 'Storage';
+
+	/// en: '${used} of ${quota} used'
+	String usedOf({required Object used, required Object quota}) => '\$${used} of \$${quota} used';
+
+	/// en: '${used} of about ${quota} used'
+	String usedOfAbout({required Object used, required Object quota}) => '\$${used} of about \$${quota} used';
+
+	/// en: '${value} MB'
+	String megabytes({required Object value}) => '\$${value} MB';
+
+	/// en: '${value} GB'
+	String gigabytes({required Object value}) => '\$${value} GB';
+
+	/// en: 'Almost full: export a backup and delete old covers, or new takes may not be saved'
+	String get nearlyFull => 'Almost full: export a backup and delete old covers, or new takes may not be saved';
+
+	/// en: 'The browser may delete this data when the device runs out of space, so keep a backup'
+	String get notKept => 'The browser may delete this data when the device runs out of space, so keep a backup';
 }
 
 // Path: settings.themes
@@ -1787,13 +1819,20 @@ extension on Translations {
 			'settings.colors.violet' => 'Violet',
 			'settings.data' => 'Data',
 			'settings.language' => 'Language',
-			'settings.recording' => 'Recording',
 			'settings.open' => 'Settings',
 			'settings.openMailFailed' => 'Could not open the mail app',
 			'settings.openProjectFailed' => 'Could not open the project page',
 			'settings.project' => 'Project on GitHub',
 			'settings.projectHint' => 'To learn more about the project or support it, visit its page',
+			'settings.recording' => 'Recording',
 			'settings.saveFailed' => 'Could not save the settings',
+			'settings.storage.title' => 'Storage',
+			'settings.storage.usedOf' => ({required Object used, required Object quota}) => '\$${used} of \$${quota} used',
+			'settings.storage.usedOfAbout' => ({required Object used, required Object quota}) => '\$${used} of about \$${quota} used',
+			'settings.storage.megabytes' => ({required Object value}) => '\$${value} MB',
+			'settings.storage.gigabytes' => ({required Object value}) => '\$${value} GB',
+			'settings.storage.nearlyFull' => 'Almost full: export a backup and delete old covers, or new takes may not be saved',
+			'settings.storage.notKept' => 'The browser may delete this data when the device runs out of space, so keep a backup',
 			'settings.support' => 'Support',
 			'settings.theme' => 'Theme',
 			'settings.themes.glassDark' => 'Dark glass',
