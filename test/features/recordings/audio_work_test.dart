@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitwave.cover/audio_work.dart';
+import 'package:hitwave.cover/core/data/data_sources/flac_decoder.dart';
+import 'package:hitwave.cover/core/data/data_sources/take_audio_codec.dart';
 import 'package:hitwave.cover/core/data/models/audio_job.dart';
 import 'package:hitwave.cover/core/data/models/audio_work_request_model.dart';
 import 'package:hitwave.cover/core/data/models/audio_work_result_model.dart';
@@ -42,16 +44,20 @@ Uint8List stereoTake({int seconds = 4}) {
 
 void main() {
   // What the audio worker of the web version does, without the worker around it.
-  test('a take becomes mono, is measured, enhanced and made an MP3', () {
+  test('a take becomes mono FLAC, is measured, enhanced to FLAC and made an MP3', () {
     final Uint8List take = stereoTake();
     void ignore(String _) {}
 
-    final Uint8List mono = runAudioWork(AudioWorkRequestModel(job: AudioJob.mono, wav: take), ignore).file!;
+    final Uint8List mono = runAudioWork(AudioWorkRequestModel(job: AudioJob.take, file: take), ignore).file!;
+    expect(TakeAudioCodec.isFlac(mono), isTrue);
+    // Smaller than the mono WAV would be (the test take is mostly noise, which FLAC cannot shrink much).
+    expect(mono.length, lessThan(take.length ~/ 2));
     expect(WavPcmModel.fromBytes(mono).channels, hasLength(1));
-    expect(runAudioWork(AudioWorkRequestModel(job: AudioJob.mono, wav: mono), ignore).file, isNull);
+    final Uint8List flac = runAudioWork(AudioWorkRequestModel(job: AudioJob.flac, file: take), ignore).file!;
+    expect(TakeAudioCodec.wavOf(flac), take);
 
     final RecordingAnalysisModel analysis = RecordingAnalysisModel.fromJsonText(
-      runAudioWork(AudioWorkRequestModel(job: AudioJob.analyze, wav: mono), ignore).report,
+      runAudioWork(AudioWorkRequestModel(job: AudioJob.analyze, file: mono), ignore).report,
     );
     expect(analysis.durationSeconds, closeTo(4, 0.01));
 
@@ -59,10 +65,10 @@ void main() {
     final AudioWorkResultModel enhanced = runAudioWork(
       AudioWorkRequestModel(
         job: AudioJob.enhance,
-        wav: mono,
+        file: mono,
         arguments: const EnhanceRequestModel(
-          inputPath: 'recordings/a_raw.wav',
-          outputPath: 'recordings/a_enhanced.wav',
+          inputPath: 'recordings/a_raw.flac',
+          outputPath: 'recordings/a_enhanced.flac',
           preset: 'studio',
           settings: <String, double>{'trim_silence': 1},
         ).toJsonText(),
@@ -71,13 +77,15 @@ void main() {
     );
     final EnhanceReportModel report = EnhanceReportModel.fromJsonText(enhanced.report);
     expect(steps, isNotEmpty);
-    expect(report.outputPath, 'recordings/a_enhanced.wav');
+    expect(report.outputPath, 'recordings/a_enhanced.flac');
+    expect(TakeAudioCodec.isFlac(enhanced.file!), isTrue);
+    expect(FlacDecoder.decode(enhanced.file!).bitsPerSample, 24);
     expect(report.settings['trim_silence'], 1);
     expect(report.keptFromSeconds, greaterThan(0));
     expect(WavPcmModel.fromBytes(enhanced.file!).channels, hasLength(2));
 
-    final Uint8List mp3 = runAudioWork(AudioWorkRequestModel(job: AudioJob.mp3, wav: enhanced.file!), ignore).file!;
+    final Uint8List mp3 = runAudioWork(AudioWorkRequestModel(job: AudioJob.mp3, file: enhanced.file!), ignore).file!;
     expect(mp3.first, 0xFF);
-    expect(mp3.length, lessThan(enhanced.file!.length ~/ 5));
+    expect(mp3.length, lessThan(enhanced.file!.length ~/ 2));
   });
 }

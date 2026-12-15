@@ -14,7 +14,7 @@ import 'vocal_enhance_work.dart';
 
 /// [VocalEnhanceDataSource] on the pure-Dart `revoockv_audio_enhance` package.
 ///
-/// Every request runs in its own background isolate, which reads the WAV file, processes it and
+/// Every request runs in its own background isolate, which reads the take (FLAC or WAV), processes it and
 /// writes the result itself, so the audio never crosses into the UI isolate. Settings use the
 /// engine's snake_case names (`noise_reduction_db`, `trim_silence`, …).
 final class PackageVocalEnhanceDataSource implements VocalEnhanceDataSource, DisposableResource {
@@ -112,7 +112,7 @@ final class PackageVocalEnhanceDataSource implements VocalEnhanceDataSource, Dis
     final File output = File(outputPath);
     output.parent.createSync(recursive: true);
     final File temporary = File('$outputPath$_temporarySuffix');
-    temporary.writeAsBytesSync(take.wav, flush: true);
+    temporary.writeAsBytesSync(take.file, flush: true);
     temporary.renameSync(output.path);
     return take.report;
   }

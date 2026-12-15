@@ -975,6 +975,9 @@ class Translations$recordings$failure$en {
 
 	/// en: 'Could not prepare the test clip'
 	String get enhanceSample => 'Could not prepare the test clip';
+
+	/// en: 'Could not write the take as WAV for the older version of the app'
+	String get writeWav => 'Could not write the take as WAV for the older version of the app';
 }
 
 // Path: settings.colors
@@ -1312,8 +1315,8 @@ class Translations$vocalEnhance$failure$en {
 	/// en: 'The silence at the start cannot be negative'
 	String get negativeLeadIn => 'The silence at the start cannot be negative';
 
-	/// en: 'The enhanced take must be a .wav file'
-	String get notWav => 'The enhanced take must be a .wav file';
+	/// en: 'The enhanced take must be a .flac or .wav file'
+	String get notWav => 'The enhanced take must be a .flac or .wav file';
 
 	/// en: 'The enhanced take must be a separate file'
 	String get samePath => 'The enhanced take must be a separate file';
@@ -1741,6 +1744,7 @@ extension on Translations {
 			'recordings.failure.showInFolder' => 'Could not open the folder',
 			'recordings.failure.start' => 'Could not start recording',
 			'recordings.failure.enhanceSample' => 'Could not prepare the test clip',
+			'recordings.failure.writeWav' => 'Could not write the take as WAV for the older version of the app',
 			'recordings.microphoneHint' => 'If headphones are plugged into the jack, the system may record from them. Choose the built-in microphone.',
 			'recordings.microphoneTitle' => 'Microphone',
 			'recordings.noCovers' => 'No covers yet. Open a song, tick “Record” and press “Start”.',
@@ -1960,7 +1964,7 @@ extension on Translations {
 			'vocalEnhance.failure.analyze' => 'Could not measure the take',
 			'vocalEnhance.failure.enhance' => 'Could not enhance the take',
 			'vocalEnhance.failure.negativeLeadIn' => 'The silence at the start cannot be negative',
-			'vocalEnhance.failure.notWav' => 'The enhanced take must be a .wav file',
+			'vocalEnhance.failure.notWav' => 'The enhanced take must be a .flac or .wav file',
 			'vocalEnhance.failure.samePath' => 'The enhanced take must be a separate file',
 			'vocalEnhance.failure.unavailable' => 'Sound enhancement is not available on this platform',
 			'vocalEnhance.failure.saveOptions' => 'Could not save the enhancement settings',

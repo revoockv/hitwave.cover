@@ -52,6 +52,8 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
   ([revoockv_audio_enhance](https://pub.dev/packages/revoockv_audio_enhance)): it removes rumble and steady noise,
   evens out the loudness and, optionally, trims the silence before and after the singing. The
   original and the enhanced take are both kept.
+- Takes are kept as **FLAC**: lossless, so not a single sample changes, at about half the size of WAV. The takes of
+  older versions are converted in the background, and a device with an older version still gets WAV.
 - **Your own sound**: Settings → Recording → **Vocal enhancement**. Pick a starting point (Natural, Studio,
   Loudness only, Classic), move the seven main sliders (noise reduction, clarity, brightness, boom, soft “s”,
   evenness, loudness) or any of the 37 values under **Advanced**, and listen to a test clip as it is and

@@ -7,7 +7,9 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/domain/entities/disposable_resource.dart';
 import '../../../../core/domain/entities/result.dart';
+import '../../../../core/data/data_sources/take_audio_codec.dart';
 import '../../../recordings/domain/entities/recording.dart';
+import '../../../recordings/domain/entities/recordings_failure.dart';
 import '../../../recordings/domain/repositories/recordings_repository.dart';
 import '../../../song/domain/entities/song.dart';
 import '../../../song/domain/entities/song_id_change.dart';
@@ -52,8 +54,6 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   static const String _countSeparator = '/';
   static const String _tempPrefix = 'hitwave_sync_';
   static const String _separator = '/';
-  static const String _rawSuffix = '_raw.wav';
-  static const String _enhancedSuffix = '_enhanced.wav';
   static const String _hostLog = 'SyncHost: ';
   static const String _clientLog = 'SyncWith: ';
   static const String _tombstoneLog = 'SyncTombstone: ';
@@ -78,7 +78,7 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   StreamSubscription<SongIdChange>? _songIdChanges;
   StreamSubscription<String>? _coverDeletions;
 
-  /// Folder of the files the other device uploaded to this host.
+  /// Folder of the files the other device uploaded to this host, and of the WAV copies made for it.
   Directory? _received;
 
   /// The exchange that waits for the user's choices.
@@ -240,18 +240,26 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   @override
   Future<String> snapshot() async => _merger.snapshot().toJsonText();
 
+  /// The take called [name]; a device with a version before 1.4 asks for WAV, so a FLAC take is written as WAV for it.
   @override
-  String? filePath(String name) {
+  Future<String?> filePath(String name) async {
     for (final Recording recording in _recordings.watchRecordings().value) {
-      if (name == '${recording.id}$_rawSuffix') return recording.rawPath;
-      if (name == '${recording.id}$_enhancedSuffix') return recording.enhancedPath;
+      final SyncRecordingModel model = SyncRecordingModel.fromEntity(recording);
+      for (final bool enhanced in <bool>[false, true]) {
+        final String? path = enhanced ? recording.enhancedPath : recording.rawPath;
+        if (path == null) continue;
+        if (name == (enhanced ? model.enhancedFile : model.rawFile)) return path;
+        if (name == SyncRecordingModel.fileName(recording.id, enhanced: enhanced, flac: false)) {
+          return _wavCopy(path, name, await _receivedFolder());
+        }
+      }
     }
     return null;
   }
 
   @override
   Future<void> receiveFile(String name, Stream<List<int>> data) async {
-    final Directory folder = _received ??= await Directory.systemTemp.createTemp(_tempPrefix);
+    final Directory folder = await _receivedFolder();
     final IOSink sink = _fileIn(folder, name).openWrite();
     try {
       await sink.addStream(data);
@@ -351,11 +359,13 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
           SyncStepModel(SyncStep.uploading, done: index + 1, total: toSend.length),
           index / toSend.length,
         );
-        final SyncRecordingModel model = SyncRecordingModel.fromEntity(toSend[index]);
-        await _client.upload(base: base, token: token, name: model.rawFile, from: File(toSend[index].rawPath));
+        // A host with a version before 1.4 reads only WAV.
+        final SyncRecordingModel found = SyncRecordingModel.fromEntity(toSend[index]);
+        final SyncRecordingModel model = remote.readsFlac ? found : found.asWav();
+        await _upload(base, token, model.rawFile, toSend[index].rawPath, folder);
         final String? enhanced = toSend[index].enhancedPath;
         if (model.hasEnhanced && enhanced != null) {
-          await _client.upload(base: base, token: token, name: model.enhancedFile, from: File(enhanced));
+          await _upload(base, token, model.enhancedFile, enhanced, folder);
         }
       }
 
@@ -364,7 +374,10 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
         await _client.sendSnapshot(
           base: base,
           token: token,
-          json: SyncEnvelopeModel(snapshot: local, plan: decisions.plan).toJsonText(),
+          json: SyncEnvelopeModel(
+            snapshot: remote.readsFlac ? local : local.withRecordings(local.recordings.map(_asWav).toList()),
+            plan: decisions.plan,
+          ).toJsonText(),
           receivedJson: received.toJsonText(),
         ),
       );
@@ -404,6 +417,38 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   void _report(Uri base, String token, SyncStepModel step, double? fraction) {
     _step(step, fraction);
     unawaited(_client.progress(base, token, step.encode()));
+  }
+
+  /// Uploads the take at [path] as [name]; a WAV name for a FLAC take sends a WAV copy made in [folder].
+  Future<void> _upload(Uri base, String token, String name, String path, Directory folder) async {
+    final bool asWav = !TakeAudioCodec.isFlacPath(name) && TakeAudioCodec.isFlacPath(path);
+    final String file = asWav ? await _wavCopy(path, name, folder) : path;
+    try {
+      await _client.upload(base: base, token: token, name: name, from: File(file));
+    } finally {
+      if (asWav) await _deleteFile(file);
+    }
+  }
+
+  /// A WAV copy called [name] in [folder] of the take at [path].
+  Future<String> _wavCopy(String path, String name, Directory folder) async {
+    final String wav = _fileIn(folder, name).path;
+    switch (await _recordings.writeWav(takePath: path, wavPath: wav)) {
+      case SuccessResult<void, RecordingsFailure>():
+        return wav;
+      case FailureResult<void, RecordingsFailure>(:final RecordingsFailure failure):
+        throw FileSystemException(failure.name, path);
+    }
+  }
+
+  Future<Directory> _receivedFolder() async => _received ??= await Directory.systemTemp.createTemp(_tempPrefix);
+
+  static Future<void> _deleteFile(String path) async {
+    try {
+      await File(path).delete();
+    } on FileSystemException {
+      // A temporary file the system cleans up anyway.
+    }
   }
 
   /// Downloads [name] into [folder], once more when the first transfer is cut.
@@ -461,6 +506,8 @@ final class SyncRepositoryImpl implements SyncRepository, SyncHostHandler, Dispo
   static String _recordingId(Recording recording) => recording.id;
 
   static String _syncRecordingId(SyncRecordingModel recording) => recording.id;
+
+  static SyncRecordingModel _asWav(SyncRecordingModel recording) => recording.asWav();
 }
 
 /// An exchange that waits for the user's choices.

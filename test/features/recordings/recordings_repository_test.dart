@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
@@ -9,7 +10,9 @@ import 'package:hitwave.cover/core/domain/entities/result.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_archive_data_source.dart';
 import 'package:hitwave.cover/features/recordings/data/data_sources/hive_recording_service.dart';
 import 'package:hitwave.cover/features/recordings/data/data_sources/mp3_encoder_service.dart';
-import 'package:hitwave.cover/features/recordings/data/data_sources/stereo_take_service.dart';
+import 'package:hitwave.cover/core/data/data_sources/flac_decoder.dart';
+import 'package:hitwave.cover/core/data/models/pcm_samples_model.dart';
+import 'package:hitwave.cover/features/recordings/data/data_sources/take_file_service.dart';
 import 'package:hitwave.cover/features/recordings/data/data_sources/recorder_data_source.dart';
 import 'package:hitwave.cover/features/recordings/data/models/recording_model.dart';
 import 'package:hitwave.cover/features/recordings/data/repositories/recordings_repository_impl.dart';
@@ -33,7 +36,17 @@ import 'package:hitwave.cover/features/recordings/domain/entities/enhance_failur
 import 'package:hitwave.cover/features/recordings/domain/entities/recordings_failure.dart';
 import 'package:hitwave.cover/features/vocal_enhance/domain/entities/enhance_setting.dart';
 
-/// A microphone that writes a few bytes when stopped.
+/// A WAV take of [length] samples, the same in [channels] channels (a mono microphone recorded in stereo).
+Uint8List takeWav({int length = 4800, int channels = 2, int bits = 16}) => PcmSamplesModel(
+  sampleRate: 48000,
+  bitsPerSample: bits,
+  channels: <Int32List>[
+    for (int c = 0; c < channels; c++)
+      Int32List.fromList(<int>[for (int i = 0; i < length; i++) (9000 * sin(i / 9)).round() << (bits - 16)]),
+  ],
+).toWav();
+
+/// A microphone that writes a short WAV take when stopped.
 final class FakeRecorder implements RecorderDataSource {
   bool allowed = true;
   String? path;
@@ -63,7 +76,7 @@ final class FakeRecorder implements RecorderDataSource {
   @override
   Future<String?> stop() async {
     final String? recorded = path;
-    if (recorded != null) await File(recorded).writeAsBytes(<int>[1, 2, 3]);
+    if (recorded != null) await File(recorded).writeAsBytes(takeWav());
     return recorded;
   }
 
@@ -151,10 +164,11 @@ final class FakeEngine implements VocalEnhanceRepository {
   }
 }
 
-/// A stereo check that crashes.
-final class CrashingStereo extends StereoTakeService {
+/// A conversion to FLAC that crashes.
+final class CrashingTakes extends TakeFileService {
   @override
-  Future<bool> collapseFakeStereo(String path) async => throw StateError('stereo check crashed');
+  Future<void> finishTake({required String recordedPath, required String flacPath}) async =>
+      throw StateError('conversion crashed');
 }
 
 /// An MP3 encoder that writes a marker file.
@@ -168,7 +182,7 @@ final class FakeMp3 extends Mp3EncoderService {
   void Function()? onMade;
 
   @override
-  Future<void> encode({required String wavPath, required String mp3Path}) async {
+  Future<void> encode({required String takePath, required String mp3Path}) async {
     await Future<void>.delayed(delay);
     onMade?.call();
     made.add(mp3Path);
@@ -212,7 +226,7 @@ void main() {
   late FakeRecorder recorder;
   late FakeEngine engine;
   late FakeMp3 mp3;
-  late StereoTakeService stereo;
+  late TakeFileService takes;
   late FakeSongs songs;
   late RecordingsRepositoryImpl repository;
 
@@ -221,7 +235,7 @@ void main() {
     recorder: recorder,
     engine: engine,
     mp3: mp3,
-    stereo: stereo,
+    takes: takes,
     songs: songs,
     logger: Logger(level: Level.off),
   ).init();
@@ -233,7 +247,7 @@ void main() {
     recorder = FakeRecorder();
     engine = FakeEngine();
     mp3 = FakeMp3();
-    stereo = StereoTakeService();
+    takes = TakeFileService();
     songs = FakeSongs();
     repository = await open();
   });
@@ -354,12 +368,94 @@ void main() {
     expect(repository.watchRecordings().value, hasLength(1));
   });
 
-  test('a crashing stereo check keeps the take, which can still be enhanced', () async {
-    stereo = CrashingStereo();
+  test('a take becomes mono FLAC right after recording; the WAV goes', () async {
+    final Recording take = await stop('song-1');
+    expect(take.rawPath, endsWith('_raw.wav'));
+    await settle();
+    final Recording kept = repository.watchRecordings().value.single;
+    expect(kept.rawPath, endsWith('${take.id}_raw.flac'));
+    expect(File(take.rawPath).existsSync(), isFalse);
+    final PcmSamplesModel samples = FlacDecoder.decode(File(kept.rawPath).readAsBytesSync());
+    expect(samples.channels.single, PcmSamplesModel.fromWav(takeWav(channels: 1)).channels.single);
+    expect(File(Mp3EncoderService.mp3PathOf(kept.rawPath)).existsSync(), isTrue);
+
+    await repository.enhanceAgain(recordingId: take.id, trimSilence: false);
+    await settle();
+    expect(repository.watchRecordings().value.single.enhancedPath, endsWith('${take.id}_enhanced.flac'));
+  });
+
+  test('the WAV takes of an older version become FLAC in the background, with the same samples', () async {
+    final Uint8List raw = takeWav(channels: 1);
+    final Uint8List enhanced = takeWav(bits: 24);
+    File(store.pathOf('old_raw.wav')).writeAsBytesSync(raw);
+    File(store.pathOf('old_enhanced.wav')).writeAsBytesSync(enhanced);
+    File(store.pathOf('old_raw.mp3')).writeAsBytesSync(<int>[0xFF]);
+    File(store.pathOf('old_enhanced.mp3')).writeAsBytesSync(<int>[0xFF]);
+    await store.put(
+      RecordingModel(
+        id: 'old',
+        songId: 'song-1',
+        recordedAt: DateTime(2026, 10, 1),
+        durationSeconds: 0.1,
+        rawFile: 'old_raw.wav',
+        enhancedFile: 'old_enhanced.wav',
+        keptFromSeconds: 0,
+        keptToSeconds: null,
+        status: RecordingStatus.enhanced,
+        enhanceFailure: null,
+        trimSilence: false,
+      ),
+    );
+
+    repository = await open();
+    expect(repository.watchRecordings().value.single.rawPath, endsWith('old_raw.wav'));
+    await settle();
+
+    final Recording converted = repository.watchRecordings().value.single;
+    expect(converted.rawPath, store.pathOf('old_raw.flac'));
+    expect(converted.enhancedPath, store.pathOf('old_enhanced.flac'));
+    expect(FlacDecoder.decode(File(converted.rawPath).readAsBytesSync()).toWav(), raw);
+    expect(FlacDecoder.decode(File(converted.enhancedPath!).readAsBytesSync()).toWav(), enhanced);
+    expect(File(store.pathOf('old_raw.wav')).existsSync(), isFalse);
+    expect(File(store.pathOf('old_enhanced.wav')).existsSync(), isFalse);
+    expect(mp3.made, isEmpty, reason: 'the MP3s stay, under the same names');
+
+    // A take that FLAC cannot keep exactly stays WAV and keeps working.
+    File(store.pathOf('float_raw.wav')).writeAsBytesSync(takeWav()..[20] = 3);
+    await store.put(
+      RecordingModel.fromMap(<String, dynamic>{
+        ...RecordingModel.fromEntity(converted, trimSilence: false).toMap(),
+        'id': 'float',
+        'rawFile': 'float_raw.wav',
+        'enhancedFile': null,
+        'status': RecordingStatus.recorded.name,
+      }),
+    );
+    repository = await open();
+    await settle();
+    expect(
+      repository.watchRecordings().value.firstWhere((Recording r) => r.id == 'float').rawPath,
+      endsWith('float_raw.wav'),
+    );
+  });
+
+  test('a take is written as WAV for a device with an older version', () async {
+    final Recording take = await stop('song-1');
+    await settle();
+    final String flac = repository.watchRecordings().value.single.rawPath;
+    final String wav = '${directory.path}/${take.id}_raw.wav';
+    expect((await repository.writeWav(takePath: flac, wavPath: wav)).isSuccess, isTrue);
+    expect(File(wav).readAsBytesSync(), PcmSamplesModel.fromWav(takeWav(channels: 1)).toWav());
+    expect((await repository.writeWav(takePath: '${directory.path}/none.flac', wavPath: wav)).isFailure, isTrue);
+  });
+
+  test('a crashing conversion to FLAC keeps the WAV take, which can still be enhanced', () async {
+    takes = CrashingTakes();
     repository = await open();
     final Recording take = await stop('song-1');
     await settle();
     expect(repository.watchRecordings().value.single.status, RecordingStatus.recorded);
+    expect(repository.watchRecordings().value.single.rawPath, endsWith('_raw.wav'));
     await repository.enhanceAgain(recordingId: take.id, trimSilence: false);
     await settle();
     expect(repository.watchRecordings().value.single.status, RecordingStatus.enhanced);
@@ -481,6 +577,26 @@ void main() {
     expect(recording.status, RecordingStatus.enhanced);
     expect(File(recording.enhancedPath!).readAsBytesSync(), <int>[2]);
     expect(raw.existsSync(), isFalse);
+    // A WAV take keeps its format until it becomes FLAC; these bytes cannot, so they stay WAV.
+    expect(recording.rawPath, endsWith('_raw.wav'));
+
+    final File flac = File('${directory.path}/in_raw.flac')..writeAsBytesSync(<int>[3]);
+    await repository.importRecordings(<ImportedRecording>[
+      ImportedRecording(
+        id: 'from-flac',
+        songId: 'song-9',
+        recordedAt: DateTime(2026, 11, 13),
+        durationSeconds: 30,
+        rawFilePath: flac.path,
+        enhancedFilePath: null,
+        keptFromSeconds: 0,
+        keptToSeconds: null,
+      ),
+    ]);
+    expect(
+      repository.watchRecordings().value.firstWhere((Recording r) => r.id == 'from-flac').rawPath,
+      store.pathOf('from-flac_raw.flac'),
+    );
   });
 
   test('a ZIP backup keeps its JSON and the recording files', () async {

@@ -499,6 +499,7 @@ class _Translations$recordings$failure$isv extends Translations$recordings$failu
 	@override String get showInFolder => 'Не удало се отворити папку';
 	@override String get start => 'Не удало се начети запис';
 	@override String get enhanceSample => 'Не удало се приправити приклад';
+	@override String get writeWav => 'Не удало се записати запис као WAV за старшу версију апликације';
 }
 
 // Path: settings.colors
@@ -683,7 +684,7 @@ class _Translations$vocalEnhance$failure$isv extends Translations$vocalEnhance$f
 	@override String get analyze => 'Не удало се измєрити запис';
 	@override String get enhance => 'Не удало се улєпшити запис';
 	@override String get negativeLeadIn => 'Тишина на почетку не може быти негативна';
-	@override String get notWav => 'Улєпшены запис мора быти фајлом .wav';
+	@override String get notWav => 'Улєпшены запис мора быти фајлом .flac или .wav';
 	@override String get samePath => 'Улєпшены запис мора быти оддєлным фајлом';
 	@override String get unavailable => 'Улєпшење звука не јест доступно на тој платформє';
 	@override String get saveOptions => 'Не удало се схранити наставјења улєпшења';
@@ -961,6 +962,7 @@ extension on TranslationsIsv {
 			'recordings.failure.showInFolder' => 'Не удало се отворити папку',
 			'recordings.failure.start' => 'Не удало се начети запис',
 			'recordings.failure.enhanceSample' => 'Не удало се приправити приклад',
+			'recordings.failure.writeWav' => 'Не удало се записати запис као WAV за старшу версију апликације',
 			'recordings.microphoneHint' => 'Ако слушалкы сут подкључене к гнєздку, система може записывати из њих. Изберите внутрны микрофон.',
 			'recordings.microphoneTitle' => 'Микрофон',
 			'recordings.noCovers' => 'Јешче нема каверов. Отворите пєсњу, означите «Запис» и притискните «Старт».',
@@ -1180,7 +1182,7 @@ extension on TranslationsIsv {
 			'vocalEnhance.failure.analyze' => 'Не удало се измєрити запис',
 			'vocalEnhance.failure.enhance' => 'Не удало се улєпшити запис',
 			'vocalEnhance.failure.negativeLeadIn' => 'Тишина на почетку не може быти негативна',
-			'vocalEnhance.failure.notWav' => 'Улєпшены запис мора быти фајлом .wav',
+			'vocalEnhance.failure.notWav' => 'Улєпшены запис мора быти фајлом .flac или .wav',
 			'vocalEnhance.failure.samePath' => 'Улєпшены запис мора быти оддєлным фајлом',
 			'vocalEnhance.failure.unavailable' => 'Улєпшење звука не јест доступно на тој платформє',
 			'vocalEnhance.failure.saveOptions' => 'Не удало се схранити наставјења улєпшења',

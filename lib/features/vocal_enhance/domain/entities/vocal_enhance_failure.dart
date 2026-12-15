@@ -12,7 +12,7 @@ enum VocalEnhanceFailure {
   /// The enhanced take would overwrite the original one.
   samePath,
 
-  /// The enhanced take is not a `.wav` file.
+  /// The enhanced take is neither a `.flac` nor a `.wav` file.
   notWav,
 
   /// The lead-in before the singing is negative.

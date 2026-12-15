@@ -13,7 +13,7 @@ final class RecordRecorderDataSource implements RecorderDataSource {
   static const int _sampleRate = 48000;
 
   /// Stereo where the microphone has it; a mono microphone gives two equal channels, which
-  /// StereoTakeService turns back into mono.
+  /// TakeFileService turns back into mono when it makes the FLAC file.
   static const int _channels = 2;
   static const double _silenceDb = -60;
 

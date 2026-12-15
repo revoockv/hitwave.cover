@@ -25,6 +25,10 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
   Reading the codes also works in the web version on iPhones before iOS 16.4.
 - In the lists of sync and import, a category's changes hide behind its heading: tap it to show or hide them. Long lists
   start hidden; the heading still says how many are ticked.
+- Takes are kept as FLAC instead of WAV: lossless, so the sound is exactly the same, and about half the size, which
+  makes backups, sync and the storage of the web version lighter. Your older takes are converted in the background,
+  each checked sample by sample before its WAV is deleted. Sync with a device that has an older version of the app
+  still works: it gets WAV.
 - A backup also holds the practice statistics and the history, so a file can move everything between any two devices,
   the web version included. Backups of the older versions still open.
 - The web version installs like an app and opens without a network. An update downloads in the background and starts

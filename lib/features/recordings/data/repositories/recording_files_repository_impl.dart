@@ -14,8 +14,8 @@ import '../../domain/entities/recordings_failure.dart';
 
 /// [RecordingFilesRepository] on the system share sheet, the file manager and an MP3 encoder.
 ///
-/// A cover is shared as MP3 (the library keeps WAV): the recordings repository makes the MP3s
-/// beside the WAVs right after the enhancement; one still missing is made on sharing.
+/// A cover is shared as MP3 (the library keeps FLAC): the recordings repository makes the MP3s
+/// beside the takes right after the enhancement; one still missing is made on sharing.
 final class RecordingFilesRepositoryImpl implements RecordingFilesRepository {
   static const String _shareLog = 'ShareRecording: failure — ';
   static const String _folderLog = 'ShowRecordingInFolder: failure — ';
@@ -65,12 +65,12 @@ final class RecordingFilesRepositoryImpl implements RecordingFilesRepository {
     }
   }
 
-  /// The MP3 kept beside the WAV at [wavPath]; made now (and kept) when it is not there yet.
-  Future<String> _mp3Of(Recording recording, String wavPath) async {
-    final String mp3 = Mp3EncoderService.mp3PathOf(wavPath);
+  /// The MP3 kept beside the take at [takePath]; made now (and kept) when it is not there yet.
+  Future<String> _mp3Of(Recording recording, String takePath) async {
+    final String mp3 = Mp3EncoderService.mp3PathOf(takePath);
     if (await _files.exists(mp3)) return mp3;
     final Stopwatch stopwatch = Stopwatch()..start();
-    await _encoder.encode(wavPath: wavPath, mp3Path: mp3);
+    await _encoder.encode(takePath: takePath, mp3Path: mp3);
     _logger.i('$_encodeLog$_successLog${recording.id} ${stopwatch.elapsedMilliseconds}$_millisecondsLog');
     return mp3;
   }
