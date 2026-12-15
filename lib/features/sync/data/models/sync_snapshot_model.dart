@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../../core/data/data_sources/take_audio_codec.dart';
 import '../../../history/domain/entities/usage_history.dart';
 import '../../../practice/domain/entities/practice_session.dart';
 import '../../../recordings/domain/entities/recording.dart';
@@ -10,6 +11,9 @@ import '../../../song/domain/entities/song.dart';
 import 'sync_song_key_model.dart';
 
 /// A recording as another device describes it; its files are fetched separately.
+///
+/// The names of its files tell their format: FLAC, or WAV from a version before 1.4 (which names them WAV whatever
+/// they are, so a device with such a version gets WAV).
 final class SyncRecordingModel {
   static const String _idField = 'id';
   static const String _songIdField = 'songId';
@@ -26,8 +30,8 @@ final class SyncRecordingModel {
 
   /// Folder of the files of the recordings in a backup archive.
   static const String archiveFolder = 'recordings';
-  static const String _rawSuffix = '_raw.wav';
-  static const String _enhancedSuffix = '_enhanced.wav';
+  static const String _rawSuffix = '_raw';
+  static const String _enhancedSuffix = '_enhanced';
 
   /// Id of the recording (the same on every device).
   final String id;
@@ -50,6 +54,12 @@ final class SyncRecordingModel {
   /// Whether there is an enhanced file.
   final bool hasEnhanced;
 
+  /// Whether the raw file is FLAC (else WAV).
+  final bool rawIsFlac;
+
+  /// Whether the enhanced file is FLAC (else WAV).
+  final bool enhancedIsFlac;
+
   /// Creates a [SyncRecordingModel].
   const SyncRecordingModel({
     required this.id,
@@ -59,6 +69,8 @@ final class SyncRecordingModel {
     required this.keptFromSeconds,
     required this.keptToSeconds,
     required this.hasEnhanced,
+    this.rawIsFlac = false,
+    this.enhancedIsFlac = false,
   });
 
   /// The model of [recording].
@@ -70,6 +82,8 @@ final class SyncRecordingModel {
     keptFromSeconds: recording.keptFromSeconds,
     keptToSeconds: recording.keptToSeconds,
     hasEnhanced: recording.status == RecordingStatus.enhanced && recording.enhancedPath != null,
+    rawIsFlac: TakeAudioCodec.isFlacPath(recording.rawPath),
+    enhancedIsFlac: TakeAudioCodec.isFlacPath(recording.enhancedPath ?? ''),
   );
 
   /// Reads the JSON of another device or of a backup. The id becomes a part of file names, so an id that could lead out
@@ -82,6 +96,8 @@ final class SyncRecordingModel {
     keptFromSeconds: (json[_keptFromField] as num?)?.toDouble() ?? 0,
     keptToSeconds: (json[_keptToField] as num?)?.toDouble(),
     hasEnhanced: json[_hasEnhancedField] as bool? ?? json[_enhancedFileField] != null,
+    rawIsFlac: TakeAudioCodec.isFlacPath(json[_rawFileField] as String? ?? ''),
+    enhancedIsFlac: TakeAudioCodec.isFlacPath(json[_enhancedFileField] as String? ?? ''),
   );
 
   /// The JSON to send.
@@ -106,12 +122,27 @@ final class SyncRecordingModel {
     keptFromSeconds: keptFromSeconds,
     keptToSeconds: keptToSeconds,
     hasEnhanced: hasEnhanced,
+    rawIsFlac: rawIsFlac,
+    enhancedIsFlac: enhancedIsFlac,
+  );
+
+  /// This recording with WAV files, as a device with a version before 1.4 gets it.
+  SyncRecordingModel asWav() => SyncRecordingModel(
+    id: id,
+    songId: songId,
+    recordedAt: recordedAt,
+    durationSeconds: durationSeconds,
+    keptFromSeconds: keptFromSeconds,
+    keptToSeconds: keptToSeconds,
+    hasEnhanced: hasEnhanced,
   );
 
   static String _idOf(Map<String, dynamic> json) {
     final String id =
         json[_idField] as String? ??
-        (json[_rawFileField] as String).replaceFirst(archiveName(''), '').replaceFirst(_rawSuffix, '');
+        TakeAudioCodec.withoutExtension(
+          json[_rawFileField] as String,
+        ).replaceFirst(archiveName(''), '').replaceFirst(_rawSuffix, '');
     if (!_safeId.hasMatch(id)) throw const FormatException(_unsafeIdError);
     return id;
   }
@@ -120,13 +151,14 @@ final class SyncRecordingModel {
   static String archiveName(String name) => '$archiveFolder$_separator$name';
 
   /// Name of the raw file in transfers.
-  String get rawFile => fileName(id, enhanced: false);
+  String get rawFile => fileName(id, enhanced: false, flac: rawIsFlac);
 
   /// Name of the enhanced file in transfers.
-  String get enhancedFile => fileName(id, enhanced: true);
+  String get enhancedFile => fileName(id, enhanced: true, flac: enhancedIsFlac);
 
-  /// Name of a file of the recording [id] in transfers.
-  static String fileName(String id, {required bool enhanced}) => '$id${enhanced ? _enhancedSuffix : _rawSuffix}';
+  /// Name of a file of the recording [id] in transfers: FLAC, or WAV when not [flac].
+  static String fileName(String id, {required bool enhanced, required bool flac}) =>
+      '$id${enhanced ? _enhancedSuffix : _rawSuffix}${flac ? TakeAudioCodec.flacExtension : TakeAudioCodec.wavExtension}';
 }
 
 /// Everything one device sends to the other: songs, recordings (without files), practice
@@ -155,7 +187,8 @@ final class SyncSnapshotModel {
   static const String _newSongId = '';
   static const String _versionField = 'version';
   static const String _exportedAtField = 'exportedAt';
-  static const String _version = '1.2';
+  static const String _version = '1.3';
+  static const String _flacField = 'flac';
   static const String _indent = '  ';
   static const String _notABackupError = 'Not a backup of the app';
 
@@ -180,6 +213,9 @@ final class SyncSnapshotModel {
   /// Ids of the practice sessions deleted on the device; empty from a device with an older version of the app.
   final Set<String> deletedSessions;
 
+  /// Whether the device reads takes as FLAC; `false` from a version before 1.4, which gets them as WAV.
+  final bool readsFlac;
+
   /// Creates a [SyncSnapshotModel].
   const SyncSnapshotModel({
     required this.songs,
@@ -189,6 +225,7 @@ final class SyncSnapshotModel {
     required this.deletedSongs,
     required this.deletedCovers,
     this.deletedSessions = const <String>{},
+    this.readsFlac = true,
   });
 
   /// Reads the JSON text of another device.
@@ -236,6 +273,7 @@ final class SyncSnapshotModel {
         entry.key: DateTime.tryParse(entry.value as String? ?? '')?.toLocal(),
     },
     deletedSessions: (json[_deletedSessionsField] as List<dynamic>? ?? const <dynamic>[]).cast<String>().toSet(),
+    readsFlac: json[_flacField] == true,
   );
 
   /// The JSON text to send.
@@ -255,6 +293,7 @@ final class SyncSnapshotModel {
     deletedSongs: deletedSongs,
     deletedCovers: deletedCovers,
     deletedSessions: deletedSessions,
+    readsFlac: readsFlac,
   );
 
   /// The JSON to send.
@@ -278,6 +317,7 @@ final class SyncSnapshotModel {
         entry.key: entry.value?.toUtc().toIso8601String(),
     },
     _deletedSessionsField: deletedSessions.toList(),
+    _flacField: readsFlac,
   };
 
   /// The JSON of [song].

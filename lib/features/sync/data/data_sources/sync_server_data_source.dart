@@ -16,8 +16,8 @@ abstract interface class SyncHostHandler {
   /// The snapshot of this device as JSON text.
   Future<String> snapshot();
 
-  /// Path of the file called [name] (a recording file), or `null` when there is none.
-  String? filePath(String name);
+  /// Path of the file called [name] (a recording file, FLAC or WAV), or `null` when there is none.
+  Future<String?> filePath(String name);
 
   /// Stores the file called [name] that the other device sends.
   Future<void> receiveFile(String name, Stream<List<int>> data);
@@ -62,7 +62,7 @@ final class SyncServerDataSource {
   static const String _post = 'POST';
   static const String _ok = 'ok';
   static const List<String> _privatePrefixes = <String>['192.168.', '10.', '172.'];
-  static final RegExp _fileName = RegExp(r'^[A-Za-z0-9-]+_(raw|enhanced)\.wav$');
+  static final RegExp _fileName = RegExp(r'^[A-Za-z0-9-]+_(raw|enhanced)\.(wav|flac)$');
 
   /// Whether the loopback address is offered too (tests on one machine).
   final bool includeLoopback;
@@ -136,7 +136,7 @@ final class SyncServerDataSource {
       } else if (path.startsWith(filesPath) && _fileName.hasMatch(path.substring(filesPath.length))) {
         final String name = path.substring(filesPath.length);
         if (method == _get) {
-          await _sendFile(response, handler.filePath(name));
+          await _sendFile(response, await handler.filePath(name));
           return;
         } else if (method == _put) {
           await handler.receiveFile(name, request);

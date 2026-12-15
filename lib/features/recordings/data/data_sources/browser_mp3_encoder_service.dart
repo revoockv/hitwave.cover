@@ -16,9 +16,9 @@ final class BrowserMp3EncoderService implements Mp3EncoderService {
   BrowserMp3EncoderService({required this._files, required this._worker});
 
   @override
-  Future<void> encode({required String wavPath, required String mp3Path}) async {
-    final Uint8List wav = await _files.read(wavPath);
-    final AudioWorkResultModel result = await _worker.run(AudioWorkRequestModel(job: AudioJob.mp3, wav: wav));
+  Future<void> encode({required String takePath, required String mp3Path}) async {
+    final Uint8List take = await _files.read(takePath);
+    final AudioWorkResultModel result = await _worker.run(AudioWorkRequestModel(job: AudioJob.mp3, file: take));
     await _files.write(mp3Path, result.file!);
   }
 }

@@ -40,11 +40,11 @@ final class AudioWorkerDataSource implements DisposableResource {
       <String, Object>{
         AudioWorkerMessage.id: id,
         AudioWorkerMessage.job: request.job.name,
-        AudioWorkerMessage.bytes: request.wav,
+        AudioWorkerMessage.bytes: request.file,
         AudioWorkerMessage.text: request.arguments,
       },
       // Handed over, not copied: a take has tens of megabytes.
-      <Object>[request.wav.buffer],
+      <Object>[request.file.buffer],
     );
     return pending.result.future;
   }

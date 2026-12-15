@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:revoockv_audio_enhance/revoockv_audio_enhance.dart' as audio;
 
+import '../../../../core/data/data_sources/take_audio_codec.dart';
 import '../models/enhance_progress_model.dart';
 import '../models/enhance_report_model.dart';
 import '../models/enhanced_take_model.dart';
@@ -21,13 +22,14 @@ abstract final class VocalEnhanceWork {
   /// Every setting of the engine's [preset] by its engine name.
   static Map<String, double> presetValues(String preset) => _settingsMap(_presetOf(preset));
 
-  /// Measures the WAV file [wav]; [path] names it in errors.
-  static RecordingAnalysisModel analyze(Uint8List wav, {required String path}) =>
-      _analysisModel(audio.VocalEnhancer().analyze(_decode(wav, path)));
+  /// Measures the take [file] (FLAC or WAV); [path] names it in errors.
+  static RecordingAnalysisModel analyze(Uint8List file, {required String path}) =>
+      _analysisModel(audio.VocalEnhancer().analyze(_decode(file, path)));
 
-  /// Enhances the WAV file [wav] with the engine's [preset] name and [settings]; the paths only go into the report.
+  /// Enhances the take [file] (FLAC or WAV) with the engine's [preset] name and [settings]. The enhanced take is
+  /// 24-bit FLAC when [outputPath] ends with `.flac`, else 24-bit WAV; the paths only go into the report.
   static EnhancedTakeModel enhance(
-    Uint8List wav, {
+    Uint8List file, {
     required String inputPath,
     required String outputPath,
     required String preset,
@@ -36,10 +38,11 @@ abstract final class VocalEnhanceWork {
   }) {
     final Stopwatch watch = Stopwatch()..start();
     final audio.EnhanceSettings applied = _settingsOf(preset, settings);
-    final audio.PcmAudio take = _decode(wav, inputPath);
+    final audio.PcmAudio take = _decode(file, inputPath);
     final audio.EnhanceResult result = audio.VocalEnhancer().enhance(take, settings: applied, onProgress: onProgress);
+    final Uint8List wav = audio.WavCodec.encode24(result.audio);
     return EnhancedTakeModel(
-      wav: audio.WavCodec.encode24(result.audio),
+      file: TakeAudioCodec.isFlacPath(outputPath) ? TakeAudioCodec.flacOf(wav) : wav,
       report: EnhanceReportModel(
         inputPath: inputPath,
         outputPath: outputPath,
@@ -61,10 +64,12 @@ abstract final class VocalEnhanceWork {
     fraction: progress.fraction,
   );
 
-  static audio.PcmAudio _decode(Uint8List wav, String path) {
+  static audio.PcmAudio _decode(Uint8List file, String path) {
     try {
-      return audio.WavCodec.decode(wav);
+      return audio.WavCodec.decode(TakeAudioCodec.wavOf(file));
     } on audio.WavFormatException catch (e) {
+      throw VocalEnhanceEngineException('$path$_separator${e.message}');
+    } on FormatException catch (e) {
       throw VocalEnhanceEngineException('$path$_separator${e.message}');
     }
   }

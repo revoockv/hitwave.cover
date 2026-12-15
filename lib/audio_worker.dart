@@ -24,7 +24,7 @@ void _onRequest(web.DedicatedWorkerGlobalScope scope, JSObject message) {
     final AudioWorkResultModel result = runAudioWork(
       AudioWorkRequestModel(
         job: AudioJob.values.byName((message[AudioWorkerMessage.job]! as JSString).toDart),
-        wav: (message[AudioWorkerMessage.bytes]! as JSUint8Array).toDart,
+        file: (message[AudioWorkerMessage.bytes]! as JSUint8Array).toDart,
         arguments: (message[AudioWorkerMessage.text]! as JSString).toDart,
       ),
       (String progress) => scope.postMessage(_message(AudioWorkerMessage.progress, id: id, text: progress)),

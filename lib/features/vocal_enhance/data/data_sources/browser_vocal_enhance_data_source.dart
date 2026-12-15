@@ -26,7 +26,7 @@ final class BrowserVocalEnhanceDataSource implements VocalEnhanceDataSource {
   @override
   Future<RecordingAnalysisModel> analyze(String inputPath) => _engine(() async {
     final AudioWorkResultModel result = await _worker.run(
-      AudioWorkRequestModel(job: AudioJob.analyze, wav: await _files.read(inputPath)),
+      AudioWorkRequestModel(job: AudioJob.analyze, file: await _files.read(inputPath)),
     );
     return RecordingAnalysisModel.fromJsonText(result.report);
   });
@@ -47,7 +47,7 @@ final class BrowserVocalEnhanceDataSource implements VocalEnhanceDataSource {
       settings: settings,
     );
     final AudioWorkResultModel result = await _worker.run(
-      AudioWorkRequestModel(job: AudioJob.enhance, wav: take, arguments: request.toJsonText()),
+      AudioWorkRequestModel(job: AudioJob.enhance, file: take, arguments: request.toJsonText()),
       onProgress: (String progress) => onProgress(EnhanceProgressModel.fromJsonText(progress)),
     );
     await _files.write(outputPath, result.file!);

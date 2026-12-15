@@ -6,6 +6,7 @@ import 'package:universal_html/html.dart' as html;
 
 import 'app_files_data_source.dart';
 import 'local_storage_service.dart';
+import 'take_audio_codec.dart';
 
 /// [AppFilesDataSource] in the storage of the browser (IndexedDB, through a lazy Hive box): a browser gives a page no
 /// folder. The paths are only names there; a file is in memory only while it is read or written.
@@ -13,7 +14,8 @@ final class BrowserFilesDataSource implements AppFilesDataSource {
   static const String _boxName = 'files';
   static const String _separator = '/';
   static const String _bufferResponse = 'arraybuffer';
-  static const String _audioType = 'audio/wav';
+  static const String _wavType = 'audio/wav';
+  static const String _flacType = 'audio/flac';
   static const String _missingError = 'No such file: ';
 
   final LocalStorageService _storage;
@@ -77,7 +79,8 @@ final class BrowserFilesDataSource implements AppFilesDataSource {
 
   @override
   Future<Uri> playableUri(String path) async {
-    final html.Blob blob = html.Blob(<Object>[await read(path)], _audioType);
+    final String type = TakeAudioCodec.isFlacPath(path) ? _flacType : _wavType;
+    final html.Blob blob = html.Blob(<Object>[await read(path)], type);
     final String? last = _playing;
     if (last != null) html.Url.revokeObjectUrl(last);
     final String url = _playing = html.Url.createObjectUrlFromBlob(blob);

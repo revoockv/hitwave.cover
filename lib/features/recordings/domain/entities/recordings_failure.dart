@@ -44,4 +44,7 @@ enum RecordingsFailure {
 
   /// The test clip of the enhancement settings could not be prepared.
   enhanceSample,
+
+  /// A take could not be written as WAV for a device with an older version of the app.
+  writeWav,
 }

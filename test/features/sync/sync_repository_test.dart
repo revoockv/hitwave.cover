@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:hitwave.cover/features/song/domain/entities/song.dart';
 import 'package:hitwave.cover/features/sync/data/data_sources/hive_sync_tombstone_service.dart';
 import 'package:hitwave.cover/features/sync/data/data_sources/sync_client_data_source.dart';
 import 'package:hitwave.cover/features/sync/data/data_sources/sync_server_data_source.dart';
+import 'package:hitwave.cover/features/sync/data/models/sync_offer_model.dart';
 import 'package:hitwave.cover/features/sync/data/repositories/sync_repository_impl.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_change.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_state.dart';
@@ -91,6 +93,52 @@ Future<void> until(bool Function() condition) async {
   for (int i = 0; i < 100 && !condition(); i++) {
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
+}
+
+/// A host with a version before 1.4, made of a new one: its snapshot says nothing of FLAC and names the takes WAV, and
+/// it notes the names of the files it gets and the snapshot it is sent.
+final class OldHost implements SyncHostHandler {
+  final SyncRepositoryImpl inner;
+  final List<String> received = <String>[];
+  String? sentJson;
+
+  OldHost(this.inner);
+
+  @override
+  Future<String> snapshot() async {
+    final Map<String, dynamic> json = jsonDecode(await inner.snapshot()) as Map<String, dynamic>..remove('flac');
+    for (final dynamic recording in json['recordings'] as List<dynamic>) {
+      final Map<String, dynamic> map = recording as Map<String, dynamic>;
+      for (final String field in <String>['rawFile', 'enhancedFile']) {
+        map[field] = (map[field] as String?)?.replaceFirst('.flac', '.wav');
+      }
+    }
+    return jsonEncode(json);
+  }
+
+  @override
+  Future<String?> filePath(String name) => inner.filePath(name);
+
+  @override
+  Future<void> receiveFile(String name, Stream<List<int>> data) {
+    received.add(name);
+    return inner.receiveFile(name, data);
+  }
+
+  @override
+  Future<String> receiveSnapshot({required String json, required String receivedJson}) {
+    sentJson = json;
+    return inner.receiveSnapshot(json: json, receivedJson: receivedJson);
+  }
+
+  @override
+  void onConnected(String deviceName) => inner.onConnected(deviceName);
+
+  @override
+  void onPeerProgress(String step) => inner.onPeerProgress(step);
+
+  @override
+  void onPeerFailed(String message) => inner.onPeerFailed(message);
 }
 
 void main() {
@@ -465,6 +513,64 @@ void main() {
 
     expect(guest.sync.watchSyncState().value, isA<DoneSyncState>());
     await host.sync.stopSync();
+  });
+
+  test('FLAC takes go as FLAC between two devices of this version', () async {
+    final Device host = await Device.create(name: 'host', root: root, songs: <Song>[song('a1', 'A', 'One')]);
+    host.recordings.add('rf', 'a1', enhanced: true, flac: true);
+    final Device guest = await Device.create(name: 'guest', root: root, songs: <Song>[song('b1', 'B', 'Two')]);
+    guest.recordings.add('rg', 'b1', enhanced: false, flac: true);
+
+    await host.hostFor(guest);
+    await guest.sync.applyChanges(Device.changesOf(guest).map((SyncChange c) => c.id).toSet());
+
+    final Recording received = guest.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rf');
+    expect(received.rawPath, endsWith('rf_raw.flac'));
+    expect(received.enhancedPath, endsWith('rf_enhanced.flac'));
+    expect(File(received.rawPath).readAsBytesSync(), <int>[1, 2, 3]);
+    final Recording sent = host.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rg');
+    expect(sent.rawPath, endsWith('rg_raw.flac'));
+    expect(host.recordings.wavCopies, isEmpty);
+    expect(guest.recordings.wavCopies, isEmpty);
+    await host.sync.stopSync();
+  });
+
+  test('a device with a version before 1.4 gets WAV and gives WAV', () async {
+    final Device host = await Device.create(name: 'host', root: root, songs: <Song>[song('a1', 'A', 'One')]);
+    host.recordings.add('rf', 'a1', enhanced: true, flac: true);
+    final Device guest = await Device.create(name: 'guest', root: root, songs: <Song>[song('b1', 'B', 'Two')]);
+    guest.recordings.add('rg', 'b1', enhanced: true, flac: true);
+
+    // The old host serves its snapshot; the guest of this version must read and write WAV with it.
+    final OldHost old = OldHost(host.sync);
+    final SyncServerDataSource server = SyncServerDataSource(includeLoopback: true);
+    final int port = await server.start(token: 'token', handler: old);
+    final String code = SyncOfferModel(
+      addresses: await server.localAddresses(),
+      port: port,
+      token: 'token',
+      deviceName: 'old',
+    ).encode();
+    expect((await guest.sync.syncWith(code)).isSuccess, isTrue);
+    await guest.sync.applyChanges(Device.changesOf(guest).map((SyncChange c) => c.id).toSet());
+    await until(() => old.sentJson != null);
+
+    // Downloaded by WAV names; the host made WAV copies of its FLAC takes for them.
+    final Recording received = guest.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rf');
+    expect(received.rawPath, endsWith('rf_raw.wav'));
+    expect(File(received.rawPath).readAsBytesSync(), <int>[0x57, 1, 2, 3]);
+    expect(File(received.enhancedPath!).readAsBytesSync(), <int>[0x57, 4, 5]);
+    expect(host.recordings.wavCopies, hasLength(2));
+
+    // Uploaded as WAV copies under WAV names, and the snapshot names them WAV too.
+    expect(old.received, <String>['rg_raw.wav', 'rg_enhanced.wav']);
+    expect(guest.recordings.wavCopies, hasLength(2));
+    expect(guest.recordings.wavCopies.every((String path) => !File(path).existsSync()), isTrue);
+    expect(old.sentJson, contains('recordings/rg_raw.wav'));
+    expect(old.sentJson, isNot(contains('.flac')));
+    final Recording sent = host.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rg');
+    expect(File(sent.rawPath).readAsBytesSync(), <int>[0x57, 1, 2, 3]);
+    await server.stop();
   });
 
   test('a wrong code fails without touching anything', () async {

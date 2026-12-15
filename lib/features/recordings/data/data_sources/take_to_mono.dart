@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import '../../../../core/data/data_sources/take_audio_codec.dart';
 import '../models/wav_pcm_model.dart';
 
 /// Makes a take mono when its two channels carry the same signal. Only calculates, so it runs in an isolate and in the
@@ -40,6 +41,9 @@ abstract final class TakeToMono {
   static const int _bitsAt = 34;
   static const int _dataAt = 36;
   static const int _dataSizeAt = 40;
+
+  /// The FLAC file of the take the recorder made ([wavFile]): mono when its two channels carry the same signal.
+  static Uint8List finish(Uint8List wavFile) => TakeAudioCodec.flacOf(convert(wavFile) ?? wavFile);
 
   /// The WAV file [wavFile] as 16-bit mono, or `null` when it is mono already or real stereo.
   static Uint8List? convert(Uint8List wavFile) {

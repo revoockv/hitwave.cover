@@ -139,7 +139,8 @@
       "share": "Could not share the take",
       "showInFolder": "Could not open the folder",
       "start": "Could not start recording",
-      "enhanceSample": "Could not prepare the test clip"
+      "enhanceSample": "Could not prepare the test clip",
+      "writeWav": "Could not write the take as WAV for the older version of the app"
     },
     "microphoneHint": "If headphones are plugged into the jack, the system may record from them. Choose the built-in microphone.",
     "microphoneTitle": "Microphone",
@@ -396,7 +397,7 @@
       "analyze": "Could not measure the take",
       "enhance": "Could not enhance the take",
       "negativeLeadIn": "The silence at the start cannot be negative",
-      "notWav": "The enhanced take must be a .wav file",
+      "notWav": "The enhanced take must be a .flac or .wav file",
       "samePath": "The enhanced take must be a separate file",
       "unavailable": "Sound enhancement is not available on this platform",
       "saveOptions": "Could not save the enhancement settings"

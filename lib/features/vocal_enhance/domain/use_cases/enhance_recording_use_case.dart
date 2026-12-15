@@ -5,9 +5,9 @@ import '../repositories/vocal_enhance_repository.dart';
 import '../entities/vocal_enhance_failure.dart';
 import '../entities/enhance_setting.dart';
 
-/// Use case that turns a raw vocal take into a cleaned, mastered WAV file.
+/// Use case that turns a raw vocal take into a cleaned, mastered FLAC or WAV file.
 final class EnhanceRecordingUseCase {
-  static const String _wavExtension = '.wav';
+  static const List<String> _extensions = <String>['.flac', '.wav'];
 
   final VocalEnhanceRepository _repository;
 
@@ -31,7 +31,7 @@ final class EnhanceRecordingUseCase {
     if (inputPath == outputPath) {
       return const Result.failure(VocalEnhanceFailure.samePath);
     }
-    if (!outputPath.toLowerCase().endsWith(_wavExtension)) {
+    if (!_extensions.any(outputPath.toLowerCase().endsWith)) {
       return const Result.failure(VocalEnhanceFailure.notWav);
     }
     if (roomToneSeconds != null && roomToneSeconds < 0) {

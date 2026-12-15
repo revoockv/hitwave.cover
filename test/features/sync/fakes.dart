@@ -96,9 +96,16 @@ final class FakeRecordings implements RecordingsRepository {
 
   FakeRecordings(this.folder);
 
-  Recording add(String id, String songId, {required bool enhanced}) {
-    final File raw = File('${folder.path}/${id}_raw.wav')..writeAsBytesSync(<int>[1, 2, 3]);
-    final File? better = enhanced ? (File('${folder.path}/${id}_enhanced.wav')..writeAsBytesSync(<int>[4, 5])) : null;
+  /// Paths of the WAV copies made for a device with an older version.
+  final List<String> wavCopies = <String>[];
+
+  /// Adds a take with FLAC files, or WAV ones (of a version before 1.4) when not [flac].
+  Recording add(String id, String songId, {required bool enhanced, bool flac = false}) {
+    final String extension = flac ? 'flac' : 'wav';
+    final File raw = File('${folder.path}/${id}_raw.$extension')..writeAsBytesSync(<int>[1, 2, 3]);
+    final File? better = enhanced
+        ? (File('${folder.path}/${id}_enhanced.$extension')..writeAsBytesSync(<int>[4, 5]))
+        : null;
     final Recording recording = Recording(
       id: id,
       songId: songId,
@@ -135,10 +142,12 @@ final class FakeRecordings implements RecordingsRepository {
   Future<Result<void, RecordingsFailure>> importRecordings(List<ImportedRecording> imported) async {
     for (final ImportedRecording recording in imported) {
       final String id = recording.id!;
-      final String raw = '${folder.path}/${id}_raw.wav';
+      final String raw = '${folder.path}/${id}_raw.${recording.rawFilePath.split('.').last}';
       await File(recording.rawFilePath).rename(raw);
       final String? enhancedFile = recording.enhancedFilePath;
-      final String? enhanced = enhancedFile == null ? null : '${folder.path}/${id}_enhanced.wav';
+      final String? enhanced = enhancedFile == null
+          ? null
+          : '${folder.path}/${id}_enhanced.${enhancedFile.split('.').last}';
       if (enhancedFile != null) await File(enhancedFile).rename(enhanced!);
       recordings.value = <Recording>[
         ...recordings.value,
@@ -156,6 +165,15 @@ final class FakeRecordings implements RecordingsRepository {
         ),
       ];
     }
+    return Result.ok;
+  }
+
+  /// A "WAV" copy: the bytes of the take after a `W`.
+  @override
+  Future<Result<void, RecordingsFailure>> writeWav({required String takePath, required String wavPath}) async {
+    if (!File(takePath).existsSync()) return const Result.failure(RecordingsFailure.writeWav);
+    await File(wavPath).writeAsBytes(<int>[0x57, ...File(takePath).readAsBytesSync()]);
+    wavCopies.add(wavPath);
     return Result.ok;
   }
 

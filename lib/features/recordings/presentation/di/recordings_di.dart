@@ -17,12 +17,12 @@ import '../../../song/domain/repositories/song_repository.dart';
 import '../../../vocal_enhance/domain/repositories/vocal_enhance_repository.dart';
 import '../../data/data_sources/audio_player_data_source.dart';
 import '../../data/data_sources/browser_mp3_encoder_service.dart';
-import '../../data/data_sources/browser_stereo_take_service.dart';
+import '../../data/data_sources/browser_take_file_service.dart';
 import '../../data/data_sources/hive_recording_preferences_service.dart';
 import '../../data/data_sources/hive_recording_service.dart';
 import '../../data/data_sources/just_audio_player_data_source.dart';
 import '../../data/data_sources/mp3_encoder_service.dart';
-import '../../data/data_sources/stereo_take_service.dart';
+import '../../data/data_sources/take_file_service.dart';
 import '../../data/data_sources/record_recorder_data_source.dart';
 import '../../data/data_sources/recorder_data_source.dart';
 import '../../data/repositories/playback_repository_impl.dart';
@@ -71,10 +71,10 @@ void registerAndInitRecordings() {
         : Mp3EncoderService(),
   );
   di.registerLazySingleton<EnhanceSampleService>(() => EnhanceSampleService(files: di<AppFilesDataSource>()));
-  di.registerLazySingleton<StereoTakeService>(
+  di.registerLazySingleton<TakeFileService>(
     () => kIsWeb
-        ? BrowserStereoTakeService(files: di<AppFilesDataSource>(), worker: di<AudioWorkerDataSource>())
-        : StereoTakeService(),
+        ? BrowserTakeFileService(files: di<AppFilesDataSource>(), worker: di<AudioWorkerDataSource>())
+        : TakeFileService(),
   );
 
   // 2. repositories
@@ -84,7 +84,7 @@ void registerAndInitRecordings() {
       recorder: di<RecorderDataSource>(),
       engine: di<VocalEnhanceRepository>(),
       mp3: di<Mp3EncoderService>(),
-      stereo: di<StereoTakeService>(),
+      takes: di<TakeFileService>(),
       songs: di<SongRepository>(),
       logger: di<Logger>(),
     ).init(),
