@@ -22,6 +22,7 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
   about every song; "Keep both" is gone.
 - Sync works with the web version too, without any network: one device shows changing QR codes, the other reads them
   with its camera, and you tick what to take. This carries songs, practice and history; covers go by Export and Import.
+  Reading the codes also works in the web version on iPhones before iOS 16.4.
 - A backup also holds the practice statistics and the history, so a file can move everything between any two devices,
   the web version included. Backups of the older versions still open.
 - The web version installs like an app and opens without a network. An update downloads in the background and starts

@@ -69,6 +69,11 @@ dependencies:
   slang: ^4.19.2
   slang_flutter: ^4.19.0
 
+dependency_overrides:
+  # 4.0.0 with the web camera reading frames without OffscreenCanvas (Safari before iOS 16.4); see third_party/README.md.
+  flutter_zxing:
+    path: third_party/flutter_zxing
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
