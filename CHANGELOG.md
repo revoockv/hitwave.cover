@@ -11,48 +11,34 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 
 ### Features
 
-- The scroll speed is shown in pixels per second, from 1 to 40, and every step of the slider changes it. The fastest
-  speed is twice what it was; songs keep the speed saved with them.
-
-- Sync lets you choose everything: the practice statistics song by song, and the recently opened and played ones. Songs,
-  covers, statistics and history each have a checkbox for all of them, so you can sync only the statistics.
-- Practice that you deleted can be brought back from the other device.
-- Import shows what the file has and this device does not, and what differs, and you tick what to take: songs, covers,
-  practice, history. What would replace or delete something of yours is not ticked at first. This replaces the question
-  about every song; "Keep both" is gone.
-- Sync works with the web version too, without any network: one device shows changing QR codes, the other reads them
-  with its camera, and you tick what to take. This carries songs, practice and history; covers go by Export and Import.
-  Reading the codes also works in the web version on iPhones before iOS 16.4.
-- In the lists of sync and import, a category's changes hide behind its heading: tap it to show or hide them. Long lists
-  start hidden; the heading still says how many are ticked.
-- Takes are kept as FLAC instead of WAV: lossless, so the sound is exactly the same, and about half the size, which
-  makes backups, sync and the storage of the web version lighter. Your older takes are converted in the background,
-  each checked sample by sample before its WAV is deleted. Sync with a device that has an older version of the app
-  still works: it gets WAV.
-- A backup also holds the practice statistics and the history, so a file can move everything between any two devices,
-  the web version included. Backups of the older versions still open.
-- The web version installs like an app and opens without a network. An update downloads in the background and starts
-  the next time you open the app.
-- The web version records covers: takes are kept in the browser, and you can play, enhance, share and back them up like
-  in the other versions. The browser allows the microphone only on HTTPS sites.
-- In the web version, Settings → Data shows how much space the app takes in the browser and how much it has, warns
-  when it is nearly full, and says when the browser may delete the data, so you know to keep a backup.
-- Settings → Data → Songbook (PDF) makes a PDF of all your songs with their chords and tabs: each song starts on a
-  new page, and the contents at the beginning jump to the songs when tapped. Chords stay over their words and the tabs
-  keep their columns; a tab too wide for the page is printed smaller instead of wrapping. Songs in any language print:
-  text in other scripts (Chinese, Arabic, Hindi…) is drawn by your device with its own fonts.
-- Sync has one pair of buttons: Show QR code asks whether the other device is the app on the same Wi‑Fi or the web
-  version (or a device without Wi‑Fi) and shows the right code, and Scan QR code reads either kind.
-- The web version is published on GitHub Pages with every release, ready to be saved as an app. Its data is stored
-  under its own names, so other web apps at the same address cannot mix with it.
+- **Hitwave Cover in the browser**: open https://revoockv.github.io/hitwave.cover/ and save it as an app (on an iPhone:
+  Safari → Share → Add to Home Screen; elsewhere: Install). It opens without a network, records covers, enhances them
+  and makes MP3s like the other versions, and updates itself in the background. Settings → Data shows how much space
+  it takes in the browser and warns before it is full. The browser allows the microphone only on HTTPS sites.
+- **Sync with any device, also without Wi‑Fi**: Sync → Show QR code asks what the other device is. With the app on the
+  same Wi‑Fi everything goes through the network, covers too; with the web version, or without a shared network, one
+  device shows changing QR codes and the other reads them with Scan QR code. The codes carry songs, practice and
+  history; covers go by Export and Import. Reading them also works on iPhones before iOS 16.4.
+- **You choose what to sync and import**: every song, cover, practice day and history entry that differs is listed for
+  both devices, with a checkbox for each and one for each kind, so you can take only the statistics. What would replace
+  or delete something of yours starts unticked. Long lists fold under their headings. Practice you deleted can be
+  brought back from the other device.
+- **Backups hold everything**: the practice statistics and the history go with the songs and covers, so one file moves
+  everything between any two devices, the web version included. Backups of older versions still open.
+- **Songbook (PDF)**: Settings → Data → Songbook makes a PDF of all your songs with their chords and tabs, each song
+  from a new page, after contents whose lines jump to the songs. Chords stay over their words and the tabs keep their
+  columns. Songs in any language print: scripts the PDF fonts lack (Chinese, Arabic, Hindi…) are drawn by your device.
+- **Takes in FLAC**: lossless, so the sound is exactly the same, and about half the size of WAV, which makes backups,
+  sync and the web version lighter. Your older takes are converted in the background, each checked sample by sample
+  before its WAV is deleted. A device with an older version of the app still gets WAV when it syncs.
+- **Finer scroll speed**: shown in pixels per second, from 1 to 40, and every step of the slider changes it. The fastest
+  speed is twice what it was; songs keep their saved speed.
 
 ### Fixes
 
-- In Interslavic the sort by name is called A–Z, as in English, and words of the texts were checked against the
-  dictionary.
 - Sync no longer offers deleted practice again and again without bringing it back.
 - The lyrics scroll at the same speed on slow and fast devices.
-- The web version starts again.
+- In Interslavic the sort by name is called A–Z, as in English, and more words were checked against the dictionary.
 
 ## [1.3.0] - 2026-12-10
 
