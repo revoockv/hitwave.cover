@@ -9,6 +9,8 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-16
+
 ### Features
 
 - **Hitwave Cover in the browser**: open https://revoockv.github.io/hitwave.cover/ and save it as an app (on an iPhone:
