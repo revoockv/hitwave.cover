@@ -43,9 +43,13 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
   text in other scripts (Chinese, Arabic, Hindi…) is drawn by your device with its own fonts.
 - Sync has one pair of buttons: Show QR code asks whether the other device is the app on the same Wi‑Fi or the web
   version (or a device without Wi‑Fi) and shows the right code, and Scan QR code reads either kind.
+- The web version is published on GitHub Pages with every release, ready to be saved as an app. Its data is stored
+  under its own names, so other web apps at the same address cannot mix with it.
 
 ### Fixes
 
+- In Interslavic the sort by name is called A–Z, as in English, and words of the texts were checked against the
+  dictionary.
 - Sync no longer offers deleted practice again and again without bringing it back.
 - The lyrics scroll at the same speed on slow and fast devices.
 - The web version starts again.

@@ -122,7 +122,14 @@ A browser gives a page no folder, so the takes are kept in its storage (IndexedD
 enhancement and the MP3s are made in a Web Worker: `tool/build_web.sh` compiles it from `lib/audio_worker.dart`. Under
 `flutter run -d chrome` there is no worker, and the page stands still during that work.
 
-Sync between devices is not in the web version yet.
+The web version syncs with other devices through changing QR codes (Sync → Show QR code → The web version).
+
+**GitHub Pages.** `.github/workflows/pages.yml` publishes the web version at `https://<owner>.github.io/<repository>/`
+on every release tag (or by hand, "Run workflow"); once, set Settings → Pages → Source to "GitHub Actions". Users open
+the address and save the app: Safari → Share → Add to Home Screen on an iPhone, "Install" in Chrome. All the sites of
+one GitHub account share one address, and with it the storage of the browser, so the app names its storage with the
+prefix `hitwave_cover_` (`LocalStorageService.webPrefix`) and its caches `hitwave-…`: other web apps beside it do not
+touch its data.
 
 ## Development
 
