@@ -19,9 +19,9 @@ void main() {
     expect(t.song.songsCount(n: 21), '21 пєсња');
     expect(t.song.songsCount(n: 3), '3 пєсње');
     expect(t.song.songsCount(n: 24), '24 пєсње');
-    expect(t.song.songsCount(n: 5), '5 пєснеј');
-    expect(t.song.songsCount(n: 12), '12 пєснеј');
-    expect(t.song.songsCount(n: 0), '0 пєснеј');
+    expect(t.song.songsCount(n: 5), '5 пєсњеј');
+    expect(t.song.songsCount(n: 12), '12 пєсњеј');
+    expect(t.song.songsCount(n: 0), '0 пєсњеј');
   });
 
   test('Interslavic is supported, other languages fall back to English', () {
