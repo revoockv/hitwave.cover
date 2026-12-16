@@ -2,6 +2,7 @@ import 'package:watch_it/watch_it.dart';
 
 import '../../domain/use_cases/apply_import_use_case.dart';
 import '../../domain/use_cases/cancel_import_use_case.dart';
+import '../../domain/use_cases/export_songbook_use_case.dart';
 import '../../domain/use_cases/export_songs_use_case.dart';
 import '../../domain/use_cases/open_import_use_case.dart';
 import '../../domain/use_cases/share_backup_use_case.dart';
@@ -9,6 +10,9 @@ import '../../domain/use_cases/watch_backup_status_use_case.dart';
 
 /// The use case that exports all songs to a JSON file.
 ExportSongsUseCase get exportSongsUseCase => di<ExportSongsUseCase>();
+
+/// The use case that makes a PDF songbook of every song and saves it.
+ExportSongbookUseCase get exportSongbookUseCase => di<ExportSongbookUseCase>();
 
 /// The use case that picks and reads a backup file before importing it.
 OpenImportUseCase get openImportUseCase => di<OpenImportUseCase>();

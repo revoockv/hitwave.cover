@@ -88,6 +88,8 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Backup**: export the songs, practice and history to a file; with the takes, the file is a ZIP archive. An import
   compares the file with the device and lets you choose what to take, like the sync does. It works on every platform,
   so a file also moves everything between the web version and the apps.
+- **Songbook (PDF)**: every song with its chords and tabs, each from a new page, after contents whose lines jump to
+  the songs; the songs are bookmarks too, and every song page links back to the contents. Print it or read it anywhere.
 - **Settings → Data** also clears the songs, the covers, the practice statistics or the history.
 
 ### Settings

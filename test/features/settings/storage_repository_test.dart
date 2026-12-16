@@ -23,7 +23,10 @@ void main() {
 
   setUp(() {
     estimates = _FakeEstimates();
-    repository = StorageRepositoryImpl(estimates: estimates, logger: Logger(level: Level.off));
+    repository = StorageRepositoryImpl(
+      estimates: estimates,
+      logger: Logger(level: Level.off),
+    );
   });
 
   tearDown(() => repository.dispose());

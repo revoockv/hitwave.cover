@@ -3,8 +3,10 @@
   "backup": {
     "exportDialogTitle": "Choose a folder for the export",
     "failure": {
+      "exportSongbook": "Could not make the songbook",
       "exportSongs": "Could not export the songs",
       "importSongs": "Could not import the songs",
+      "noSongs": "There are no songs for a songbook yet",
       "notABackup": "This file is not a backup of Hitwave Cover",
       "shareBackup": "Could not share the backup"
     },
@@ -19,7 +21,16 @@
     "reviewTitle": "Choose what to import",
     "share": "Share a backup",
     "shareHint": "Save it to Google Drive or send it to another app",
-    "shareQuestion": "The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive."
+    "shareQuestion": "The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.",
+    "songbook": {
+      "open": "Songbook (PDF)",
+      "hint": "Every song with its chords and tabs, each from a new page, after contents that link to them",
+      "title": "Songbook",
+      "contents": "Contents",
+      "subtitle": "Songs: {count} · {date}",
+      "done": "The songbook is saved",
+      "dialogTitle": "Choose a folder for the songbook"
+    }
   },
   "common": {
     "cancel": "Cancel",

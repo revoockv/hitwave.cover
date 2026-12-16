@@ -15,9 +15,14 @@ import '../../../sync/domain/entities/sync_summary.dart';
 import '../../../sync/domain/repositories/snapshot_repository.dart';
 import '../../domain/entities/backup_failure.dart';
 import '../../domain/entities/import_review.dart';
+import '../../domain/entities/songbook_labels.dart';
+import '../../../song/domain/entities/song.dart';
+import '../../../song/domain/repositories/song_repository.dart';
 import '../../domain/repositories/backup_repository.dart';
 import '../data_sources/backup_archive_data_source.dart';
 import '../data_sources/backup_data_source.dart';
+import '../data_sources/songbook_pdf_data_source.dart';
+import '../models/songbook_song_model.dart';
 
 /// Implementation of [BackupRepository] on top of [SnapshotRepository].
 ///
@@ -35,7 +40,10 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
   static const String _zipFileName = 'backup.zip';
   static const String _separator = '/';
 
+  static const String _songbookFilePrefix = 'hitwave_cover_songbook_';
+  static const String _pdfExtension = '.pdf';
   static const String _exportLog = 'ExportBackup: ';
+  static const String _songbookLog = 'ExportSongbook: ';
   static const String _shareLog = 'ShareBackup: ';
   static const String _importLog = 'ImportBackup: ';
   static const String _startLog = 'starting';
@@ -54,6 +62,8 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
   final BackupDataSource _dataSource;
   final BackupArchiveDataSource _archive;
   final SystemFilesDataSource _system;
+  final SongRepository _songs;
+  final SongbookPdfDataSource _songbook;
   final Logger _logger;
 
   final ValueNotifier<String> _status = ValueNotifier<String>(_statusIdle);
@@ -67,6 +77,8 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
     required this._dataSource,
     required this._archive,
     required this._system,
+    required this._songs,
+    required this._songbook,
     required this._logger,
   });
 
@@ -113,6 +125,44 @@ final class BackupRepositoryImpl implements BackupRepository, DisposableResource
       _logger.e('$_exportLog$_failureLog$e');
       _status.value = _statusFailed;
       return const Result.failure(BackupFailure.exportSongs);
+    }
+  }
+
+  @override
+  Future<Result<void, BackupFailure>> exportSongbook({
+    required SongbookLabels labels,
+    required String pickerTitle,
+  }) async {
+    final List<Song> songs = _songs.watchSongs().value;
+    if (songs.isEmpty) return const Result.failure(BackupFailure.noSongs);
+    _logger.i('$_songbookLog$_startLog');
+    try {
+      final String fileName = '$_songbookFilePrefix${_date(DateTime.now())}$_pdfExtension';
+      String? folder;
+      if (_dataSource.supportsDirectorySelection) {
+        folder = await _dataSource.pickExportDirectory(pickerTitle);
+        if (folder == null) {
+          _logger.i('$_songbookLog$_cancelledLog');
+          return Result.ok;
+        }
+      }
+      _status.value = _statusExporting;
+      final Uint8List pdf = await _songbook.make(
+        songs: <SongbookSongModel>[for (final Song song in songs) SongbookSongModel.fromEntity(song)],
+        labels: labels,
+      );
+      if (folder != null) {
+        await File('$folder$_separator$fileName').writeAsBytes(pdf, flush: true);
+      } else {
+        await _dataSource.triggerExportDownload(fileName: fileName, content: Stream<Uint8List>.value(pdf));
+      }
+      _logger.i('$_songbookLog$_successLog$fileName');
+      _status.value = _statusSuccess;
+      return Result.ok;
+    } on Exception catch (e) {
+      _logger.e('$_songbookLog$_failureLog$e');
+      _status.value = _statusFailed;
+      return const Result.failure(BackupFailure.exportSongbook);
     }
   }
 

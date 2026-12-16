@@ -68,6 +68,7 @@ dependencies:
   glint_audio_pure: ^0.7.0
   slang: ^4.19.2
   slang_flutter: ^4.19.0
+  pdf: ^3.13.1
 
 dependency_overrides:
   # 4.0.0 with the web camera reading frames without OffscreenCanvas (Safari before iOS 16.4); see third_party/README.md.
@@ -114,6 +115,9 @@ flutter:
   # room noise, mains hum, boom and sharp "s" sounds added, so every slider has something to change.
   assets:
     - assets/audio/enhance_sample.wav
+    # The fonts of the songbook PDF (Apache License 2.0); the fixed-width one is RobotoMono below.
+    - assets/fonts/Roboto-Regular.ttf
+    - assets/fonts/Roboto-Bold.ttf
 
   # Fixed-width font of the tablatures in the lyrics (Apache License 2.0).
   fonts:
