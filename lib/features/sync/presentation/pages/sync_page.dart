@@ -10,18 +10,19 @@ import '../controllers/sync_page_controller.dart';
 import '../di/sync_getters.dart';
 import '../../domain/entities/sync_change.dart';
 import '../wrappers/sync_choice_wrapper.dart';
-import '../widgets/code_transfer_widget.dart';
+import '../../domain/entities/sync_peer_kind.dart';
+import '../widgets/sync_peer_dialog_widget.dart';
 import '../widgets/sync_qr_widget.dart';
 import 'receive_codes_page.dart';
 import 'send_codes_page.dart';
 import '../widgets/sync_summary_widget.dart';
-import 'sync_scanner_page.dart';
 import '../../domain/entities/sync_failure.dart';
 import '../l10n/sync_texts.dart';
 
-/// Synchronises the songs, covers, practice and history with another device on the same Wi‑Fi:
-/// one device shows a QR code, the other scans it (or takes the code typed by hand). The web version cannot use the
-/// network that way; with it, and without Wi‑Fi, changing QR codes carry the data.
+/// Synchronises the songs, covers, practice and history with another device: one shows a QR code, the other scans it.
+/// “Show QR code” asks what the other device is: the app on the same Wi‑Fi syncs through the network (the code can
+/// also be typed by hand), the web version and a device without the same Wi‑Fi get changing QR codes that carry the
+/// data. “Scan QR code” reads either kind.
 final class SyncPage extends WatchingWidget {
   static const String _codeHint = 'hitwave-sync:…';
   static const double _iconSize = 64;
@@ -70,28 +71,28 @@ final class SyncPage extends WatchingWidget {
         children: <Widget>[
           Icon(Icons.sync, size: _iconSize, color: theme.colorScheme.primary),
           const SizedBox(height: AppTheme.spacingMedium),
+          Text(t.sync.intro, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+          if (state case final FailedSyncState failed) ...<Widget>[
+            const SizedBox(height: AppTheme.spacingMedium),
+            Text(
+              failed.text(context.t),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: AppTheme.spacingLarge),
+          FilledButton.icon(
+            onPressed: () => _onShowPressed(context),
+            icon: const Icon(Icons.qr_code_2),
+            label: Text(t.sync.showQr),
+          ),
+          const SizedBox(height: AppTheme.spacingSmall),
+          OutlinedButton.icon(
+            onPressed: () => _scan(context),
+            icon: const Icon(Icons.qr_code_scanner),
+            label: Text(t.sync.scanQr),
+          ),
           if (isSyncSupportedUseCase()) ...<Widget>[
-            Text(t.sync.intro, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
-            if (state case final FailedSyncState failed) ...<Widget>[
-              const SizedBox(height: AppTheme.spacingMedium),
-              Text(
-                failed.text(context.t),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error),
-              ),
-            ],
-            const SizedBox(height: AppTheme.spacingLarge),
-            FilledButton.icon(
-              onPressed: startSyncHostingUseCase.call,
-              icon: const Icon(Icons.qr_code_2),
-              label: Text(t.sync.showQr),
-            ),
-            const SizedBox(height: AppTheme.spacingSmall),
-            OutlinedButton.icon(
-              onPressed: () => _scan(context),
-              icon: const Icon(Icons.qr_code_scanner),
-              label: Text(t.sync.scanQr),
-            ),
             const SizedBox(height: AppTheme.spacingLarge),
             Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
             const SizedBox(height: AppTheme.spacingSmall),
@@ -101,13 +102,7 @@ final class SyncPage extends WatchingWidget {
             ),
             const SizedBox(height: AppTheme.spacingSmall),
             OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
-            const SizedBox(height: AppTheme.spacingExtraLarge),
           ],
-          CodeTransferWidget(
-            texts: t.codeTransfer,
-            onSendPressed: () => _open(context, const SendCodesPage()),
-            onReceivePressed: () => _open(context, const ReceiveCodesPage()),
-          ),
         ],
       ),
     };
@@ -150,12 +145,43 @@ final class SyncPage extends WatchingWidget {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext context) => page));
   }
 
+  /// Asks what the other device is, then shows the code of a sync over Wi‑Fi or the changing codes; the web version
+  /// has only the codes, so it does not ask.
+  Future<void> _onShowPressed(BuildContext context) async {
+    final SyncPeerKind? kind = isSyncSupportedUseCase()
+        ? await showDialog<SyncPeerKind>(
+            context: context,
+            builder: (BuildContext context) => SyncPeerDialogWidget(texts: context.t.syncPeer),
+          )
+        : SyncPeerKind.codes;
+    if (!context.mounted) return;
+    switch (kind) {
+      case SyncPeerKind.app:
+        await startSyncHostingUseCase();
+      case SyncPeerKind.codes:
+        _open(context, const SendCodesPage());
+      case null:
+        return;
+    }
+  }
+
+  /// Opens the camera: changing codes are read there; the code of a sync over Wi‑Fi comes back and connects.
   Future<void> _scan(BuildContext context) async {
     final String? code = await Navigator.of(
       context,
-    ).push<String>(MaterialPageRoute<String>(builder: (BuildContext context) => const SyncScannerPage()));
-    if (code == null) return;
+    ).push<String>(MaterialPageRoute<String>(builder: (BuildContext context) => const ReceiveCodesPage()));
+    if (code == null || !context.mounted) return;
+    if (!isSyncSupportedUseCase()) {
+      _showMessage(ScaffoldMessenger.of(context), context.t.sync.webCantConnect);
+      return;
+    }
     await _connect(code);
+  }
+
+  static void _showMessage(ScaffoldMessengerState messenger, String message) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   static Future<void> _connectTyped(SyncPageController syncPageController) =>

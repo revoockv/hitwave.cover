@@ -314,14 +314,11 @@
     },
     "codeCopied": "Code copied",
     "codes": {
-      "message": "One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.",
       "nothingNew": "Everything from the other device is already here",
       "progress": "Read {percent}%. Keep the camera on the codes.",
-      "receive": "Read the codes",
-      "receiveHint": "On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.",
+      "receiveHint": "Point the camera at the QR code on the other device so that the whole code is visible.",
       "send": "Show the codes",
-      "sendHint": "On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s.",
-      "title": "With the web version, or without Wi‑Fi"
+      "sendHint": "On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s."
     },
     "connect": "Connect",
     "copyCode": "Copy code",
@@ -354,6 +351,13 @@
     "hideList": "Hide the list",
     "intro": "Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.",
     "orPaste": "or paste the code from another device",
+    "peer": {
+      "title": "What is the other device?",
+      "app": "The app on the same Wi‑Fi",
+      "appHint": "Android or a computer. Everything goes, covers too.",
+      "codes": "The web version, or no Wi‑Fi",
+      "codesHint": "An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay."
+    },
     "peerStep": "{device}: {step}",
     "peerStopped": "{device} stopped syncing: {reason}",
     "qrHint": "On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.",
@@ -388,6 +392,7 @@
     "updateThere": "«{device}» takes the {list} of this device",
     "updatedCount": "updated: {n}",
     "waiting": "Waiting for the other device to scan the code…",
+    "webCantConnect": "This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.",
     "withCovers": "with covers: {n}"
   },
   "tuner": {

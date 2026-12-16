@@ -8,7 +8,7 @@ import '../../domain/entities/sync_failure.dart';
 import '../../domain/entities/sync_state.dart';
 import '../../domain/entities/sync_step.dart';
 import '../../domain/entities/sync_summary.dart';
-import '../widgets/code_transfer_widget.dart';
+import '../widgets/sync_peer_dialog_widget.dart';
 import '../widgets/sync_changes_widget.dart';
 import '../widgets/sync_qr_widget.dart';
 import '../widgets/sync_summary_widget.dart';
@@ -164,12 +164,13 @@ extension SyncWidgetTexts on Translations {
     cancelLabel: common.cancel,
   );
 
-  /// The texts of the section about the transfer by changing QR codes.
-  CodeTransferTexts get codeTransfer => CodeTransferTexts(
-    titleText: sync.codes.title,
-    messageText: sync.codes.message,
-    sendLabel: sync.codes.send,
-    receiveLabel: sync.codes.receive,
+  /// The texts of the question what the other device is.
+  SyncPeerDialogTexts get syncPeer => SyncPeerDialogTexts(
+    titleText: sync.peer.title,
+    appLabel: sync.peer.app,
+    appHint: sync.peer.appHint,
+    codesLabel: sync.peer.codes,
+    codesHint: sync.peer.codesHint,
   );
 
   /// The texts of the review of the changes with the device [peerName].
