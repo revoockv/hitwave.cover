@@ -9,6 +9,7 @@ import 'package:hitwave.cover/core/domain/entities/result.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_archive_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/songbook_pdf_data_source.dart';
+import 'package:hitwave.cover/features/backup/data/data_sources/songbook_picture_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/repositories/backup_repository_impl.dart';
 import 'package:hitwave.cover/features/backup/domain/entities/backup_failure.dart';
 import 'package:hitwave.cover/features/backup/domain/entities/import_review.dart';
@@ -95,7 +96,7 @@ final class Device {
       archive: BackupArchiveDataSource(),
       system: SystemFilesDataSource(),
       songs: fakeSongs,
-      songbook: const SongbookPdfDataSource(),
+      songbook: const SongbookPdfDataSource(pictures: SongbookPictureDataSource()),
       logger: logger,
     );
     return Device._(fakeSongs, recordings, practice, fakeHistory, tombstones, picker, backup);

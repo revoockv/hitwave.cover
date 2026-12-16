@@ -12,6 +12,7 @@ import '../../data/data_sources/backup_data_source.dart';
 import '../../data/data_sources/backup_data_source_mobile.dart';
 import '../../data/data_sources/backup_data_source_web.dart';
 import '../../data/data_sources/songbook_pdf_data_source.dart';
+import '../../data/data_sources/songbook_picture_data_source.dart';
 import '../../data/repositories/backup_repository_impl.dart';
 import '../../domain/repositories/backup_repository.dart';
 import '../../domain/use_cases/apply_import_use_case.dart';
@@ -26,7 +27,9 @@ import '../../domain/use_cases/watch_backup_status_use_case.dart';
 void registerAndInitBackup() {
   // 1. data sources
   di.registerLazySingleton<BackupDataSource>(_createDataSource);
-  di.registerLazySingleton<SongbookPdfDataSource>(SongbookPdfDataSource.new);
+  di.registerLazySingleton<SongbookPdfDataSource>(
+    () => const SongbookPdfDataSource(pictures: SongbookPictureDataSource()),
+  );
   di.registerLazySingleton<BackupArchiveDataSource>(() => BackupArchiveDataSource(files: di<AppFilesDataSource>()));
 
   // 2. repositories

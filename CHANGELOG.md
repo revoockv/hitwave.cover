@@ -39,7 +39,8 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
   when it is nearly full, and says when the browser may delete the data, so you know to keep a backup.
 - Settings → Data → Songbook (PDF) makes a PDF of all your songs with their chords and tabs: each song starts on a
   new page, and the contents at the beginning jump to the songs when tapped. Chords stay over their words and the tabs
-  keep their columns; a tab too wide for the page is printed smaller instead of wrapping.
+  keep their columns; a tab too wide for the page is printed smaller instead of wrapping. Songs in any language print:
+  text in other scripts (Chinese, Arabic, Hindi…) is drawn by your device with its own fonts.
 
 ### Fixes
 
