@@ -1,5 +1,7 @@
-# Publishes the web version (an installable PWA) on GitHub Pages at https://<owner>.github.io/<repository>/, on a
-# release tag vX.Y.Z or by hand ("Run workflow" in the Actions tab). It runs only for a release, as the app stores do.
+# Publishes the web version (an installable PWA) on GitHub Pages at https://<owner>.github.io/<repository>/ when a
+# release reaches main (tool/release.sh pushes main with the tag), or by hand ("Run workflow" in the Actions tab). main
+# gets nothing but releases, so the site changes only with a release, as the app stores do. It runs on main and not on
+# the tag because the github-pages environment lets only the default branch deploy.
 # Once, in the repository: Settings → Pages → Build and deployment → Source: GitHub Actions.
 #
 # The site of the repository is served under its name, so the page gets it as its base. Every web app at the same
@@ -9,7 +11,7 @@ name: Pages
 
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+    branches: [main]
   workflow_dispatch:
 
 # One deployment at a time; one already started is finished, not cancelled.

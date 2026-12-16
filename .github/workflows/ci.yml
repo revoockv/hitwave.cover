@@ -4,7 +4,8 @@
 # a manual run keeps them as workflow artifacts.
 name: CI
 
-# main gets only what develop has already passed and a release tag checks it again, so pushes to main run nothing.
+# main gets only what develop has already passed and a release tag checks it again, so pushes to main run no CI (they
+# publish the web version: pages.yml).
 on:
   push:
     branches: [develop]

@@ -125,7 +125,7 @@ enhancement and the MP3s are made in a Web Worker: `tool/build_web.sh` compiles 
 The web version syncs with other devices through changing QR codes (Sync → Show QR code → The web version).
 
 **GitHub Pages.** `.github/workflows/pages.yml` publishes the web version at `https://<owner>.github.io/<repository>/`
-on every release tag (or by hand, "Run workflow"); once, set Settings → Pages → Source to "GitHub Actions". Users open
+with every release, when it reaches main (or by hand, "Run workflow"); once, set Settings → Pages → Source to "GitHub Actions". Users open
 the address and save the app: Safari → Share → Add to Home Screen on an iPhone, "Install" in Chrome. All the sites of
 one GitHub account share one address, and with it the storage of the browser, so the app names its storage with the
 prefix `hitwave_cover_` (`LocalStorageService.webPrefix`) and its caches `hitwave-…`: other web apps beside it do not
