@@ -605,7 +605,7 @@ class _Translations$song$sort$isv extends Translations$song$sort$en {
 	// Translations
 	@override String get artists => 'Артисти';
 	@override String get covers => 'Каверы';
-	@override String get name => 'А–Я';
+	@override String get name => 'A–Z';
 	@override String get recent => 'Недавне';
 }
 
@@ -1138,7 +1138,7 @@ extension on TranslationsIsv {
 			'song.songsCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('isv'))(n, one: '${n} пєсња', few: '${n} пєсње', many: '${n} пєсњеј', other: '${n} пєсњеј', ), 
 			'song.sort.artists' => 'Артисти',
 			'song.sort.covers' => 'Каверы',
-			'song.sort.name' => 'А–Я',
+			'song.sort.name' => 'A–Z',
 			'song.sort.recent' => 'Недавне',
 			'song.speed' => 'Быстрост',
 			'song.speedValue' => ({required Object n}) => '${n} px/s',
