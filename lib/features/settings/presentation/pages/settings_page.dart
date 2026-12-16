@@ -41,9 +41,10 @@ import '../widgets/accent_color_picker_widget.dart';
 import 'clear_data_dialog_page.dart';
 import '../widgets/language_picker_widget.dart';
 import '../widgets/theme_picker_widget.dart';
+import '../wrappers/storage_usage_wrapper.dart';
 
-/// The app settings: the look, the main color and the language of the app, the data (backup,
-/// sync, clearing), the support links.
+/// The app settings: the look, the main color and the language of the app, the data (the space taken in a browser,
+/// backup, sync, clearing), the support links.
 final class SettingsPage extends WatchingWidget {
   /// Backup status while songs are exported.
   static const String _backupStatusExporting = 'exporting';
@@ -65,6 +66,7 @@ final class SettingsPage extends WatchingWidget {
     final Translations t = context.t;
     final ThemeData theme = Theme.of(context);
     final TextStyle? sectionStyle = theme.textTheme.titleSmall;
+    callOnce((BuildContext _) => refreshStorageUsageUseCase());
 
     return Scaffold(
       appBar: AppBar(
@@ -106,6 +108,7 @@ final class SettingsPage extends WatchingWidget {
             onTap: () => _onEnhanceSettingsPressed(context),
           ),
           ListTile(title: Text(t.settings.data, style: sectionStyle)),
+          StorageUsageWrapper(usage: watchStorageUsageUseCase(), texts: t.storageUsage),
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),
             title: Text(t.song.importSongs),
@@ -258,6 +261,7 @@ final class SettingsPage extends WatchingWidget {
     );
     if (chosen == null || chosen.isEmpty) return;
     final String? failure = await _clear(t, chosen);
+    await refreshStorageUsageUseCase();
     if (!context.mounted) return;
     _showMessage(ScaffoldMessenger.of(context), failure ?? t.settings.cleared);
   }

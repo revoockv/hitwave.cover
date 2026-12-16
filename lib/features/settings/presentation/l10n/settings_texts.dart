@@ -6,10 +6,12 @@ import '../../domain/entities/accent_color.dart';
 import '../../domain/entities/app_language.dart';
 import '../../domain/entities/app_theme_style.dart';
 import '../../domain/entities/settings_failure.dart';
+import '../../domain/entities/storage_usage.dart';
 import '../../domain/entities/support_failure.dart';
 import '../../domain/entities/clearable_data.dart';
 import '../widgets/clear_data_dialog_widget.dart';
 import '../widgets/accent_color_picker_widget.dart';
+import '../widgets/storage_usage_widget.dart';
 
 /// The text of a [SettingsFailure] shown to the user.
 extension SettingsFailureText on SettingsFailure {
@@ -97,6 +99,18 @@ extension AccentColorTexts on AccentColor {
 
 /// The texts of the settings widgets in the language of these [Translations].
 extension SettingsWidgetTexts on Translations {
+  static const int _megabyte = 1024 * 1024;
+  static const int _gigabyte = 1024 * _megabyte;
+  static const int _gigabyteDigits = 1;
+
+  /// The texts of the line of the space taken.
+  StorageUsageTexts get storageUsage => StorageUsageTexts(
+    titleText: settings.storage.title,
+    usedTextOf: _usedText,
+    nearlyFullText: settings.storage.nearlyFull,
+    notKeptText: settings.storage.notKept,
+  );
+
   /// The texts of the clear-data dialog.
   ClearDataDialogTexts get clearDataDialog => ClearDataDialogTexts(
     titleText: settings.clearTitle,
@@ -121,4 +135,17 @@ extension SettingsWidgetTexts on Translations {
     ClearableData.practice => settings.clearPractice,
     ClearableData.history => settings.clearHistory,
   };
+
+  String _usedText(StorageUsage usage) {
+    final String used = _size(usage.usedBytes);
+    final String quota = _size(usage.quotaBytes);
+    return usage.isQuotaGuessed
+        ? settings.storage.usedOfAbout(used: used, quota: quota)
+        : settings.storage.usedOf(used: used, quota: quota);
+  }
+
+  /// [bytes] in whole megabytes below a gigabyte, else in gigabytes with one digit after the point.
+  String _size(int bytes) => bytes < _gigabyte
+      ? settings.storage.megabytes(value: (bytes / _megabyte).ceil())
+      : settings.storage.gigabytes(value: (bytes / _gigabyte).toStringAsFixed(_gigabyteDigits));
 }

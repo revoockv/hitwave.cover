@@ -245,13 +245,14 @@ class _Translations$settings$isv extends Translations$settings$en {
 	@override late final _Translations$settings$colors$isv colors = _Translations$settings$colors$isv._(_root);
 	@override String get data => 'Дане';
 	@override String get language => 'Језык';
-	@override String get recording => 'Запис';
 	@override String get open => 'Наставјења';
 	@override String get openMailFailed => 'Не удало се отворити поштову апликацију';
 	@override String get openProjectFailed => 'Не удало се отворити страницу пројекта';
 	@override String get project => 'Пројект на GitHub';
 	@override String get projectHint => 'Ако хочете познати вече о пројекту или поддржати јего, отворите јего страницу';
+	@override String get recording => 'Запис';
 	@override String get saveFailed => 'Не удало се схранити наставјења';
+	@override late final _Translations$settings$storage$isv storage = _Translations$settings$storage$isv._(_root);
 	@override String get support => 'Поддржка';
 	@override String get theme => 'Тема';
 	@override late final _Translations$settings$themes$isv themes = _Translations$settings$themes$isv._(_root);
@@ -524,6 +525,22 @@ class _Translations$settings$colors$isv extends Translations$settings$colors$en 
 	@override String get red => 'Чрвена';
 	@override String get teal => 'Морска';
 	@override String get violet => 'Фиолетова';
+}
+
+// Path: settings.storage
+class _Translations$settings$storage$isv extends Translations$settings$storage$en {
+	_Translations$settings$storage$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Хранилище';
+	@override String usedOf({required Object used, required Object quota}) => 'Зајето \$${used} од \$${quota}';
+	@override String usedOfAbout({required Object used, required Object quota}) => 'Зајето \$${used} од приблизно \$${quota}';
+	@override String megabytes({required Object value}) => '\$${value} МБ';
+	@override String gigabytes({required Object value}) => '\$${value} ГБ';
+	@override String get nearlyFull => 'Скоро пуно: експортујте резервну копију и одстраните старе каверы, инакше нове записы може не будут сохранене';
+	@override String get notKept => 'Прегледач може одстранити тые дане, когда на устројству не буде места, зато имајте резервну копију';
 }
 
 // Path: settings.themes
@@ -1005,13 +1022,20 @@ extension on TranslationsIsv {
 			'settings.colors.violet' => 'Фиолетова',
 			'settings.data' => 'Дане',
 			'settings.language' => 'Језык',
-			'settings.recording' => 'Запис',
 			'settings.open' => 'Наставјења',
 			'settings.openMailFailed' => 'Не удало се отворити поштову апликацију',
 			'settings.openProjectFailed' => 'Не удало се отворити страницу пројекта',
 			'settings.project' => 'Пројект на GitHub',
 			'settings.projectHint' => 'Ако хочете познати вече о пројекту или поддржати јего, отворите јего страницу',
+			'settings.recording' => 'Запис',
 			'settings.saveFailed' => 'Не удало се схранити наставјења',
+			'settings.storage.title' => 'Хранилище',
+			'settings.storage.usedOf' => ({required Object used, required Object quota}) => 'Зајето \$${used} од \$${quota}',
+			'settings.storage.usedOfAbout' => ({required Object used, required Object quota}) => 'Зајето \$${used} од приблизно \$${quota}',
+			'settings.storage.megabytes' => ({required Object value}) => '\$${value} МБ',
+			'settings.storage.gigabytes' => ({required Object value}) => '\$${value} ГБ',
+			'settings.storage.nearlyFull' => 'Скоро пуно: експортујте резервну копију и одстраните старе каверы, инакше нове записы може не будут сохранене',
+			'settings.storage.notKept' => 'Прегледач може одстранити тые дане, когда на устројству не буде места, зато имајте резервну копију',
 			'settings.support' => 'Поддржка',
 			'settings.theme' => 'Тема',
 			'settings.themes.glassDark' => 'Темно стекло',
