@@ -1,0 +1,52 @@
+# Publishes the web version (an installable PWA) on GitHub Pages at https://<owner>.github.io/<repository>/ when a
+# release reaches main (tool/release.sh pushes main with the tag), or by hand ("Run workflow" in the Actions tab). main
+# gets nothing but releases, so the site changes only with a release, as the app stores do. It runs on main and not on
+# the tag because the github-pages environment lets only the default branch deploy.
+# Once, in the repository: Settings → Pages → Build and deployment → Source: GitHub Actions.
+#
+# The site of the repository is served under its name, so the page gets it as its base. Every web app at the same
+# address shares the browser's storage, which is why the app names its storage with a prefix
+# (LocalStorageService.webPrefix). With a custom domain the base becomes "/": set BASE_HREF below.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deployment at a time; one already started is finished, not cancelled.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  BASE_HREF: /${{ github.event.repository.name }}/
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.0
+          cache: true
+      - run: flutter pub get
+      - run: tool/build_web.sh --base-href "$BASE_HREF"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

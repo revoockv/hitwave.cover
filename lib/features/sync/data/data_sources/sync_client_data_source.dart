@@ -19,7 +19,8 @@ final class SyncClientDataSource {
   static const String _space = ' ';
   static const String _of = '/';
 
-  final HttpClient _client = HttpClient()..connectionTimeout = _connectTimeout;
+  /// Made by the first request: a browser has no [HttpClient], and the app starts there without syncing.
+  late final HttpClient _client = HttpClient()..connectionTimeout = _connectTimeout;
 
   /// Name of this device, sent with every request.
   final String deviceName;

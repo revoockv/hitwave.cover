@@ -56,7 +56,7 @@ void main() {
     final File wav = File('${folder.path}/take.wav')..writeAsBytesSync(toneWav(bits: 24, seconds: 2));
     final String mp3 = '${folder.path}/take.mp3';
 
-    await Mp3EncoderService().encode(wavPath: wav.path, mp3Path: mp3);
+    await Mp3EncoderService().encode(takePath: wav.path, mp3Path: mp3);
 
     final Uint8List bytes = File(mp3).readAsBytesSync();
     expect(bytes[0], 0xFF); // frame sync

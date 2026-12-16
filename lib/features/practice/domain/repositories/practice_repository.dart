@@ -18,11 +18,17 @@ abstract interface class PracticeRepository {
   /// Ends the session being measured and keeps it when it lasted long enough to count.
   Future<Result<void, PracticeFailure>> stopPractice();
 
-  /// Adds [sessions] from another device; a session whose id is already here is skipped.
+  /// Adds [sessions] from another device; a session that is already here or was deleted here is skipped.
   Future<Result<void, PracticeFailure>> importSessions(List<PracticeSession> sessions);
 
-  /// Deletes the session [sessionId]; a synchronisation does not bring it back. Nothing happens
-  /// when there is no such session.
+  /// Ids of the sessions the user deleted here.
+  Set<String> deletedSessionIds();
+
+  /// Forgets that the sessions [ids] were deleted, so that [importSessions] brings them back.
+  Future<Result<void, PracticeFailure>> forgetDeletedSessions(Set<String> ids);
+
+  /// Deletes the session [sessionId]; a synchronisation brings it back only when the user asks for it. Nothing
+  /// happens when there is no such session.
   Future<Result<void, PracticeFailure>> deleteSession(String sessionId);
 
   /// Forgets every practice session.

@@ -48,6 +48,33 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
+  for (final int frameMs in <int>[8, 16, 100]) {
+    testWidgets('the speed is pixels per second with a frame every $frameMs ms', (WidgetTester tester) async {
+      final LyricsPageController lyricsPageController = await pumpLyrics(tester);
+      lyricsPageController.speedController.value = 30;
+      lyricsPageController.startScrolling();
+      await tester.pump();
+      for (int ms = 0; ms < 2000; ms += frameMs) {
+        await tester.pump(Duration(milliseconds: frameMs));
+      }
+
+      expect(lyricsPageController.lyricsScrollController.offset, closeTo(60, 0.01));
+      lyricsPageController.stopScrolling();
+      await tester.pump(const Duration(seconds: 4));
+    });
+  }
+
+  testWidgets('a long gap between frames does not make the lyrics jump', (WidgetTester tester) async {
+    final LyricsPageController lyricsPageController = await pumpLyrics(tester);
+    lyricsPageController.startScrolling();
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 1));
+
+    expect(lyricsPageController.lyricsScrollController.offset, 10);
+    lyricsPageController.stopScrolling();
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('the end of the lyrics does not stop the practice, only the pause does', (WidgetTester tester) async {
     final LyricsPageController lyricsPageController = await pumpLyrics(tester, height: 610);
     lyricsPageController.startScrolling();

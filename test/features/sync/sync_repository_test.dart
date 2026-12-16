@@ -1,221 +1,28 @@
-import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hitwave.cover/core/data/data_sources/local_storage_service.dart';
-import 'package:hitwave.cover/core/domain/entities/result.dart';
 import 'package:hitwave.cover/features/history/domain/entities/usage_history.dart';
-import 'package:hitwave.cover/features/history/domain/repositories/history_repository.dart';
 import 'package:hitwave.cover/features/practice/domain/entities/practice_session.dart';
-import 'package:hitwave.cover/features/practice/domain/repositories/practice_repository.dart';
-import 'package:hitwave.cover/features/recordings/domain/entities/imported_recording.dart';
 import 'package:hitwave.cover/features/recordings/domain/entities/recording.dart';
-import 'package:hitwave.cover/features/recordings/domain/entities/recording_status.dart';
-import 'package:hitwave.cover/features/recordings/domain/repositories/recordings_repository.dart';
-import 'package:hitwave.cover/features/song/domain/entities/cover.dart';
-import 'package:hitwave.cover/features/song/domain/entities/lyrics_layout.dart';
 import 'package:hitwave.cover/features/song/domain/entities/song.dart';
-import 'package:hitwave.cover/features/song/domain/entities/song_id_change.dart';
-import 'package:hitwave.cover/features/song/domain/repositories/song_repository.dart';
 import 'package:hitwave.cover/features/sync/data/data_sources/hive_sync_tombstone_service.dart';
 import 'package:hitwave.cover/features/sync/data/data_sources/sync_client_data_source.dart';
 import 'package:hitwave.cover/features/sync/data/data_sources/sync_server_data_source.dart';
+import 'package:hitwave.cover/features/sync/data/models/sync_offer_model.dart';
 import 'package:hitwave.cover/features/sync/data/repositories/sync_repository_impl.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_change.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_state.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:logger/logger.dart';
-import 'package:hitwave.cover/features/song/domain/entities/song_failure.dart';
-import 'package:hitwave.cover/features/recordings/domain/entities/recordings_failure.dart';
-import 'package:hitwave.cover/features/practice/domain/entities/practice_failure.dart';
-import 'package:hitwave.cover/features/history/domain/entities/history_failure.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_failure.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/song_difference.dart';
 import 'package:hitwave.cover/features/sync/domain/entities/sync_step.dart';
 
-Song song(String id, String author, String name, {String lyrics = 'la la', double? speed}) =>
-    Song(id: id, author: author, name: name, lyrics: lyrics, covers: const <Cover>[], scrollSpeed: speed);
-
-/// Songs in memory; added songs get the ids `new-1`, `new-2`…
-final class FakeSongs implements SongRepository {
-  final ValueNotifier<List<Song>> songs;
-  final StreamController<SongIdChange> changes = StreamController<SongIdChange>.broadcast();
-  int _next = 0;
-
-  FakeSongs(List<Song> initial) : songs = ValueNotifier<List<Song>>(initial);
-
-  @override
-  ValueListenable<List<Song>> watchSongs() => songs;
-
-  @override
-  Stream<SongIdChange> watchSongIdChanges() => changes.stream;
-
-  @override
-  Future<Result<List<String>, SongFailure>> addSongs(List<Song> added) async {
-    final List<String> ids = <String>[for (final Song _ in added) 'new-${++_next}'];
-    songs.value = <Song>[
-      ...songs.value,
-      for (int i = 0; i < added.length; i++) song(ids[i], added[i].author, added[i].name, lyrics: added[i].lyrics),
-    ];
-    return Result.success(ids);
-  }
-
-  @override
-  Future<Result<void, SongFailure>> deleteSong({required String songId}) async {
-    final Song deleted = songs.value.singleWhere((Song s) => s.id == songId);
-    songs.value = songs.value.where((Song s) => s.id != songId).toList();
-    changes.add(SongDeletedIdChange(songId, author: deleted.author, name: deleted.name));
-    return Result.ok;
-  }
-
-  @override
-  Future<Result<void, SongFailure>> updateSong({
-    required String songId,
-    required String author,
-    required String name,
-    String? album,
-    required String lyrics,
-  }) async {
-    songs.value = <Song>[
-      for (final Song s in songs.value) s.id == songId ? song(s.id, author, name, lyrics: lyrics) : s,
-    ];
-    return Result.ok;
-  }
-
-  @override
-  Future<Result<void, SongFailure>> updateSongScrollSpeed({
-    required String songId,
-    required LyricsLayout layout,
-    required double speed,
-  }) async => Result.ok;
-
-  @override
-  Future<Result<void, SongFailure>> updateSongLeadIn({
-    required String songId,
-    required LyricsLayout layout,
-    required double leadIn,
-  }) async => Result.ok;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// Recordings in a folder of their own; imports move the files in.
-final class FakeRecordings implements RecordingsRepository {
-  final Directory folder;
-  final ValueNotifier<List<Recording>> recordings = ValueNotifier<List<Recording>>(const <Recording>[]);
-  final StreamController<String> deletions = StreamController<String>.broadcast();
-
-  FakeRecordings(this.folder);
-
-  Recording add(String id, String songId, {required bool enhanced}) {
-    final File raw = File('${folder.path}/${id}_raw.wav')..writeAsBytesSync(<int>[1, 2, 3]);
-    final File? better = enhanced ? (File('${folder.path}/${id}_enhanced.wav')..writeAsBytesSync(<int>[4, 5])) : null;
-    final Recording recording = Recording(
-      id: id,
-      songId: songId,
-      recordedAt: DateTime(2026, 11, 12, 9),
-      durationSeconds: 30,
-      rawPath: raw.path,
-      enhancedPath: better?.path,
-      keptFromSeconds: 1,
-      keptToSeconds: 29,
-      status: enhanced ? RecordingStatus.enhanced : RecordingStatus.enhanceFailed,
-      enhanceFailure: null,
-    );
-    recordings.value = <Recording>[...recordings.value, recording];
-    return recording;
-  }
-
-  @override
-  ValueListenable<List<Recording>> watchRecordings() => recordings;
-
-  @override
-  Stream<String> watchRecordingDeletions() => deletions.stream;
-
-  @override
-  ValueListenable<String?> watchEnhancingRecording() => ValueNotifier<String?>(null);
-
-  @override
-  Future<Result<void, RecordingsFailure>> deleteRecording(String recordingId) async {
-    recordings.value = recordings.value.where((Recording r) => r.id != recordingId).toList();
-    deletions.add(recordingId);
-    return Result.ok;
-  }
-
-  @override
-  Future<Result<void, RecordingsFailure>> importRecordings(List<ImportedRecording> imported) async {
-    for (final ImportedRecording recording in imported) {
-      final String id = recording.id!;
-      final String raw = '${folder.path}/${id}_raw.wav';
-      await File(recording.rawFilePath).rename(raw);
-      final String? enhancedFile = recording.enhancedFilePath;
-      final String? enhanced = enhancedFile == null ? null : '${folder.path}/${id}_enhanced.wav';
-      if (enhancedFile != null) await File(enhancedFile).rename(enhanced!);
-      recordings.value = <Recording>[
-        ...recordings.value,
-        Recording(
-          id: id,
-          songId: recording.songId,
-          recordedAt: recording.recordedAt,
-          durationSeconds: recording.durationSeconds,
-          rawPath: raw,
-          enhancedPath: enhanced,
-          keptFromSeconds: recording.keptFromSeconds,
-          keptToSeconds: recording.keptToSeconds,
-          status: enhanced == null ? RecordingStatus.enhancing : RecordingStatus.enhanced,
-          enhanceFailure: null,
-        ),
-      ];
-    }
-    return Result.ok;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// Practice sessions in memory.
-final class FakePractice implements PracticeRepository {
-  final ValueNotifier<List<PracticeSession>> sessions;
-
-  FakePractice(List<PracticeSession> initial) : sessions = ValueNotifier<List<PracticeSession>>(initial);
-
-  @override
-  ValueListenable<List<PracticeSession>> watchSessions() => sessions;
-
-  @override
-  Future<Result<void, PracticeFailure>> importSessions(List<PracticeSession> added) async {
-    sessions.value = <PracticeSession>[...sessions.value, ...added];
-    return Result.ok;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// History in memory.
-final class FakeHistory implements HistoryRepository {
-  final ValueNotifier<UsageHistory> history;
-
-  FakeHistory(UsageHistory initial) : history = ValueNotifier<UsageHistory>(initial);
-
-  @override
-  ValueListenable<UsageHistory> watchHistory() => history;
-
-  @override
-  Future<Result<void, HistoryFailure>> importHistory(UsageHistory added) async {
-    history.value = UsageHistory(
-      songsOpened: <UsageTime>[...history.value.songsOpened, ...added.songsOpened],
-      coversPlayed: <UsageTime>[...history.value.coversPlayed, ...added.coversPlayed],
-    );
-    return Result.ok;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import 'package:hitwave.cover/core/data/data_sources/disk_files_data_source.dart';
+import 'package:hitwave.cover/features/sync/data/repositories/library_merger.dart';
+import 'fakes.dart';
 
 /// One device: its data and its sync repository.
 final class Device {
@@ -245,8 +52,14 @@ final class Device {
     final SyncRepositoryImpl sync = SyncRepositoryImpl(
       songs: fakeSongs,
       recordings: recordings,
-      practice: practice,
-      history: fakeHistory,
+      merger: LibraryMerger(
+        songs: fakeSongs,
+        recordings: recordings,
+        practice: practice,
+        history: fakeHistory,
+        tombstones: tombstones,
+        files: const DiskFilesDataSource(),
+      ),
       tombstones: tombstones,
       server: SyncServerDataSource(includeLoopback: true),
       client: SyncClientDataSource(deviceName: name),
@@ -272,9 +85,6 @@ final class Device {
   List<String> get coverIds => recordings.recordings.value.map((Recording r) => r.id).toList();
 }
 
-PracticeSession session(String id, String songId) =>
-    PracticeSession(id: id, songId: songId, startedAt: DateTime(2026, 11, 12, 9), duration: const Duration(minutes: 5));
-
 /// Lets the deletion listeners write their tombstones.
 Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 50));
 
@@ -283,6 +93,52 @@ Future<void> until(bool Function() condition) async {
   for (int i = 0; i < 100 && !condition(); i++) {
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
+}
+
+/// A host with a version before 1.4, made of a new one: its snapshot says nothing of FLAC and names the takes WAV, and
+/// it notes the names of the files it gets and the snapshot it is sent.
+final class OldHost implements SyncHostHandler {
+  final SyncRepositoryImpl inner;
+  final List<String> received = <String>[];
+  String? sentJson;
+
+  OldHost(this.inner);
+
+  @override
+  Future<String> snapshot() async {
+    final Map<String, dynamic> json = jsonDecode(await inner.snapshot()) as Map<String, dynamic>..remove('flac');
+    for (final dynamic recording in json['recordings'] as List<dynamic>) {
+      final Map<String, dynamic> map = recording as Map<String, dynamic>;
+      for (final String field in <String>['rawFile', 'enhancedFile']) {
+        map[field] = (map[field] as String?)?.replaceFirst('.flac', '.wav');
+      }
+    }
+    return jsonEncode(json);
+  }
+
+  @override
+  Future<String?> filePath(String name) => inner.filePath(name);
+
+  @override
+  Future<void> receiveFile(String name, Stream<List<int>> data) {
+    received.add(name);
+    return inner.receiveFile(name, data);
+  }
+
+  @override
+  Future<String> receiveSnapshot({required String json, required String receivedJson}) {
+    sentJson = json;
+    return inner.receiveSnapshot(json: json, receivedJson: receivedJson);
+  }
+
+  @override
+  void onConnected(String deviceName) => inner.onConnected(deviceName);
+
+  @override
+  void onPeerProgress(String step) => inner.onPeerProgress(step);
+
+  @override
+  void onPeerFailed(String message) => inner.onPeerFailed(message);
 }
 
 void main() {
@@ -324,6 +180,7 @@ void main() {
       <(SyncDirection, SyncChangeKind, SyncSubject, int)>[
         (SyncDirection.toHere, SyncChangeKind.add, SyncSubject.cover, 0),
         (SyncDirection.toHere, SyncChangeKind.add, SyncSubject.practice, 1),
+        (SyncDirection.toHere, SyncChangeKind.add, SyncSubject.songsOpened, 1),
         (SyncDirection.toThere, SyncChangeKind.add, SyncSubject.song, 1),
         (SyncDirection.toThere, SyncChangeKind.add, SyncSubject.practice, 1),
       ],
@@ -501,6 +358,145 @@ void main() {
     await host.sync.stopSync();
   });
 
+  test('statistics are chosen song by song, alone, and with the song they need', () async {
+    final Device host = await Device.create(
+      name: 'host',
+      root: root,
+      songs: <Song>[song('h1', 'A', 'Shared'), song('h2', 'B', 'Other'), song('h3', 'C', 'New')],
+      sessions: <PracticeSession>[session('s1', 'h1'), session('s2', 'h1'), session('s3', 'h2'), session('s4', 'h3')],
+    );
+    host.recordings.add('c', 'h1', enhanced: false);
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g1', 'A', 'Shared'), song('g2', 'B', 'Other')],
+    );
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    final List<SyncChange> practice = changes.where((SyncChange c) => c.subject == SyncSubject.practice).toList();
+    expect(practice.map((SyncChange c) => (c.songTitle, c.count, c.practiceTime.inMinutes)), <(String, int, int)>[
+      ('A — Shared', 2, 10),
+      ('B — Other', 1, 5),
+      ('C — New', 1, 5),
+    ]);
+    final SyncChange newSong = changes.singleWhere((SyncChange c) => c.subject == SyncSubject.song);
+    expect(practice.map((SyncChange c) => c.requires), <String?>[null, null, newSong.id]);
+
+    await guest.sync.applyChanges(<String>{practice.first.id});
+
+    expect(guest.practice.sessions.value.map((PracticeSession s) => (s.id, s.songId)), <(String, String)>[
+      ('s1', 'g1'),
+      ('s2', 'g1'),
+    ]);
+    expect(guest.songNames, <String>['Shared', 'Other']);
+    expect(guest.coverIds, isEmpty);
+    await host.sync.stopSync();
+  });
+
+  test('statistics not ticked are not sent to the other device either', () async {
+    final Device host = await Device.create(name: 'host', root: root, songs: <Song>[song('h', 'A', 'One')]);
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g', 'A', 'One'), song('g2', 'B', 'Two')],
+      sessions: <PracticeSession>[session('s1', 'g'), session('s2', 'g2')],
+    );
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    final SyncChange unticked = changes.singleWhere(
+      (SyncChange c) => c.subject == SyncSubject.practice && c.songTitle == 'A — One',
+    );
+    await guest.sync.applyChanges(<String>{
+      for (final SyncChange c in changes)
+        if (c.id != unticked.id) c.id,
+    });
+
+    expect(host.practice.sessions.value.map((PracticeSession s) => s.id), <String>['s2']);
+    await host.sync.stopSync();
+  });
+
+  test('deleted practice is offered unticked and comes back only when ticked, on either device', () async {
+    List<PracticeSession> both(String songId) => <PracticeSession>[session('x', songId), session('y', songId)];
+    final Device host = await Device.create(
+      name: 'host',
+      root: root,
+      songs: <Song>[song('h', 'A', 'One')],
+      sessions: both('h'),
+    );
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g', 'A', 'One')],
+      sessions: both('g'),
+    );
+    await host.practice.deleteSession('x');
+    await guest.practice.deleteSession('y');
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    expect(changes.map((SyncChange c) => (c.direction, c.restores, c.chosenFirst)), <(SyncDirection, bool, bool)>[
+      (SyncDirection.toHere, true, false),
+      (SyncDirection.toThere, true, false),
+    ]);
+    await guest.sync.applyChanges(const <String>{});
+    expect(guest.practice.sessions.value.map((PracticeSession s) => s.id), <String>['x']);
+    expect(host.practice.sessions.value.map((PracticeSession s) => s.id), <String>['y']);
+
+    await host.hostFor(guest);
+    await guest.sync.applyChanges(changes.map((SyncChange c) => c.id).toSet());
+    expect(guest.practice.sessions.value.map((PracticeSession s) => s.id).toSet(), <String>{'x', 'y'});
+    expect(host.practice.sessions.value.map((PracticeSession s) => s.id).toSet(), <String>{'x', 'y'});
+
+    await host.hostFor(guest);
+    expect(guest.sync.watchSyncState().value, isA<DoneSyncState>());
+    await host.sync.stopSync();
+  });
+
+  test('the history is chosen too: openings and playbacks apart, only the later ones', () async {
+    final Device host = await Device.create(
+      name: 'host',
+      root: root,
+      songs: <Song>[song('h', 'A', 'One'), song('h2', 'B', 'Two')],
+      history: UsageHistory(
+        songsOpened: <UsageTime>[
+          UsageTime(id: 'h', at: DateTime(2026, 12)),
+          UsageTime(id: 'h2', at: DateTime(2026, 10)),
+        ],
+        coversPlayed: <UsageTime>[UsageTime(id: 'c', at: DateTime(2026, 12))],
+      ),
+    );
+    final Device guest = await Device.create(
+      name: 'guest',
+      root: root,
+      songs: <Song>[song('g', 'A', 'One'), song('g2', 'B', 'Two')],
+      history: UsageHistory(
+        songsOpened: <UsageTime>[
+          UsageTime(id: 'g', at: DateTime(2026, 11)),
+          UsageTime(id: 'g2', at: DateTime(2026, 11)),
+        ],
+      ),
+    );
+    host.recordings.add('c', 'h', enhanced: false);
+    guest.recordings.add('c', 'g', enhanced: false);
+
+    await host.hostFor(guest);
+    final List<SyncChange> changes = Device.changesOf(guest);
+    expect(changes.map((SyncChange c) => (c.direction, c.subject, c.count)), <(SyncDirection, SyncSubject, int)>[
+      (SyncDirection.toHere, SyncSubject.songsOpened, 1),
+      (SyncDirection.toHere, SyncSubject.coversPlayed, 1),
+      (SyncDirection.toThere, SyncSubject.songsOpened, 1),
+    ]);
+
+    await guest.sync.applyChanges(<String>{changes[1].id});
+
+    expect(guest.history.history.value.coverPlayedAt('c'), DateTime(2026, 12));
+    expect(guest.history.history.value.songOpenedAt('g'), DateTime(2026, 11));
+    expect(host.history.history.value.songOpenedAt('h2'), DateTime(2026, 10));
+    await host.sync.stopSync();
+  });
+
   test('a song differing only in speed or line endings is no change', () async {
     final Device host = await Device.create(
       name: 'host',
@@ -517,6 +513,64 @@ void main() {
 
     expect(guest.sync.watchSyncState().value, isA<DoneSyncState>());
     await host.sync.stopSync();
+  });
+
+  test('FLAC takes go as FLAC between two devices of this version', () async {
+    final Device host = await Device.create(name: 'host', root: root, songs: <Song>[song('a1', 'A', 'One')]);
+    host.recordings.add('rf', 'a1', enhanced: true, flac: true);
+    final Device guest = await Device.create(name: 'guest', root: root, songs: <Song>[song('b1', 'B', 'Two')]);
+    guest.recordings.add('rg', 'b1', enhanced: false, flac: true);
+
+    await host.hostFor(guest);
+    await guest.sync.applyChanges(Device.changesOf(guest).map((SyncChange c) => c.id).toSet());
+
+    final Recording received = guest.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rf');
+    expect(received.rawPath, endsWith('rf_raw.flac'));
+    expect(received.enhancedPath, endsWith('rf_enhanced.flac'));
+    expect(File(received.rawPath).readAsBytesSync(), <int>[1, 2, 3]);
+    final Recording sent = host.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rg');
+    expect(sent.rawPath, endsWith('rg_raw.flac'));
+    expect(host.recordings.wavCopies, isEmpty);
+    expect(guest.recordings.wavCopies, isEmpty);
+    await host.sync.stopSync();
+  });
+
+  test('a device with a version before 1.4 gets WAV and gives WAV', () async {
+    final Device host = await Device.create(name: 'host', root: root, songs: <Song>[song('a1', 'A', 'One')]);
+    host.recordings.add('rf', 'a1', enhanced: true, flac: true);
+    final Device guest = await Device.create(name: 'guest', root: root, songs: <Song>[song('b1', 'B', 'Two')]);
+    guest.recordings.add('rg', 'b1', enhanced: true, flac: true);
+
+    // The old host serves its snapshot; the guest of this version must read and write WAV with it.
+    final OldHost old = OldHost(host.sync);
+    final SyncServerDataSource server = SyncServerDataSource(includeLoopback: true);
+    final int port = await server.start(token: 'token', handler: old);
+    final String code = SyncOfferModel(
+      addresses: await server.localAddresses(),
+      port: port,
+      token: 'token',
+      deviceName: 'old',
+    ).encode();
+    expect((await guest.sync.syncWith(code)).isSuccess, isTrue);
+    await guest.sync.applyChanges(Device.changesOf(guest).map((SyncChange c) => c.id).toSet());
+    await until(() => old.sentJson != null);
+
+    // Downloaded by WAV names; the host made WAV copies of its FLAC takes for them.
+    final Recording received = guest.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rf');
+    expect(received.rawPath, endsWith('rf_raw.wav'));
+    expect(File(received.rawPath).readAsBytesSync(), <int>[0x57, 1, 2, 3]);
+    expect(File(received.enhancedPath!).readAsBytesSync(), <int>[0x57, 4, 5]);
+    expect(host.recordings.wavCopies, hasLength(2));
+
+    // Uploaded as WAV copies under WAV names, and the snapshot names them WAV too.
+    expect(old.received, <String>['rg_raw.wav', 'rg_enhanced.wav']);
+    expect(guest.recordings.wavCopies, hasLength(2));
+    expect(guest.recordings.wavCopies.every((String path) => !File(path).existsSync()), isTrue);
+    expect(old.sentJson, contains('recordings/rg_raw.wav'));
+    expect(old.sentJson, isNot(contains('.flac')));
+    final Recording sent = host.recordings.recordings.value.singleWhere((Recording r) => r.id == 'rg');
+    expect(File(sent.rawPath).readAsBytesSync(), <int>[0x57, 1, 2, 3]);
+    await server.stop();
   });
 
   test('a wrong code fails without touching anything', () async {

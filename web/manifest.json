@@ -1,12 +1,14 @@
 {
     "name": "Hitwave Cover",
     "short_name": "Hitwave Cover",
+    "id": "hitwave-cover",
     "start_url": ".",
+    "scope": ".",
+    "categories": ["music"],
     "display": "standalone",
     "background_color": "#E4E8EE",
     "theme_color": "#3B9EFF",
     "description": "Song lyrics and cover recordings, always at hand.",
-    "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {

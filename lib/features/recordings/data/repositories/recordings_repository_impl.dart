@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../core/data/data_sources/take_audio_codec.dart';
 import '../../../../core/domain/entities/disposable_resource.dart';
 import '../../../../core/domain/entities/result.dart';
 import '../../../song/domain/entities/song_id_change.dart';
@@ -20,7 +20,7 @@ import '../../domain/entities/recording_status.dart';
 import '../../domain/repositories/recordings_repository.dart';
 import '../data_sources/hive_recording_service.dart';
 import '../data_sources/mp3_encoder_service.dart';
-import '../data_sources/stereo_take_service.dart';
+import '../data_sources/take_file_service.dart';
 import '../data_sources/recorder_data_source.dart';
 import '../models/recording_model.dart';
 import '../../../vocal_enhance/domain/entities/vocal_enhance_failure.dart';
@@ -31,6 +31,9 @@ import '../../domain/entities/recordings_failure.dart';
 ///
 /// Enhancements run one after another in the background; a take whose enhancement was cut off
 /// by closing the app is marked as failed at the next start, so the user can enhance it again.
+///
+/// Takes are kept as FLAC. The recorder writes WAV, which becomes FLAC right after recording; the WAV takes of the
+/// versions before 1.4 and of older devices become FLAC in the background. Until then a WAV take works as before.
 final class RecordingsRepositoryImpl implements RecordingsRepository, DisposableResource {
   static const Duration _tick = Duration(milliseconds: 200);
   static const int _millisecondsPerSecond = 1000;
@@ -42,8 +45,8 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
   static const String _stopLog = 'StopRecording: ';
   static const String _enhanceLog = 'EnhanceRecording: ';
   static const String _mp3Log = 'MakeMp3: ';
-  static const String _stereoLog = 'StereoTake: ';
-  static const String _monoLog = 'the channels are the same, kept as mono — ';
+  static const String _flacLog = 'TakeToFlac: ';
+  static const String _wavLog = 'TakeToWav: ';
   static const String _deleteLog = 'DeleteRecording: ';
   static const String _importLog = 'ImportRecordings: ';
   static const String _songIdLog = 'SongIdChange: ';
@@ -60,7 +63,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
   final RecorderDataSource _recorder;
   final VocalEnhanceRepository _engine;
   final Mp3EncoderService _mp3;
-  final StereoTakeService _stereo;
+  final TakeFileService _takes;
   final SongRepository _songs;
   final Logger _logger;
 
@@ -89,7 +92,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     required this._recorder,
     required this._engine,
     required this._mp3,
-    required this._stereo,
+    required this._takes,
     required this._songs,
     required this._logger,
   });
@@ -104,6 +107,9 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     await Future.wait(_models.values.where(_wasInterrupted).map(_store.put));
     _publish();
     _songIdChanges = _songs.watchSongIdChanges().listen(_onSongIdChanged);
+    for (final RecordingModel model in _models.values) {
+      if (_hasWav(model)) _enqueueFlac(model.id);
+    }
     for (final RecordingModel model in _models.values) {
       _enqueueMp3(model.id);
     }
@@ -154,7 +160,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
         return const Result.failure(RecordingsFailure.microphonePermission);
       }
       final String id = _uuid.v4();
-      await _recorder.start(_store.rawPathOf(id), microphoneId: microphoneId);
+      await _recorder.start(_store.recordingPathOf(id), microphoneId: microphoneId);
       _peakLevel = 0;
       _activeId = id;
       _activeStartedAt = DateTime.now();
@@ -184,12 +190,13 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     try {
       final String? path = await _recorder.stop();
       if (path == null) return const Result.failure(RecordingsFailure.save);
+      await _store.keepRecorded(id, recorded: path);
       final RecordingModel model = RecordingModel(
         id: id,
         songId: state.songId,
         recordedAt: _activeStartedAt ?? DateTime.now(),
         durationSeconds: seconds,
-        rawFile: _store.rawFileOf(id),
+        rawFile: _store.rawFileOf(id, flac: false),
         enhancedFile: null,
         keptFromSeconds: 0,
         keptToSeconds: null,
@@ -200,7 +207,7 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
       );
       await _save(model);
       // The take is in the library now; it is enhanced when the user asks for it on its card.
-      _enqueue(_stereoLog, urgent: true, () => _keepStereoOnlyWhenReal(path));
+      _enqueue(_flacLog, urgent: true, () => _finishTake(id));
       _enqueueMp3(id);
       _logger.i('$_stopLog$_successLog$id$_commaLog$seconds$_secondsLog');
       return Result.success(_entity(model));
@@ -210,14 +217,68 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     }
   }
 
-  /// A take whose two channels are the same (a mono microphone) becomes mono; a failure here
-  /// only keeps the file as it was.
-  Future<void> _keepStereoOnlyWhenReal(String path) async {
+  /// The WAV take just recorded becomes FLAC (mono when its two channels are the same, a mono microphone); a failure
+  /// here only keeps the WAV.
+  Future<void> _finishTake(String id) async {
+    final RecordingModel? model = _models[id];
+    if (model == null || TakeAudioCodec.isFlacPath(model.rawFile)) return;
+    final String wav = _store.pathOf(model.rawFile);
     try {
-      if (await _stereo.collapseFakeStereo(path)) _logger.i('$_stereoLog$_monoLog$path');
+      await _takes.finishTake(recordedPath: wav, flacPath: _store.rawPathOf(id));
     } on Object catch (e) {
-      _logger.w('$_stereoLog$_failureLog$e');
+      _logger.w('$_flacLog$_failureLog$e');
+      return;
     }
+    await _keepFlac(id, enhanced: false, wavFile: model.rawFile);
+  }
+
+  /// Makes FLAC of the WAV files of [id] (a take of a version before 1.4 or of an older device); a file that cannot
+  /// become FLAC exactly stays WAV.
+  Future<void> _convertToFlac(String id) async {
+    for (final bool enhanced in <bool>[false, true]) {
+      final RecordingModel? model = _models[id];
+      final String? file = enhanced ? model?.enhancedFile : model?.rawFile;
+      if (file == null || TakeAudioCodec.isFlacPath(file)) continue;
+      final String wav = _store.pathOf(file);
+      if (!await _store.hasFile(wav)) continue;
+      try {
+        await _takes.toFlac(wavPath: wav, flacPath: enhanced ? _store.enhancedPathOf(id) : _store.rawPathOf(id));
+      } on Object catch (e) {
+        _logger.w('$_flacLog$_failureLog$id$_dashLog$e');
+        continue;
+      }
+      await _keepFlac(id, enhanced: enhanced, wavFile: file);
+    }
+  }
+
+  /// Points the recording [id] to its new FLAC file instead of [wavFile] and deletes the WAV.
+  Future<void> _keepFlac(String id, {required bool enhanced, required String wavFile}) async {
+    final String flac = enhanced ? _store.enhancedFileOf(id) : _store.rawFileOf(id);
+    final RecordingModel? current = _models[id];
+    if (current == null) {
+      // Deleted meanwhile.
+      await _store.deleteFile(_store.pathOf(flac));
+      return;
+    }
+    await _save(enhanced ? current.copyWith(enhancedFile: flac) : current.copyWith(rawFile: flac));
+    await _deleteQuietly(_store.pathOf(wavFile));
+    _logger.i('$_flacLog$_successLog$flac');
+  }
+
+  /// Deletes [path]; a file the system keeps (one being played) is only logged.
+  Future<void> _deleteQuietly(String path) async {
+    try {
+      await _store.deleteFile(path);
+    } on Object catch (e) {
+      _logger.w('$_flacLog$_failureLog$e');
+    }
+  }
+
+  void _enqueueFlac(String id) => _enqueue(_flacLog, () => _convertToFlac(id));
+
+  static bool _hasWav(RecordingModel model) {
+    final String? enhanced = model.enhancedFile;
+    return !TakeAudioCodec.isFlacPath(model.rawFile) || (enhanced != null && !TakeAudioCodec.isFlacPath(enhanced));
   }
 
   @override
@@ -262,24 +323,31 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
       for (final ImportedRecording imported in recordings) {
         if (_models.containsKey(imported.id)) continue;
         final String id = imported.id ?? _uuid.v4();
-        await _store.moveFile(from: imported.rawFilePath, to: _store.rawPathOf(id));
-        final String? enhancedFile = imported.enhancedFilePath;
-        if (enhancedFile != null) {
-          await _store.moveFile(from: enhancedFile, to: _store.enhancedPathOf(id));
+        // A take keeps its format (WAV from an older version) and becomes FLAC in the background.
+        final String rawFile = _store.rawFileOf(id, flac: TakeAudioCodec.isFlacPath(imported.rawFilePath));
+        await _store.moveFile(from: imported.rawFilePath, to: _store.pathOf(rawFile));
+        final String? enhancedPath = imported.enhancedFilePath;
+        final String? enhancedFile = enhancedPath == null
+            ? null
+            : _store.enhancedFileOf(id, flac: TakeAudioCodec.isFlacPath(enhancedPath));
+        if (enhancedPath != null && enhancedFile != null) {
+          await _store.moveFile(from: enhancedPath, to: _store.pathOf(enhancedFile));
         }
-        final Recording recording = Recording(
+        final RecordingModel model = RecordingModel(
           id: id,
           songId: imported.songId,
           recordedAt: imported.recordedAt,
           durationSeconds: imported.durationSeconds,
-          rawPath: _store.rawPathOf(id),
-          enhancedPath: enhancedFile == null ? null : _store.enhancedPathOf(id),
+          rawFile: rawFile,
+          enhancedFile: enhancedFile,
           keptFromSeconds: imported.keptFromSeconds,
           keptToSeconds: imported.keptToSeconds,
           status: enhancedFile == null ? RecordingStatus.recorded : RecordingStatus.enhanced,
           enhanceFailure: null,
+          trimSilence: false,
         );
-        await _save(RecordingModel.fromEntity(recording, trimSilence: false));
+        await _save(model);
+        if (_hasWav(model)) _enqueueFlac(id);
         _enqueueMp3(id);
       }
       _logger.i('$_importLog$_successLog${recordings.length}');
@@ -287,6 +355,17 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     } on Exception catch (e) {
       _logger.e('$_importLog$_failureLog$e');
       return const Result.failure(RecordingsFailure.importRecordings);
+    }
+  }
+
+  @override
+  Future<Result<void, RecordingsFailure>> writeWav({required String takePath, required String wavPath}) async {
+    try {
+      await _takes.toWav(flacPath: takePath, wavPath: wavPath);
+      return Result.ok;
+    } on Object catch (e) {
+      _logger.e('$_wavLog$_failureLog$e');
+      return const Result.failure(RecordingsFailure.writeWav);
     }
   }
 
@@ -354,17 +433,17 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
   Future<void> _makeMp3s(String id, {required bool replaceEnhanced}) async {
     final RecordingModel? model = _models[id];
     if (model == null) return;
-    final List<String> wavs = <String>[
-      if (model.status == RecordingStatus.enhanced && model.enhancedFile != null) _store.enhancedPathOf(id),
-      _store.rawPathOf(id),
-    ];
-    for (final String wav in wavs) {
-      final File mp3 = File(Mp3EncoderService.mp3PathOf(wav));
+    final String? enhanced = model.status == RecordingStatus.enhanced && model.enhancedFile != null
+        ? _store.pathOf(model.enhancedFile!)
+        : null;
+    final List<String> takes = <String>[?enhanced, _store.pathOf(model.rawFile)];
+    for (final String take in takes) {
+      final String mp3 = Mp3EncoderService.mp3PathOf(take);
       try {
-        final bool replace = replaceEnhanced && wav == _store.enhancedPathOf(id);
-        if ((!replace && await mp3.exists()) || !await File(wav).exists()) continue;
-        await _mp3.encode(wavPath: wav, mp3Path: mp3.path);
-        _logger.i('$_mp3Log$_successLog${mp3.path}');
+        final bool replace = replaceEnhanced && take == enhanced;
+        if ((!replace && await _store.hasFile(mp3)) || !await _store.hasFile(take)) continue;
+        await _mp3.encode(takePath: take, mp3Path: mp3);
+        _logger.i('$_mp3Log$_successLog$mp3');
       } on Object catch (e) {
         _logger.w('$_mp3Log$_failureLog$e');
       }
@@ -386,14 +465,13 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
   Future<void> _enhanceOrThrow(String id) async {
     final RecordingModel? model = _models[id];
     if (model == null) return;
-    final File oldMp3 = File(Mp3EncoderService.mp3PathOf(_store.enhancedPathOf(id)));
-    if (await oldMp3.exists()) await oldMp3.delete();
+    await _store.deleteFile(Mp3EncoderService.mp3PathOf(_store.enhancedPathOf(id)));
     final Result<EnhanceReport, VocalEnhanceFailure> result;
     final EnhanceOptions options = _engine.watchOptions().value;
     _enhancingId.value = id;
     try {
       result = await _engine.enhanceRecording(
-        inputPath: _store.rawPathOf(id),
+        inputPath: _store.pathOf(model.rawFile),
         outputPath: _store.enhancedPathOf(id),
         preset: options.preset,
         roomToneSeconds: null,
@@ -422,6 +500,11 @@ final class RecordingsRepositoryImpl implements RecordingsRepository, Disposable
     };
     try {
       await _save(updated);
+      final String? previous = current.enhancedFile;
+      if (updated.status == RecordingStatus.enhanced && previous != null && previous != updated.enhancedFile) {
+        // The enhanced WAV of an older version, replaced by the FLAC.
+        await _deleteQuietly(_store.pathOf(previous));
+      }
       _logger.i('$_enhanceLog${updated.status.name}$_dashLog$id');
       if (updated.status == RecordingStatus.enhanced) _enqueueMp3(id, replaceEnhanced: true);
     } on Exception catch (e) {

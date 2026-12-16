@@ -9,6 +9,12 @@ enum SyncFailure {
   /// The text is not a sync code of the app.
   notACode,
 
+  /// The file is not a backup of the app.
+  notABackup,
+
+  /// There is too much data to show as QR codes.
+  tooBigForCodes,
+
   /// This device is not in a network.
   noNetwork,
 

@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../../../../core/domain/entities/result_state.dart';
 import '../../../song/domain/entities/lyrics_layout.dart';
 import '../../../song/domain/entities/lyrics_chord.dart';
+import '../../../song/domain/entities/scroll_speed.dart';
 import '../../../song/domain/entities/song_failure.dart';
 import '../../../song/domain/entities/tab_block.dart';
 import 'lyrics_text_controller.dart';
@@ -15,23 +17,11 @@ import 'lyrics_text_controller.dart';
 /// Knows nothing about use cases: the page saves the speed, the space and the
 /// edited lyrics and records the outcomes in the `*SavingStateController` fields.
 final class LyricsPageController {
-  /// Default scroll speed.
-  static const double _defaultSpeed = 0.5;
-
-  /// Scroll interval in milliseconds.
-  static const int _scrollIntervalMs = 16;
+  /// Longest time one frame scrolls for: after a longer gap (the app was hidden) the lyrics go on, they do not jump.
+  static const Duration _maxFrameTime = Duration(seconds: 1);
 
   /// Controls auto-hide delay in milliseconds.
   static const int _hideControlsDelayMs = 3000;
-
-  /// Scroll increment multiplier.
-  static const double _scrollIncrementMultiplier = 0.3125;
-
-  /// Lowest scroll speed.
-  static const double minSpeed = 0.0;
-
-  /// Highest scroll speed.
-  static const double maxSpeed = 1.0;
 
   /// Default space above the lyrics, as a part of the screen height.
   static const double _defaultLeadIn = 0.4;
@@ -42,7 +32,7 @@ final class LyricsPageController {
   /// Largest space above the lyrics, as a part of the screen height.
   static const double maxLeadIn = 0.8;
 
-  /// Current scroll speed (0.0 to 1.0).
+  /// Current scroll speed in pixels per second.
   final ValueNotifier<double> speedController;
 
   /// Progress of saving the speed with the song; a failure is shown by the page.
@@ -116,7 +106,7 @@ final class LyricsPageController {
          lyrics,
          tabBlocks,
          chords,
-         (initialSpeed ?? _defaultSpeed).clamp(minSpeed, maxSpeed),
+         (initialSpeed ?? ScrollSpeed.initial).clamp(ScrollSpeed.min, ScrollSpeed.max),
          (initialLeadIn ?? _defaultLeadIn).clamp(minLeadIn, maxLeadIn),
          record,
          trimSilence,
@@ -211,7 +201,7 @@ final class LyricsPageController {
 
   /// Cancels all timers and disposes all [ValueNotifier] and controller fields.
   void dispose() {
-    scrollTimer?.cancel();
+    _scrollTicker.dispose();
     hideControlsTimer?.cancel();
     _isDisposed = true;
     speedController.dispose();
@@ -229,8 +219,11 @@ final class LyricsPageController {
     lyricsFocusNode.dispose();
   }
 
-  /// Timer that advances the auto-scroll; `null` while not scrolling.
-  Timer? scrollTimer;
+  /// Advances the auto-scroll on every frame while it runs.
+  late final Ticker _scrollTicker = Ticker(_onScrollFrame);
+
+  /// Time of the previous frame of [_scrollTicker].
+  Duration _lastFrameAt = Duration.zero;
 
   /// Timer that hides the controls after inactivity.
   Timer? hideControlsTimer;
@@ -251,8 +244,8 @@ final class LyricsPageController {
   /// Starts auto-scrolling the lyrics text from where the view is now.
   ///
   /// Continues after a pause or from the place the user scrolled to; starts
-  /// from the top again when the end was already reached. Scrolls by
-  /// [_scrollIncrementMultiplier] times the speed every [_scrollIntervalMs] ms.
+  /// from the top again when the end was already reached. Scrolls by the
+  /// speed times the time that passed, so a slow device keeps the same pace.
   /// Waits while the user scrolls by hand and at the end of the lyrics: only
   /// [stopScrolling] ends it, so the practice goes on until the user pauses.
   void startScrolling() {
@@ -264,31 +257,31 @@ final class LyricsPageController {
     }
     scrollingController.value = true;
     hideKeyboard();
-    scrollTimer?.cancel();
-    scrollTimer = Timer.periodic(const Duration(milliseconds: _scrollIntervalMs), (_) {
-      if (!lyricsScrollController.hasClients) return;
-
-      // The user scrolls by hand: a jump now would take the lyrics out of their fingers.
-      if (lyricsScrollController.position.isScrollingNotifier.value) return;
-
-      final maxScroll = lyricsScrollController.position.maxScrollExtent;
-      final currentScroll = lyricsScrollController.offset;
-
-      if (currentScroll >= maxScroll) return;
-
-      final scrollIncrement = speedController.value * _scrollIncrementMultiplier;
-      final newOffset = (currentScroll + scrollIncrement).clamp(0.0, maxScroll);
-
-      lyricsScrollController.jumpTo(newOffset);
-    });
+    _lastFrameAt = Duration.zero;
+    _scrollTicker.start();
 
     resetHideTimer();
   }
 
+  /// Moves the lyrics by what the speed gives for the time since the previous frame.
+  void _onScrollFrame(Duration elapsed) {
+    final Duration sinceLastFrame = elapsed - _lastFrameAt;
+    _lastFrameAt = elapsed;
+    if (!lyricsScrollController.hasClients) return;
+
+    // The user scrolls by hand: a jump now would take the lyrics out of their fingers.
+    final ScrollPosition position = lyricsScrollController.position;
+    if (position.isScrollingNotifier.value || position.pixels >= position.maxScrollExtent) return;
+
+    final Duration frameTime = sinceLastFrame < _maxFrameTime ? sinceLastFrame : _maxFrameTime;
+    final double distance = speedController.value * frameTime.inMicroseconds / Duration.microsecondsPerSecond;
+    if (distance <= 0) return;
+    lyricsScrollController.jumpTo((position.pixels + distance).clamp(0.0, position.maxScrollExtent));
+  }
+
   /// Pauses auto-scrolling; the lyrics stay where they are.
   void stopScrolling() {
-    scrollTimer?.cancel();
-    scrollTimer = null;
+    _scrollTicker.stop();
 
     scrollingController.value = false;
 

@@ -1,0 +1,266 @@
+import 'dart:typed_data';
+
+import 'package:revoockv_audio_enhance/revoockv_audio_enhance.dart' as audio;
+
+import '../../../../core/data/data_sources/take_audio_codec.dart';
+import '../models/enhance_progress_model.dart';
+import '../models/enhance_report_model.dart';
+import '../models/enhanced_take_model.dart';
+import '../models/recording_analysis_model.dart';
+import 'vocal_enhance_data_source.dart';
+
+/// The calculations of the pure-Dart `revoockv_audio_enhance` package on WAV files in memory, without files and
+/// isolates, so they run in a background isolate and in the audio worker of the web version.
+///
+/// Settings use the engine's snake_case names (`noise_reduction_db`, `trim_silence`, …).
+abstract final class VocalEnhanceWork {
+  static const String _separator = ': ';
+  static const String _studioPreset = 'studio';
+  static const String _loudnessPreset = 'loudness';
+  static const String _classicPreset = 'classic';
+
+  /// Every setting of the engine's [preset] by its engine name.
+  static Map<String, double> presetValues(String preset) => _settingsMap(_presetOf(preset));
+
+  /// Measures the take [file] (FLAC or WAV); [path] names it in errors.
+  static RecordingAnalysisModel analyze(Uint8List file, {required String path}) =>
+      _analysisModel(audio.VocalEnhancer().analyze(_decode(file, path)));
+
+  /// Enhances the take [file] (FLAC or WAV) with the engine's [preset] name and [settings]. The enhanced take is
+  /// 24-bit FLAC when [outputPath] ends with `.flac`, else 24-bit WAV; the paths only go into the report.
+  static EnhancedTakeModel enhance(
+    Uint8List file, {
+    required String inputPath,
+    required String outputPath,
+    required String preset,
+    required Map<String, double> settings,
+    required audio.AudioProgressListener onProgress,
+  }) {
+    final Stopwatch watch = Stopwatch()..start();
+    final audio.EnhanceSettings applied = _settingsOf(preset, settings);
+    final audio.PcmAudio take = _decode(file, inputPath);
+    final audio.EnhanceResult result = audio.VocalEnhancer().enhance(take, settings: applied, onProgress: onProgress);
+    final Uint8List wav = audio.WavCodec.encode24(result.audio);
+    return EnhancedTakeModel(
+      file: TakeAudioCodec.isFlacPath(outputPath) ? TakeAudioCodec.flacOf(wav) : wav,
+      report: EnhanceReportModel(
+        inputPath: inputPath,
+        outputPath: outputPath,
+        settings: _settingsMap(applied),
+        before: _analysisModel(result.before),
+        after: _analysisModel(result.after),
+        secondsSpent: watch.elapsedMicroseconds / Duration.microsecondsPerSecond,
+        keptFromSeconds: result.keptFrom / take.sampleRate,
+        keptToSeconds: result.keptTo / take.sampleRate,
+      ),
+    );
+  }
+
+  /// The engine's [progress] as the app keeps it.
+  static EnhanceProgressModel progressModel(audio.AudioProgress progress) => EnhanceProgressModel(
+    step: progress.step,
+    steps: progress.steps,
+    label: progress.label,
+    fraction: progress.fraction,
+  );
+
+  static audio.PcmAudio _decode(Uint8List file, String path) {
+    try {
+      return audio.WavCodec.decode(TakeAudioCodec.wavOf(file));
+    } on audio.WavFormatException catch (e) {
+      throw VocalEnhanceEngineException('$path$_separator${e.message}');
+    } on FormatException catch (e) {
+      throw VocalEnhanceEngineException('$path$_separator${e.message}');
+    }
+  }
+
+  /// The preset by its engine name, then the [overrides] on top.
+  ///
+  /// Whatever the preset, a one-channel take always comes out as mono-compatible pseudo-stereo:
+  /// most microphones (laptops, most phones) give a single channel.
+  static audio.EnhanceSettings _settingsOf(String preset, Map<String, double> overrides) {
+    final Map<String, double> current = _settingsMap(_presetOf(preset))
+      ..addAll(overrides)
+      ..[_Key.widenMono] = 1;
+    double value(String key) => current[key]!;
+    return audio.EnhanceSettings(
+      alignStereo: value(_Key.alignStereo) > 0,
+      toneMaxBoostDb: value(_Key.toneMaxBoostDb),
+      toneMaxCutDb: value(_Key.toneMaxCutDb),
+      highPassHz: value(_Key.highPassHz),
+      noiseReductionDb: value(_Key.noiseReductionDb),
+      noiseSensitivity: value(_Key.noiseSensitivity),
+      noiseProfileSeconds: value(_Key.noiseProfileSeconds),
+      mudCutDb: value(_Key.mudCutDb),
+      mudHz: value(_Key.mudHz),
+      presenceDb: value(_Key.presenceDb),
+      presenceHz: value(_Key.presenceHz),
+      airDb: value(_Key.airDb),
+      airHz: value(_Key.airHz),
+      deEssDb: value(_Key.deEssDb),
+      compressionRatio: value(_Key.compressionRatio),
+      compressionThresholdDb: value(_Key.compressionThresholdDb),
+      compressionAttackSeconds: value(_Key.compressionAttackS),
+      compressionReleaseSeconds: value(_Key.compressionReleaseS),
+      expanderRatio: value(_Key.expanderRatio),
+      expanderBelowDb: value(_Key.expanderBelowDb),
+      expanderFloorDb: value(_Key.expanderFloorDb),
+      widenMono: value(_Key.widenMono) > 0,
+      monoWidthDb: value(_Key.monoWidthDb),
+      targetLufs: value(_Key.targetLufs),
+      maxGainDb: value(_Key.maxGainDb),
+      truePeakDb: value(_Key.truePeakDb),
+      limiterReleaseSeconds: value(_Key.limiterReleaseS),
+      trimSilence: value(_Key.trimSilence) > 0,
+      trimPaddingSeconds: value(_Key.trimPaddingS),
+      alignMaxLagSeconds: value(_Key.alignMaxLagS),
+      toneNoBoostBelowHz: value(_Key.toneNoBoostBelowHz),
+      noiseTransitionDb: value(_Key.noiseTransitionDb),
+      deEssLowHz: value(_Key.deEssLowHz),
+      deEssHighHz: value(_Key.deEssHighHz),
+      deEssAboveVoiceDb: value(_Key.deEssAboveVoiceDb),
+      deEssAttackSeconds: value(_Key.deEssAttackS),
+      deEssReleaseSeconds: value(_Key.deEssReleaseS),
+      compressionKneeDb: value(_Key.compressionKneeDb),
+      expanderOpenSeconds: value(_Key.expanderOpenS),
+      expanderCloseSeconds: value(_Key.expanderCloseS),
+      monoWidthLowHz: value(_Key.monoWidthLowHz),
+      monoWidthHighHz: value(_Key.monoWidthHighHz),
+      limiterLookaheadSeconds: value(_Key.limiterLookaheadS),
+      limiterMakeupMaxDb: value(_Key.limiterMakeupMaxDb),
+      trimAboveNoiseDb: value(_Key.trimAboveNoiseDb),
+      trimBelowLoudDb: value(_Key.trimBelowLoudDb),
+      trimSilenceBelowLoudDb: value(_Key.trimSilenceBelowLoudDb),
+      trimFadeSeconds: value(_Key.trimFadeS),
+    );
+  }
+
+  /// The settings of the engine's [preset] name; an unknown name is the natural preset.
+  static audio.EnhanceSettings _presetOf(String preset) => switch (preset) {
+    _studioPreset => audio.EnhancePreset.studio.settings,
+    _loudnessPreset => audio.EnhancePreset.loudnessOnly.settings,
+    _classicPreset => audio.EnhancePreset.classic.settings,
+    _ => audio.EnhancePreset.natural.settings,
+  };
+
+  /// [settings] under the engine's names, as the report lists them.
+  static Map<String, double> _settingsMap(audio.EnhanceSettings settings) => <String, double>{
+    _Key.alignStereo: settings.alignStereo ? 1 : 0,
+    _Key.toneMaxBoostDb: settings.toneMaxBoostDb,
+    _Key.toneMaxCutDb: settings.toneMaxCutDb,
+    _Key.highPassHz: settings.highPassHz,
+    _Key.noiseReductionDb: settings.noiseReductionDb,
+    _Key.noiseSensitivity: settings.noiseSensitivity,
+    _Key.noiseProfileSeconds: settings.noiseProfileSeconds,
+    _Key.mudCutDb: settings.mudCutDb,
+    _Key.mudHz: settings.mudHz,
+    _Key.presenceDb: settings.presenceDb,
+    _Key.presenceHz: settings.presenceHz,
+    _Key.airDb: settings.airDb,
+    _Key.airHz: settings.airHz,
+    _Key.deEssDb: settings.deEssDb,
+    _Key.compressionRatio: settings.compressionRatio,
+    _Key.compressionThresholdDb: settings.compressionThresholdDb,
+    _Key.compressionAttackS: settings.compressionAttackSeconds,
+    _Key.compressionReleaseS: settings.compressionReleaseSeconds,
+    _Key.expanderRatio: settings.expanderRatio,
+    _Key.expanderBelowDb: settings.expanderBelowDb,
+    _Key.expanderFloorDb: settings.expanderFloorDb,
+    _Key.widenMono: settings.widenMono ? 1 : 0,
+    _Key.monoWidthDb: settings.monoWidthDb,
+    _Key.targetLufs: settings.targetLufs,
+    _Key.maxGainDb: settings.maxGainDb,
+    _Key.truePeakDb: settings.truePeakDb,
+    _Key.limiterReleaseS: settings.limiterReleaseSeconds,
+    _Key.trimSilence: settings.trimSilence ? 1 : 0,
+    _Key.trimPaddingS: settings.trimPaddingSeconds,
+    _Key.alignMaxLagS: settings.alignMaxLagSeconds,
+    _Key.toneNoBoostBelowHz: settings.toneNoBoostBelowHz,
+    _Key.noiseTransitionDb: settings.noiseTransitionDb,
+    _Key.deEssLowHz: settings.deEssLowHz,
+    _Key.deEssHighHz: settings.deEssHighHz,
+    _Key.deEssAboveVoiceDb: settings.deEssAboveVoiceDb,
+    _Key.deEssAttackS: settings.deEssAttackSeconds,
+    _Key.deEssReleaseS: settings.deEssReleaseSeconds,
+    _Key.compressionKneeDb: settings.compressionKneeDb,
+    _Key.expanderOpenS: settings.expanderOpenSeconds,
+    _Key.expanderCloseS: settings.expanderCloseSeconds,
+    _Key.monoWidthLowHz: settings.monoWidthLowHz,
+    _Key.monoWidthHighHz: settings.monoWidthHighHz,
+    _Key.limiterLookaheadS: settings.limiterLookaheadSeconds,
+    _Key.limiterMakeupMaxDb: settings.limiterMakeupMaxDb,
+    _Key.trimAboveNoiseDb: settings.trimAboveNoiseDb,
+    _Key.trimBelowLoudDb: settings.trimBelowLoudDb,
+    _Key.trimSilenceBelowLoudDb: settings.trimSilenceBelowLoudDb,
+    _Key.trimFadeS: settings.trimFadeSeconds,
+  };
+
+  static RecordingAnalysisModel _analysisModel(audio.RecordingAnalysis analysis) {
+    double? finite(double value) => value.isFinite ? value : null;
+    return RecordingAnalysisModel(
+      durationSeconds: analysis.durationSeconds,
+      sampleRate: analysis.sampleRate,
+      channels: analysis.channels,
+      integratedLufs: finite(analysis.integratedLufs),
+      truePeakDb: finite(analysis.truePeakDb),
+      clippedPercent: analysis.clippedPercent,
+      noiseFloorDb: finite(analysis.noiseFloorDb),
+      signalToNoiseDb: finite(analysis.signalToNoiseDb),
+      isClipped: analysis.isClipped,
+      isTooQuiet: analysis.isTooQuiet,
+      isNoisy: analysis.isNoisy,
+    );
+  }
+}
+
+/// The engine's snake_case setting names, as presets, overrides and reports use them.
+abstract final class _Key {
+  static const String airDb = 'air_db';
+  static const String airHz = 'air_hz';
+  static const String alignMaxLagS = 'align_max_lag_s';
+  static const String alignStereo = 'align_stereo';
+  static const String compressionAttackS = 'compression_attack_s';
+  static const String compressionKneeDb = 'compression_knee_db';
+  static const String compressionRatio = 'compression_ratio';
+  static const String compressionReleaseS = 'compression_release_s';
+  static const String compressionThresholdDb = 'compression_threshold_db';
+  static const String deEssAboveVoiceDb = 'de_ess_above_voice_db';
+  static const String deEssAttackS = 'de_ess_attack_s';
+  static const String deEssDb = 'de_ess_db';
+  static const String deEssHighHz = 'de_ess_high_hz';
+  static const String deEssLowHz = 'de_ess_low_hz';
+  static const String deEssReleaseS = 'de_ess_release_s';
+  static const String expanderBelowDb = 'expander_below_db';
+  static const String expanderCloseS = 'expander_close_s';
+  static const String expanderFloorDb = 'expander_floor_db';
+  static const String expanderOpenS = 'expander_open_s';
+  static const String expanderRatio = 'expander_ratio';
+  static const String highPassHz = 'high_pass_hz';
+  static const String limiterLookaheadS = 'limiter_lookahead_s';
+  static const String limiterMakeupMaxDb = 'limiter_makeup_max_db';
+  static const String limiterReleaseS = 'limiter_release_s';
+  static const String maxGainDb = 'max_gain_db';
+  static const String monoWidthDb = 'mono_width_db';
+  static const String monoWidthHighHz = 'mono_width_high_hz';
+  static const String monoWidthLowHz = 'mono_width_low_hz';
+  static const String mudCutDb = 'mud_cut_db';
+  static const String mudHz = 'mud_hz';
+  static const String noiseProfileSeconds = 'noise_profile_seconds';
+  static const String noiseReductionDb = 'noise_reduction_db';
+  static const String noiseSensitivity = 'noise_sensitivity';
+  static const String noiseTransitionDb = 'noise_transition_db';
+  static const String presenceDb = 'presence_db';
+  static const String presenceHz = 'presence_hz';
+  static const String targetLufs = 'target_lufs';
+  static const String toneMaxBoostDb = 'tone_max_boost_db';
+  static const String toneMaxCutDb = 'tone_max_cut_db';
+  static const String toneNoBoostBelowHz = 'tone_no_boost_below_hz';
+  static const String trimAboveNoiseDb = 'trim_above_noise_db';
+  static const String trimBelowLoudDb = 'trim_below_loud_db';
+  static const String trimFadeS = 'trim_fade_s';
+  static const String trimPaddingS = 'trim_padding_s';
+  static const String trimSilence = 'trim_silence';
+  static const String trimSilenceBelowLoudDb = 'trim_silence_below_loud_db';
+  static const String truePeakDb = 'true_peak_db';
+  static const String widenMono = 'widen_mono';
+}

@@ -1,11 +1,14 @@
 import '../../../../core/presentation/l10n/app_translations.dart';
 import '../../../../core/presentation/theme.dart';
+import '../../../practice/presentation/l10n/practice_texts.dart';
 import '../../domain/entities/song_difference.dart';
+import '../../domain/entities/sync_category.dart';
 import '../../domain/entities/sync_change.dart';
 import '../../domain/entities/sync_failure.dart';
 import '../../domain/entities/sync_state.dart';
 import '../../domain/entities/sync_step.dart';
 import '../../domain/entities/sync_summary.dart';
+import '../widgets/sync_peer_dialog_widget.dart';
 import '../widgets/sync_changes_widget.dart';
 import '../widgets/sync_qr_widget.dart';
 import '../widgets/sync_summary_widget.dart';
@@ -16,6 +19,8 @@ extension SyncFailureText on SyncFailure {
   String text(Translations t) => switch (this) {
     SyncFailure.emptyCode => t.sync.failure.emptyCode,
     SyncFailure.notACode => t.sync.failure.notACode,
+    SyncFailure.notABackup => t.backup.failure.notABackup,
+    SyncFailure.tooBigForCodes => t.sync.failure.tooBigForCodes,
     SyncFailure.noNetwork => t.sync.failure.noNetwork,
     SyncFailure.host => t.sync.failure.host,
     SyncFailure.busy => t.sync.failure.busy,
@@ -65,6 +70,7 @@ extension SyncChangeText on SyncChange {
   static const String _dateSeparator = '.';
   static const String _timeSeparator = ':';
   static const String _listSeparator = ', ';
+  static const String _lineSeparator = '\n';
   static const String _zero = '0';
 
   /// What is added, deleted or changed, in the language of [t].
@@ -72,17 +78,38 @@ extension SyncChangeText on SyncChange {
     final String song = songTitle ?? t.sync.goneSong;
     final DateTime? recordedAt = coverRecordedAt;
     return switch (subject) {
-      SyncSubject.practice => t.sync.practiceItem(n: count),
+      SyncSubject.songsOpened => t.song.recentlyOpened,
+      SyncSubject.coversPlayed => t.song.recentlyPlayed,
       SyncSubject.cover when recordedAt != null => t.sync.coverTitle(song: song, date: _date(recordedAt)),
       SyncSubject.song when kind == SyncChangeKind.add && count > 0 =>
         '${t.sync.songItem(song: song)}$_listSeparator${t.sync.withCovers(n: count)}',
-      SyncSubject.song || SyncSubject.cover => t.sync.songItem(song: song),
+      SyncSubject.song || SyncSubject.cover || SyncSubject.practice => t.sync.songItem(song: song),
     };
   }
 
-  /// When it was deleted, what differs or that it was deleted, with the other device named
+  /// When it was deleted, what differs, how much there is or that it was deleted, with the other device named
   /// [peer]; `null` when there is nothing to tell.
   String? detail(Translations t, String peer) {
+    final String? amount = switch (subject) {
+      SyncSubject.practice =>
+        '${t.practiceTexts.sessionsText(count)}$_listSeparator${t.practiceTexts.timeText(practiceTime)}',
+      SyncSubject.songsOpened => t.sync.songsCount(n: count),
+      SyncSubject.coversPlayed => t.sync.coversCount(n: count),
+      SyncSubject.song || SyncSubject.cover => null,
+    };
+    final String? state = _state(t, peer);
+    if (amount == null || state == null) return amount ?? state;
+    return '$amount$_lineSeparator$state';
+  }
+
+  /// The [detail] of a change that comes from the file called [fileName]: the file does not say which device made it.
+  String? detailInFile(Translations t, String fileName) {
+    final DateTime? at = deletedAt;
+    if (kind != SyncChangeKind.delete || at == null) return detail(t, fileName);
+    return t.sync.deletedThereAt(date: _date(at), time: '${_two(at.hour)}$_timeSeparator${_two(at.minute)}');
+  }
+
+  String? _state(Translations t, String peer) {
     final DateTime? at = deletedAt;
     if (kind == SyncChangeKind.delete && at != null) {
       final String time = '${_two(at.hour)}$_timeSeparator${_two(at.minute)}';
@@ -137,6 +164,15 @@ extension SyncWidgetTexts on Translations {
     cancelLabel: common.cancel,
   );
 
+  /// The texts of the question what the other device is.
+  SyncPeerDialogTexts get syncPeer => SyncPeerDialogTexts(
+    titleText: sync.peer.title,
+    appLabel: sync.peer.app,
+    appHint: sync.peer.appHint,
+    codesLabel: sync.peer.codes,
+    codesHint: sync.peer.codesHint,
+  );
+
   /// The texts of the review of the changes with the device [peerName].
   SyncChangesTexts syncChanges(String peerName) => SyncChangesTexts(
     titleText: sync.reviewTitle,
@@ -144,11 +180,41 @@ extension SyncWidgetTexts on Translations {
     toHereTitle: sync.toHere(device: peerName),
     toThereTitle: sync.toThere(device: peerName),
     allLabel: sync.all,
+    showListLabel: sync.showList,
+    hideListLabel: sync.hideList,
+    categoryTitleOf: _categoryTitleOf,
     applyLabel: _applyLabel,
     cancelLabel: common.cancel,
     badgeOf: _badgeOf,
     titleOf: _titleOf,
     detailOf: (SyncChange change) => change.detail(this, peerName),
+  );
+
+  /// The texts of the review of what can be taken from the file called [fileName].
+  SyncChangesTexts importChanges(String fileName) => SyncChangesTexts(
+    titleText: backup.reviewTitle,
+    messageText: backup.reviewMessage,
+    toHereTitle: backup.fromFile(file: fileName),
+    toThereTitle: backup.fromFile(file: fileName),
+    allLabel: sync.all,
+    showListLabel: sync.showList,
+    hideListLabel: sync.hideList,
+    categoryTitleOf: _categoryTitleOf,
+    applyLabel: _importLabel,
+    cancelLabel: common.cancel,
+    badgeOf: _badgeOf,
+    titleOf: _titleOf,
+    detailOf: (SyncChange change) => change.detailInFile(this, fileName),
+  );
+
+  /// The texts of the review of what another device showed as QR codes.
+  SyncChangesTexts get codeChanges => importChanges(sync.anotherDevice);
+
+  /// What an import changed here, counted.
+  String importResult(SyncSummary summary) => backup.importResult(
+    list:
+        _counts(summary.songsReceived, summary.coversReceived, summary.sessionsReceived) +
+        _changes(summary.deletedHere, summary.updatedHere),
   );
 
   /// The texts of the result of a synchronisation, counted.
@@ -165,7 +231,23 @@ extension SyncWidgetTexts on Translations {
     doneLabel: sync.done,
   );
 
+  /// How to send by QR codes and how long showing everything once takes.
+  String codeSendHint(Duration roundTime) => sync.codes.sendHint(n: roundTime.inSeconds + 1);
+
+  /// How much of the codes is read.
+  String codeProgress(double fraction) =>
+      fraction == 0 ? sync.codes.receiveHint : sync.codes.progress(percent: (fraction * AppTheme.percent).floor());
+
+  String _importLabel(int count) => backup.importChosen(n: count);
+
   String _applyLabel(int count) => sync.applyChosen(n: count);
+
+  String _categoryTitleOf(SyncCategory category) => switch (category) {
+    SyncCategory.songs => song.tabSongs,
+    SyncCategory.covers => song.tabCovers,
+    SyncCategory.practice => settings.clearPractice,
+    SyncCategory.history => settings.clearHistory,
+  };
 
   String _badgeOf(SyncChange change) => change.badge(this);
 

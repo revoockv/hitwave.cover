@@ -4,7 +4,8 @@
 # a manual run keeps them as workflow artifacts.
 name: CI
 
-# main gets only what develop has already passed and a release tag checks it again, so pushes to main run nothing.
+# main gets only what develop has already passed and a release tag checks it again, so pushes to main run no CI (they
+# publish the web version: pages.yml).
 on:
   push:
     branches: [develop]
@@ -90,7 +91,7 @@ jobs:
       - name: Web
         if: matrix.target == 'web'
         run: |
-          flutter build web --release
+          tool/build_web.sh
           mkdir -p dist && (cd build/web && zip -qr "../../dist/$NAME.zip" .)
       - name: Linux
         if: matrix.target == 'linux'
@@ -137,6 +138,8 @@ jobs:
           ls dist/* >/dev/null 2>&1 || { echo "no builds to release"; exit 1; }
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
+            tool/publish_release_notes.sh "$TAG"
           else
-            gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag dist/*
+            tool/release_notes.sh "${TAG#v}" dist/* > "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag dist/*
           fi

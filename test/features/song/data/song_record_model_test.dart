@@ -41,10 +41,10 @@ void main() {
       covers: <CoverModel>[CoverModel(id: 'c1', timestamp: 1, audioBytes: <int>[])],
     );
 
-    final SongRecordModel changed = record.withScrollSpeed(LyricsLayout.wide, 0.9).withLyrics('la la');
+    final SongRecordModel changed = record.withScrollSpeed(LyricsLayout.wide, 18).withLyrics('la la');
 
     expect(changed.scrollSpeed, 0.3);
-    expect(changed.wideScrollSpeed, 0.9);
+    expect(changed.toSongModel().wideScrollSpeed, 18);
     expect(changed.lyrics, 'la la');
     expect(changed.album, 'Rubber Soul');
     expect(changed.covers, hasLength(1));

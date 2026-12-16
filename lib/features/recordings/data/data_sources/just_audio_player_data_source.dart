@@ -2,11 +2,16 @@ import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
 
+import '../../../../core/data/data_sources/app_files_data_source.dart';
 import 'audio_player_data_source.dart';
 
 /// [AudioPlayerDataSource] on `just_audio`.
 final class JustAudioPlayerDataSource implements AudioPlayerDataSource {
+  final AppFilesDataSource _files;
   final AudioPlayer _player = AudioPlayer();
+
+  /// Creates the player of [_files].
+  JustAudioPlayerDataSource({required this._files});
 
   @override
   Stream<Duration> get positions => _player.positionStream;
@@ -20,7 +25,7 @@ final class JustAudioPlayerDataSource implements AudioPlayerDataSource {
 
   @override
   Future<Duration> open(String path, {Duration? start, Duration? end}) async {
-    final UriAudioSource file = AudioSource.file(path);
+    final UriAudioSource file = AudioSource.uri(await _files.playableUri(path));
     final AudioSource source = start == null && end == null
         ? file
         : ClippingAudioSource(child: file, start: start, end: end);

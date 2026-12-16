@@ -16,20 +16,14 @@ final class LyricsControlsWidget extends StatelessWidget {
   /// Fade duration of the panel.
   static const Duration _fadeDuration = Duration(milliseconds: 250);
 
-  /// Number of slider steps.
-  static const int _sliderDivisions = 20;
-
   /// Number of steps of the space slider.
   static const int _leadInDivisions = 16;
 
   /// Width of the slider labels, so both sliders start at the same place.
   static const double _labelWidth = 80;
 
-  /// Digits after the point in the speed value.
-  static const int _speedDigits = 1;
-
-  /// Shows the space as percent of the screen height.
-  static const int _percent = 100;
+  /// Least width of the slider values, so the sliders are equally long and do not change while a value does.
+  static const double _valueWidth = 52;
 
   /// Percent sign after the space value.
   static const String _percentSign = '%';
@@ -40,7 +34,7 @@ final class LyricsControlsWidget extends StatelessWidget {
   /// Whether the lyrics scroll.
   final bool isScrolling;
 
-  /// The scroll speed.
+  /// The scroll speed in pixels per second.
   final double speed;
 
   /// Lowest speed of the slider.
@@ -93,6 +87,9 @@ final class LyricsControlsWidget extends StatelessWidget {
 
   /// Speed label text.
   final String speedLabel;
+
+  /// [speed] with its unit.
+  final String speedText;
 
   /// Stop button label text.
   final String stopLabel;
@@ -150,6 +147,7 @@ final class LyricsControlsWidget extends StatelessWidget {
     required this.onLeadInChosen,
     required this.leadInLabel,
     required this.speedLabel,
+    required this.speedText,
     required this.stopLabel,
     required this.startLabel,
     required this.stopRecordingLabel,
@@ -205,22 +203,24 @@ final class LyricsControlsWidget extends StatelessWidget {
                           LyricsSliderRowWidget(
                             label: speedLabel,
                             labelWidth: _labelWidth,
+                            valueWidth: _valueWidth,
                             value: speed,
                             min: minSpeed,
                             max: maxSpeed,
-                            divisions: _sliderDivisions,
-                            valueText: speed.toStringAsFixed(_speedDigits),
+                            divisions: (maxSpeed - minSpeed).round(),
+                            valueText: speedText,
                             onChanged: onSpeedChanged,
                             onChangeEnd: onSpeedChosen,
                           ),
                           LyricsSliderRowWidget(
                             label: leadInLabel,
                             labelWidth: _labelWidth,
+                            valueWidth: _valueWidth,
                             value: leadIn,
                             min: minLeadIn,
                             max: maxLeadIn,
                             divisions: _leadInDivisions,
-                            valueText: '${(leadIn * _percent).round()}$_percentSign',
+                            valueText: '${(leadIn * AppTheme.percent).round()}$_percentSign',
                             onChanged: onLeadInChanged,
                             onChangeEnd: onLeadInChosen,
                           ),

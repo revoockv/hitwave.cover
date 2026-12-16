@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
-/// The samples of a WAV file as floating point numbers in [-1, 1], one list per channel.
+import '../../../../core/data/data_sources/flac_decoder.dart';
+import '../../../../core/data/models/pcm_samples_model.dart';
+
+/// The samples of a take file as floating point numbers in [-1, 1], one list per channel.
 ///
-/// Reads uncompressed PCM of 16, 24 or 32 bits and 32-bit float, the formats the recorder and
-/// the audio engine write.
+/// Reads FLAC (the takes since version 1.4) and WAV of 16, 24 or 32 bits and 32-bit float, the formats the recorder
+/// and the audio engine write.
 final class WavPcmModel {
   static const String _riff = 'RIFF';
   static const String _wave = 'WAVE';
@@ -38,8 +41,9 @@ final class WavPcmModel {
   /// Creates a [WavPcmModel].
   const WavPcmModel({required this.sampleRate, required this.channels});
 
-  /// Reads the WAV file in [bytes]; throws a [FormatException] for anything else.
+  /// Reads the FLAC or WAV file in [bytes]; throws a [FormatException] for anything else.
   factory WavPcmModel.fromBytes(Uint8List bytes) {
+    if (FlacDecoder.isFlac(bytes)) return WavPcmModel._fromSamples(FlacDecoder.decode(bytes));
     final ByteData data = ByteData.sublistView(bytes);
     if (bytes.length < _headerSize || _id(bytes, 0) != _riff || _id(bytes, _idSize * 2) != _wave) {
       throw const FormatException(_notWavError);
@@ -67,6 +71,17 @@ final class WavPcmModel {
       position = body + size + (size & 1);
     }
     throw const FormatException(_notWavError);
+  }
+
+  static WavPcmModel _fromSamples(PcmSamplesModel pcm) {
+    final double scale = (1 << (pcm.bitsPerSample - 1)).toDouble();
+    return WavPcmModel(
+      sampleRate: pcm.sampleRate,
+      channels: <Float64List>[
+        for (final Int32List channel in pcm.channels)
+          Float64List.fromList(<double>[for (final int sample in channel) sample / scale]),
+      ],
+    );
   }
 
   static WavPcmModel _read(

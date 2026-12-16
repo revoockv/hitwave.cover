@@ -60,55 +60,37 @@ class Translations$backup$en {
 
 	// Translations
 
-	/// en: 'Cancel import'
-	String get cancelImport => 'Cancel import';
-
-	/// en: '“{song}” is already in your songs.'
-	String conflictMessage({required Object song}) => '“${song}” is already in your songs.';
-
-	/// en: 'This song is already here'
-	String get conflictTitle => 'This song is already here';
-
 	/// en: 'Choose a folder for the export'
 	String get exportDialogTitle => 'Choose a folder for the export';
 
 	late final Translations$backup$failure$en failure = Translations$backup$failure$en.internal(_root);
 
-	/// en: '(one) {Do the same for the other {n} song} (other) {Do the same for the other {n} songs}'
-	String forOthers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Do the same for the other ${n} song',
-		other: 'Do the same for the other ${n} songs',
-	);
+	/// en: 'From «{file}»'
+	String fromFile({required Object file}) => 'From «${file}»';
+
+	/// en: 'Import the ticked ({n})'
+	String importChosen({required Object n}) => 'Import the ticked (${n})';
 
 	/// en: 'From a file, also from Google Drive'
 	String get importHint => 'From a file, also from Google Drive';
 
-	/// en: 'Import finished: added {added}, replaced {replaced}, skipped {skipped}'
-	String importSummary({required Object added, required Object replaced, required Object skipped}) => 'Import finished: added ${added}, replaced ${replaced}, skipped ${skipped}';
+	/// en: 'Import finished: {list}'
+	String importResult({required Object list}) => 'Import finished: ${list}';
 
 	/// en: 'Include takes'
 	String get includeRecordings => 'Include takes';
 
-	/// en: 'Keep both'
-	String get keepBoth => 'Keep both';
-
-	/// en: 'Add the song from the file next to yours, with a number'
-	String get keepBothHint => 'Add the song from the file next to yours, with a number';
-
-	/// en: 'The lyrics in the file are different.'
-	String get otherLyrics => 'The lyrics in the file are different.';
+	/// en: 'Everything in this file is already here'
+	String get nothingNew => 'Everything in this file is already here';
 
 	/// en: 'Takes are kept only on this device; with them the file becomes a ZIP archive.'
 	String get recordingsNote => 'Takes are kept only on this device; with them the file becomes a ZIP archive.';
 
-	/// en: 'Replace'
-	String get replace => 'Replace';
+	/// en: 'Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.'
+	String get reviewMessage => 'Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.';
 
-	/// en: 'Take the lyrics from the file; your covers and takes stay'
-	String get replaceHint => 'Take the lyrics from the file; your covers and takes stay';
-
-	/// en: 'The lyrics in the file are the same.'
-	String get sameLyrics => 'The lyrics in the file are the same.';
+	/// en: 'Choose what to import'
+	String get reviewTitle => 'Choose what to import';
 
 	/// en: 'Share a backup'
 	String get share => 'Share a backup';
@@ -116,14 +98,10 @@ class Translations$backup$en {
 	/// en: 'Save it to Google Drive or send it to another app'
 	String get shareHint => 'Save it to Google Drive or send it to another app';
 
-	/// en: 'The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.'
-	String get shareQuestion => 'The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.';
+	/// en: 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.'
+	String get shareQuestion => 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.';
 
-	/// en: 'Skip'
-	String get skip => 'Skip';
-
-	/// en: 'Keep yours as it is'
-	String get skipHint => 'Keep yours as it is';
+	late final Translations$backup$songbook$en songbook = Translations$backup$songbook$en.internal(_root);
 }
 
 // Path: common
@@ -433,9 +411,6 @@ class Translations$settings$en {
 	/// en: 'Language'
 	String get language => 'Language';
 
-	/// en: 'Recording'
-	String get recording => 'Recording';
-
 	/// en: 'Settings'
 	String get open => 'Settings';
 
@@ -451,8 +426,13 @@ class Translations$settings$en {
 	/// en: 'To learn more about the project or support it, visit its page'
 	String get projectHint => 'To learn more about the project or support it, visit its page';
 
+	/// en: 'Recording'
+	String get recording => 'Recording';
+
 	/// en: 'Could not save the settings'
 	String get saveFailed => 'Could not save the settings';
+
+	late final Translations$settings$storage$en storage = Translations$settings$storage$en.internal(_root);
 
 	/// en: 'Support'
 	String get support => 'Support';
@@ -525,16 +505,13 @@ class Translations$song$en {
 	/// en: 'Export finished'
 	String get exportDone => 'Export finished';
 
-	/// en: 'The songs will be saved to a file in the chosen folder.'
-	String get exportQuestion => 'The songs will be saved to a file in the chosen folder.';
+	/// en: 'The songs, practice and history will be saved to a file. On import you choose what to take from it.'
+	String get exportQuestion => 'The songs, practice and history will be saved to a file. On import you choose what to take from it.';
 
 	/// en: 'Export'
 	String get exportSongs => 'Export';
 
 	late final Translations$song$failure$en failure = Translations$song$failure$en.internal(_root);
-
-	/// en: 'The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.'
-	String get importQuestion => 'The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.';
 
 	/// en: 'Import'
 	String get importSongs => 'Import';
@@ -613,6 +590,9 @@ class Translations$song$en {
 	/// en: 'Speed'
 	String get speed => 'Speed';
 
+	/// en: '{n} px/s'
+	String speedValue({required Object n}) => '${n} px/s';
+
 	/// en: 'Start'
 	String get start => 'Start';
 
@@ -666,6 +646,8 @@ class Translations$sync$en {
 	/// en: 'Code copied'
 	String get codeCopied => 'Code copied';
 
+	late final Translations$sync$codes$en codes = Translations$sync$codes$en.internal(_root);
+
 	/// en: 'Connect'
 	String get connect => 'Connect';
 
@@ -703,20 +685,22 @@ class Translations$sync$en {
 	/// en: 'a song that is gone'
 	String get goneSong => 'a song that is gone';
 
+	/// en: 'Hide the list'
+	String get hideList => 'Hide the list';
+
 	/// en: 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.'
 	String get intro => 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.';
 
 	/// en: 'or paste the code from another device'
 	String get orPaste => 'or paste the code from another device';
 
+	late final Translations$sync$peer$en peer = Translations$sync$peer$en.internal(_root);
+
 	/// en: '{device}: {step}'
 	String peerStep({required Object device, required Object step}) => '${device}: ${step}';
 
 	/// en: '{device} stopped syncing: {reason}'
 	String peerStopped({required Object device, required Object reason}) => '${device} stopped syncing: ${reason}';
-
-	/// en: 'Practice sessions: {n}'
-	String practiceItem({required Object n}) => 'Practice sessions: ${n}';
 
 	/// en: 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.'
 	String get qrHint => 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.';
@@ -747,6 +731,9 @@ class Translations$sync$en {
 
 	/// en: 'practice: {n}'
 	String sessionsCount({required Object n}) => 'practice: ${n}';
+
+	/// en: 'Show the list'
+	String get showList => 'Show the list';
 
 	/// en: 'Show QR code'
 	String get showQr => 'Show QR code';
@@ -782,6 +769,9 @@ class Translations$sync$en {
 
 	/// en: 'Waiting for the other device to scan the code…'
 	String get waiting => 'Waiting for the other device to scan the code…';
+
+	/// en: 'This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.'
+	String get webCantConnect => 'This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.';
 
 	/// en: 'with covers: {n}'
 	String withCovers({required Object n}) => 'with covers: ${n}';
@@ -896,14 +886,53 @@ class Translations$backup$failure$en {
 
 	// Translations
 
+	/// en: 'Could not make the songbook'
+	String get exportSongbook => 'Could not make the songbook';
+
 	/// en: 'Could not export the songs'
 	String get exportSongs => 'Could not export the songs';
 
 	/// en: 'Could not import the songs'
 	String get importSongs => 'Could not import the songs';
 
+	/// en: 'There are no songs for a songbook yet'
+	String get noSongs => 'There are no songs for a songbook yet';
+
+	/// en: 'This file is not a backup of Hitwave Cover'
+	String get notABackup => 'This file is not a backup of Hitwave Cover';
+
 	/// en: 'Could not share the backup'
 	String get shareBackup => 'Could not share the backup';
+}
+
+// Path: backup.songbook
+class Translations$backup$songbook$en {
+	Translations$backup$songbook$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Songbook (PDF)'
+	String get open => 'Songbook (PDF)';
+
+	/// en: 'Every song with its chords and tabs, each from a new page, after contents that link to them'
+	String get hint => 'Every song with its chords and tabs, each from a new page, after contents that link to them';
+
+	/// en: 'Songbook'
+	String get title => 'Songbook';
+
+	/// en: 'Contents'
+	String get contents => 'Contents';
+
+	/// en: 'Songs: {count} · {date}'
+	String subtitle({required Object count, required Object date}) => 'Songs: ${count} · ${date}';
+
+	/// en: 'The songbook is saved'
+	String get done => 'The songbook is saved';
+
+	/// en: 'Choose a folder for the songbook'
+	String get dialogTitle => 'Choose a folder for the songbook';
 }
 
 // Path: history.failure
@@ -991,6 +1020,9 @@ class Translations$recordings$failure$en {
 
 	/// en: 'Could not prepare the test clip'
 	String get enhanceSample => 'Could not prepare the test clip';
+
+	/// en: 'Could not write the take as WAV for the older version of the app'
+	String get writeWav => 'Could not write the take as WAV for the older version of the app';
 }
 
 // Path: settings.colors
@@ -1045,6 +1077,36 @@ class Translations$settings$colors$en {
 
 	/// en: 'Violet'
 	String get violet => 'Violet';
+}
+
+// Path: settings.storage
+class Translations$settings$storage$en {
+	Translations$settings$storage$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Storage'
+	String get title => 'Storage';
+
+	/// en: '${used} of ${quota} used'
+	String usedOf({required Object used, required Object quota}) => '\$${used} of \$${quota} used';
+
+	/// en: '${used} of about ${quota} used'
+	String usedOfAbout({required Object used, required Object quota}) => '\$${used} of about \$${quota} used';
+
+	/// en: '${value} MB'
+	String megabytes({required Object value}) => '\$${value} MB';
+
+	/// en: '${value} GB'
+	String gigabytes({required Object value}) => '\$${value} GB';
+
+	/// en: 'Almost full: export a backup and delete old covers, or new takes may not be saved'
+	String get nearlyFull => 'Almost full: export a backup and delete old covers, or new takes may not be saved';
+
+	/// en: 'The browser may delete this data when the device runs out of space, so keep a backup'
+	String get notKept => 'The browser may delete this data when the device runs out of space, so keep a backup';
 }
 
 // Path: settings.themes
@@ -1149,6 +1211,30 @@ class Translations$sync$badge$en {
 	String get update => 'Change';
 }
 
+// Path: sync.codes
+class Translations$sync$codes$en {
+	Translations$sync$codes$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Everything from the other device is already here'
+	String get nothingNew => 'Everything from the other device is already here';
+
+	/// en: 'Read {percent}%. Keep the camera on the codes.'
+	String progress({required Object percent}) => 'Read ${percent}%. Keep the camera on the codes.';
+
+	/// en: 'Point the camera at the QR code on the other device so that the whole code is visible.'
+	String get receiveHint => 'Point the camera at the QR code on the other device so that the whole code is visible.';
+
+	/// en: 'Show the codes'
+	String get send => 'Show the codes';
+
+	/// en: 'On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s.'
+	String sendHint({required Object n}) => 'On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.';
+}
+
 // Path: sync.difference
 class Translations$sync$difference$en {
 	Translations$sync$difference$en.internal(this._root);
@@ -1201,6 +1287,33 @@ class Translations$sync$failure$en {
 
 	/// en: 'The other device stopped syncing'
 	String get peerStopped => 'The other device stopped syncing';
+
+	/// en: 'There is too much data for QR codes. Use Export and Import.'
+	String get tooBigForCodes => 'There is too much data for QR codes. Use Export and Import.';
+}
+
+// Path: sync.peer
+class Translations$sync$peer$en {
+	Translations$sync$peer$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'What is the other device?'
+	String get title => 'What is the other device?';
+
+	/// en: 'The app on the same Wi‑Fi'
+	String get app => 'The app on the same Wi‑Fi';
+
+	/// en: 'Android or a computer. Everything goes, covers too.'
+	String get appHint => 'Android or a computer. Everything goes, covers too.';
+
+	/// en: 'The web version, or no Wi‑Fi'
+	String get codes => 'The web version, or no Wi‑Fi';
+
+	/// en: 'An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay.'
+	String get codesHint => 'An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay.';
 }
 
 // Path: sync.step
@@ -1292,8 +1405,8 @@ class Translations$vocalEnhance$failure$en {
 	/// en: 'The silence at the start cannot be negative'
 	String get negativeLeadIn => 'The silence at the start cannot be negative';
 
-	/// en: 'The enhanced take must be a .wav file'
-	String get notWav => 'The enhanced take must be a .wav file';
+	/// en: 'The enhanced take must be a .flac or .wav file'
+	String get notWav => 'The enhanced take must be a .flac or .wav file';
 
 	/// en: 'The enhanced take must be a separate file'
 	String get samePath => 'The enhanced take must be a separate file';
@@ -1615,29 +1728,32 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'appTitle' => 'Hitwave Cover',
-			'backup.cancelImport' => 'Cancel import',
-			'backup.conflictMessage' => ({required Object song}) => '“${song}” is already in your songs.',
-			'backup.conflictTitle' => 'This song is already here',
 			'backup.exportDialogTitle' => 'Choose a folder for the export',
+			'backup.failure.exportSongbook' => 'Could not make the songbook',
 			'backup.failure.exportSongs' => 'Could not export the songs',
 			'backup.failure.importSongs' => 'Could not import the songs',
+			'backup.failure.noSongs' => 'There are no songs for a songbook yet',
+			'backup.failure.notABackup' => 'This file is not a backup of Hitwave Cover',
 			'backup.failure.shareBackup' => 'Could not share the backup',
-			'backup.forOthers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Do the same for the other ${n} song', other: 'Do the same for the other ${n} songs', ), 
+			'backup.fromFile' => ({required Object file}) => 'From «${file}»',
+			'backup.importChosen' => ({required Object n}) => 'Import the ticked (${n})',
 			'backup.importHint' => 'From a file, also from Google Drive',
-			'backup.importSummary' => ({required Object added, required Object replaced, required Object skipped}) => 'Import finished: added ${added}, replaced ${replaced}, skipped ${skipped}',
+			'backup.importResult' => ({required Object list}) => 'Import finished: ${list}',
 			'backup.includeRecordings' => 'Include takes',
-			'backup.keepBoth' => 'Keep both',
-			'backup.keepBothHint' => 'Add the song from the file next to yours, with a number',
-			'backup.otherLyrics' => 'The lyrics in the file are different.',
+			'backup.nothingNew' => 'Everything in this file is already here',
 			'backup.recordingsNote' => 'Takes are kept only on this device; with them the file becomes a ZIP archive.',
-			'backup.replace' => 'Replace',
-			'backup.replaceHint' => 'Take the lyrics from the file; your covers and takes stay',
-			'backup.sameLyrics' => 'The lyrics in the file are the same.',
+			'backup.reviewMessage' => 'Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.',
+			'backup.reviewTitle' => 'Choose what to import',
 			'backup.share' => 'Share a backup',
 			'backup.shareHint' => 'Save it to Google Drive or send it to another app',
-			'backup.shareQuestion' => 'The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.',
-			'backup.skip' => 'Skip',
-			'backup.skipHint' => 'Keep yours as it is',
+			'backup.shareQuestion' => 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.',
+			'backup.songbook.open' => 'Songbook (PDF)',
+			'backup.songbook.hint' => 'Every song with its chords and tabs, each from a new page, after contents that link to them',
+			'backup.songbook.title' => 'Songbook',
+			'backup.songbook.contents' => 'Contents',
+			'backup.songbook.subtitle' => ({required Object count, required Object date}) => 'Songs: ${count} · ${date}',
+			'backup.songbook.done' => 'The songbook is saved',
+			'backup.songbook.dialogTitle' => 'Choose a folder for the songbook',
 			'common.cancel' => 'Cancel',
 			'common.clear' => 'Clear',
 			'common.delete' => 'Delete',
@@ -1727,6 +1843,7 @@ extension on Translations {
 			'recordings.failure.showInFolder' => 'Could not open the folder',
 			'recordings.failure.start' => 'Could not start recording',
 			'recordings.failure.enhanceSample' => 'Could not prepare the test clip',
+			'recordings.failure.writeWav' => 'Could not write the take as WAV for the older version of the app',
 			'recordings.microphoneHint' => 'If headphones are plugged into the jack, the system may record from them. Choose the built-in microphone.',
 			'recordings.microphoneTitle' => 'Microphone',
 			'recordings.noCovers' => 'No covers yet. Open a song, tick “Record” and press “Start”.',
@@ -1769,13 +1886,20 @@ extension on Translations {
 			'settings.colors.violet' => 'Violet',
 			'settings.data' => 'Data',
 			'settings.language' => 'Language',
-			'settings.recording' => 'Recording',
 			'settings.open' => 'Settings',
 			'settings.openMailFailed' => 'Could not open the mail app',
 			'settings.openProjectFailed' => 'Could not open the project page',
 			'settings.project' => 'Project on GitHub',
 			'settings.projectHint' => 'To learn more about the project or support it, visit its page',
+			'settings.recording' => 'Recording',
 			'settings.saveFailed' => 'Could not save the settings',
+			'settings.storage.title' => 'Storage',
+			'settings.storage.usedOf' => ({required Object used, required Object quota}) => '\$${used} of \$${quota} used',
+			'settings.storage.usedOfAbout' => ({required Object used, required Object quota}) => '\$${used} of about \$${quota} used',
+			'settings.storage.megabytes' => ({required Object value}) => '\$${value} MB',
+			'settings.storage.gigabytes' => ({required Object value}) => '\$${value} GB',
+			'settings.storage.nearlyFull' => 'Almost full: export a backup and delete old covers, or new takes may not be saved',
+			'settings.storage.notKept' => 'The browser may delete this data when the device runs out of space, so keep a backup',
 			'settings.support' => 'Support',
 			'settings.theme' => 'Theme',
 			'settings.themes.glassDark' => 'Dark glass',
@@ -1800,7 +1924,7 @@ extension on Translations {
 			'song.edit' => 'Edit',
 			'song.editSong' => 'Edit song',
 			'song.exportDone' => 'Export finished',
-			'song.exportQuestion' => 'The songs will be saved to a file in the chosen folder.',
+			'song.exportQuestion' => 'The songs, practice and history will be saved to a file. On import you choose what to take from it.',
 			'song.exportSongs' => 'Export',
 			'song.failure.addCover' => 'Could not add the cover.',
 			'song.failure.addSong' => 'Could not add the song.',
@@ -1812,7 +1936,6 @@ extension on Translations {
 			'song.failure.updateLyrics' => 'Could not save the lyrics.',
 			'song.failure.updateSong' => 'Could not update the song.',
 			'song.failure.updateSpeed' => 'Could not save the speed.',
-			'song.importQuestion' => 'The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.',
 			'song.importSongs' => 'Import',
 			'song.leadIn' => 'Lead-in',
 			'song.lyrics' => 'Lyrics',
@@ -1841,6 +1964,7 @@ extension on Translations {
 			'song.sort.name' => 'A–Z',
 			'song.sort.recent' => 'Recent',
 			'song.speed' => 'Speed',
+			'song.speedValue' => ({required Object n}) => '${n} px/s',
 			'song.start' => 'Start',
 			'song.statistics' => 'Statistics',
 			'song.stopRecording' => 'Stop recording',
@@ -1859,6 +1983,11 @@ extension on Translations {
 			'sync.badge.delete' => 'Delete',
 			'sync.badge.update' => 'Change',
 			'sync.codeCopied' => 'Code copied',
+			'sync.codes.nothingNew' => 'Everything from the other device is already here',
+			'sync.codes.progress' => ({required Object percent}) => 'Read ${percent}%. Keep the camera on the codes.',
+			'sync.codes.receiveHint' => 'Point the camera at the QR code on the other device so that the whole code is visible.',
+			'sync.codes.send' => 'Show the codes',
+			'sync.codes.sendHint' => ({required Object n}) => 'On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.',
 			'sync.connect' => 'Connect',
 			'sync.copyCode' => 'Copy code',
 			'sync.coverTitle' => ({required Object song, required Object date}) => 'Cover of “${song}” from ${date}',
@@ -1881,12 +2010,18 @@ extension on Translations {
 			'sync.failure.notACode' => 'This is not a sync code of Hitwave Cover',
 			'sync.failure.nothingWaits' => 'No sync is waiting for decisions',
 			'sync.failure.peerStopped' => 'The other device stopped syncing',
+			'sync.failure.tooBigForCodes' => 'There is too much data for QR codes. Use Export and Import.',
 			'sync.goneSong' => 'a song that is gone',
+			'sync.hideList' => 'Hide the list',
 			'sync.intro' => 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.',
 			'sync.orPaste' => 'or paste the code from another device',
+			'sync.peer.title' => 'What is the other device?',
+			'sync.peer.app' => 'The app on the same Wi‑Fi',
+			'sync.peer.appHint' => 'Android or a computer. Everything goes, covers too.',
+			'sync.peer.codes' => 'The web version, or no Wi‑Fi',
+			'sync.peer.codesHint' => 'An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay.',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} stopped syncing: ${reason}',
-			'sync.practiceItem' => ({required Object n}) => 'Practice sessions: ${n}',
 			'sync.qrHint' => 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.',
 			'sync.received' => 'Added here',
 			'sync.restoredHere' => 'Was deleted on this device',
@@ -1897,6 +2032,7 @@ extension on Translations {
 			'sync.scanTitle' => 'Scan the QR code',
 			'sync.sent' => 'Added to the other device',
 			'sync.sessionsCount' => ({required Object n}) => 'practice: ${n}',
+			'sync.showList' => 'Show the list',
 			'sync.showQr' => 'Show QR code',
 			'sync.songItem' => ({required Object song}) => 'Song «${song}»',
 			'sync.songsCount' => ({required Object n}) => 'songs: ${n}',
@@ -1916,6 +2052,7 @@ extension on Translations {
 			'sync.updateThere' => ({required Object device, required Object list}) => '«${device}» takes the ${list} of this device',
 			'sync.updatedCount' => ({required Object n}) => 'updated: ${n}',
 			'sync.waiting' => 'Waiting for the other device to scan the code…',
+			'sync.webCantConnect' => 'This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.',
 			'sync.withCovers' => ({required Object n}) => 'with covers: ${n}',
 			'tuner.title' => 'Tuner',
 			'tuner.open' => 'Tune the instrument',
@@ -1936,7 +2073,7 @@ extension on Translations {
 			'vocalEnhance.failure.analyze' => 'Could not measure the take',
 			'vocalEnhance.failure.enhance' => 'Could not enhance the take',
 			'vocalEnhance.failure.negativeLeadIn' => 'The silence at the start cannot be negative',
-			'vocalEnhance.failure.notWav' => 'The enhanced take must be a .wav file',
+			'vocalEnhance.failure.notWav' => 'The enhanced take must be a .flac or .wav file',
 			'vocalEnhance.failure.samePath' => 'The enhanced take must be a separate file',
 			'vocalEnhance.failure.unavailable' => 'Sound enhancement is not available on this platform',
 			'vocalEnhance.failure.saveOptions' => 'Could not save the enhancement settings',

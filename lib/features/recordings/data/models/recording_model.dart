@@ -157,6 +157,7 @@ final class RecordingModel {
   RecordingModel copyWith({
     String? songId,
     double? durationSeconds,
+    String? rawFile,
     String? enhancedFile,
     double? keptFromSeconds,
     double? keptToSeconds,
@@ -170,7 +171,7 @@ final class RecordingModel {
       songId: songId ?? this.songId,
       recordedAt: recordedAt,
       durationSeconds: durationSeconds ?? this.durationSeconds,
-      rawFile: rawFile,
+      rawFile: rawFile ?? this.rawFile,
       enhancedFile: enhancedFile ?? this.enhancedFile,
       keptFromSeconds: keptFromSeconds ?? this.keptFromSeconds,
       keptToSeconds: keptToSeconds ?? this.keptToSeconds,

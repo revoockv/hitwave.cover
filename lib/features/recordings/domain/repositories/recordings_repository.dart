@@ -48,4 +48,8 @@ abstract interface class RecordingsRepository {
   /// Adds [recordings] from a backup or another device to the library, moving their files into
   /// it; a recording whose id is already there is skipped.
   Future<Result<void, RecordingsFailure>> importRecordings(List<ImportedRecording> recordings);
+
+  /// Writes the take at [takePath] (FLAC or WAV) as a WAV file at [wavPath], for a device with a version of the app
+  /// before 1.4, which reads only WAV.
+  Future<Result<void, RecordingsFailure>> writeWav({required String takePath, required String wavPath});
 }

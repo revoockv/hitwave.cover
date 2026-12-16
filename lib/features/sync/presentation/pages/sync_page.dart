@@ -9,15 +9,20 @@ import '../../domain/entities/sync_state.dart';
 import '../controllers/sync_page_controller.dart';
 import '../di/sync_getters.dart';
 import '../../domain/entities/sync_change.dart';
-import '../widgets/sync_changes_widget.dart';
+import '../wrappers/sync_choice_wrapper.dart';
+import '../../domain/entities/sync_peer_kind.dart';
+import '../widgets/sync_peer_dialog_widget.dart';
 import '../widgets/sync_qr_widget.dart';
+import 'receive_codes_page.dart';
+import 'send_codes_page.dart';
 import '../widgets/sync_summary_widget.dart';
-import 'sync_scanner_page.dart';
 import '../../domain/entities/sync_failure.dart';
 import '../l10n/sync_texts.dart';
 
-/// Synchronises the songs, covers, practice and history with another device on the same Wi‑Fi:
-/// one device shows a QR code, the other scans it (or takes the code typed by hand).
+/// Synchronises the songs, covers, practice and history with another device: one shows a QR code, the other scans it.
+/// “Show QR code” asks what the other device is: the app on the same Wi‑Fi syncs through the network (the code can
+/// also be typed by hand), the web version and a device without the same Wi‑Fi get changing QR codes that carry the
+/// data. “Scan QR code” reads either kind.
 final class SyncPage extends WatchingWidget {
   static const String _codeHint = 'hitwave-sync:…';
   static const double _iconSize = 64;
@@ -33,12 +38,6 @@ final class SyncPage extends WatchingWidget {
       dispose: _disposeSyncPageController,
     );
     final SyncState state = watch(watchSyncStateUseCase()).value;
-    final Set<String> chosen = watch(syncPageController.chosenController).value;
-    registerHandler(
-      target: watchSyncStateUseCase(),
-      handler: (BuildContext context, SyncState state, void Function() cancel) =>
-          _onStateChanged(syncPageController, state),
-    );
     final ThemeData theme = Theme.of(context);
 
     final Widget content = switch (state) {
@@ -56,13 +55,10 @@ final class SyncPage extends WatchingWidget {
           Text(syncing.text(t), textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
         ],
       ),
-      ReviewSyncState(:final List<SyncChange> changes, :final String peerName) => SyncChangesWidget(
+      ReviewSyncState(:final List<SyncChange> changes, :final String peerName) => SyncChoiceWrapper(
         changes: changes,
-        chosen: chosen,
         texts: t.syncChanges(peerName.isEmpty ? t.sync.anotherDevice : peerName),
-        onChosenChanged: syncPageController.setChosen,
-        onAllChosenChanged: syncPageController.setAllChosen,
-        onApplyPressed: () => _apply(syncPageController),
+        onApplyPressed: _apply,
         onCancelPressed: stopSyncUseCase.call,
       ),
       DoneSyncState(:final summary) => SyncSummaryWidget(
@@ -86,7 +82,7 @@ final class SyncPage extends WatchingWidget {
           ],
           const SizedBox(height: AppTheme.spacingLarge),
           FilledButton.icon(
-            onPressed: startSyncHostingUseCase.call,
+            onPressed: () => _onShowPressed(context),
             icon: const Icon(Icons.qr_code_2),
             label: Text(t.sync.showQr),
           ),
@@ -96,15 +92,17 @@ final class SyncPage extends WatchingWidget {
             icon: const Icon(Icons.qr_code_scanner),
             label: Text(t.sync.scanQr),
           ),
-          const SizedBox(height: AppTheme.spacingLarge),
-          Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
-          const SizedBox(height: AppTheme.spacingSmall),
-          TextField(
-            controller: syncPageController.codeController,
-            decoration: const InputDecoration(hintText: _codeHint, border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: AppTheme.spacingSmall),
-          OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
+          if (isSyncSupportedUseCase()) ...<Widget>[
+            const SizedBox(height: AppTheme.spacingLarge),
+            Text(t.sync.orPaste, textAlign: TextAlign.center, style: theme.textTheme.labelMedium),
+            const SizedBox(height: AppTheme.spacingSmall),
+            TextField(
+              controller: syncPageController.codeController,
+              decoration: const InputDecoration(hintText: _codeHint, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: AppTheme.spacingSmall),
+            OutlinedButton(onPressed: () => _connectTyped(syncPageController), child: Text(t.sync.connect)),
+          ],
         ],
       ),
     };
@@ -131,13 +129,8 @@ final class SyncPage extends WatchingWidget {
 
   static SyncPageController _createSyncPageController() => SyncPageController();
 
-  /// New changes start with the ones chosen first ticked.
-  static void _onStateChanged(SyncPageController syncPageController, SyncState state) {
-    if (state case ReviewSyncState(:final List<SyncChange> changes)) syncPageController.resetChosen(changes);
-  }
-
-  static Future<void> _apply(SyncPageController syncPageController) async {
-    await applySyncChangesUseCase(syncPageController.chosenController.value);
+  static Future<void> _apply(Set<String> chosen) async {
+    await applySyncChangesUseCase(chosen);
   }
 
   static void _disposeSyncPageController(SyncPageController syncPageController) => syncPageController.dispose();
@@ -148,12 +141,47 @@ final class SyncPage extends WatchingWidget {
     stopSyncUseCase();
   }
 
+  static void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (BuildContext context) => page));
+  }
+
+  /// Asks what the other device is, then shows the code of a sync over Wi‑Fi or the changing codes; the web version
+  /// has only the codes, so it does not ask.
+  Future<void> _onShowPressed(BuildContext context) async {
+    final SyncPeerKind? kind = isSyncSupportedUseCase()
+        ? await showDialog<SyncPeerKind>(
+            context: context,
+            builder: (BuildContext context) => SyncPeerDialogWidget(texts: context.t.syncPeer),
+          )
+        : SyncPeerKind.codes;
+    if (!context.mounted) return;
+    switch (kind) {
+      case SyncPeerKind.app:
+        await startSyncHostingUseCase();
+      case SyncPeerKind.codes:
+        _open(context, const SendCodesPage());
+      case null:
+        return;
+    }
+  }
+
+  /// Opens the camera: changing codes are read there; the code of a sync over Wi‑Fi comes back and connects.
   Future<void> _scan(BuildContext context) async {
     final String? code = await Navigator.of(
       context,
-    ).push<String>(MaterialPageRoute<String>(builder: (BuildContext context) => const SyncScannerPage()));
-    if (code == null) return;
+    ).push<String>(MaterialPageRoute<String>(builder: (BuildContext context) => const ReceiveCodesPage()));
+    if (code == null || !context.mounted) return;
+    if (!isSyncSupportedUseCase()) {
+      _showMessage(ScaffoldMessenger.of(context), context.t.sync.webCantConnect);
+      return;
+    }
     await _connect(code);
+  }
+
+  static void _showMessage(ScaffoldMessengerState messenger, String message) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   static Future<void> _connectTyped(SyncPageController syncPageController) =>

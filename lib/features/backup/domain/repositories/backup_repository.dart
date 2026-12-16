@@ -1,17 +1,15 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../../../core/domain/entities/result.dart';
+import '../../../sync/domain/entities/sync_summary.dart';
 import '../entities/backup_failure.dart';
-import '../entities/import_decision.dart';
-import '../entities/import_plan.dart';
-import '../entities/import_summary.dart';
+import '../entities/songbook_labels.dart';
+import '../entities/import_review.dart';
 
 /// Defines the contract for backup and restore operations via files.
 ///
-/// Implementations handle exporting songs to a JSON file and importing
-/// songs from a JSON file, persisting them to Firebase. File picker
-/// operations are encapsulated within the repository — no file paths
-/// are exposed to the interface.
+/// A backup holds the songs, the practice, the history and, when asked, the takes. An import takes from it what the user
+/// chooses. File picker operations are encapsulated within the repository — no file paths are exposed to the interface.
 abstract interface class BackupRepository {
   /// The current backup status.
   ///
@@ -30,16 +28,14 @@ abstract interface class BackupRepository {
   /// `backup.zip` with their WAV files (only where the device has a file system).
   Future<Result<void, BackupFailure>> exportSongs({required bool includeRecordings, required String pickerTitle});
 
-  /// Lets the user pick a backup file (`backup.json`, or `backup.zip` with takes) and reads it.
+  /// Lets the user pick a backup file (`backup.json`, or `backup.zip` with takes) and compares it with the library.
   ///
-  /// Nothing is imported yet: the plan lists the songs already in the library, and
-  /// [applyImport] or [cancelImport] follows. Returns `null` when the user cancelled the picker.
-  /// With [includeRecordings] the takes of a ZIP backup are imported too.
-  Future<Result<ImportPlan?, BackupFailure>> openImport({required bool includeRecordings});
+  /// Nothing is imported yet: the review lists what can be taken from the file, and [applyImport] or [cancelImport]
+  /// follows. Returns `null` when the user cancelled the picker.
+  Future<Result<ImportReview?, BackupFailure>> openImport();
 
-  /// Imports the backup opened by [openImport]. [decisions] say what to do with the conflicts;
-  /// a conflict without a decision is skipped.
-  Future<Result<ImportSummary, BackupFailure>> applyImport(List<ImportDecision> decisions);
+  /// Takes from the backup opened by [openImport] the changes whose ids are in [chosen].
+  Future<Result<SyncSummary, BackupFailure>> applyImport(Set<String> chosen);
 
   /// Drops the backup opened by [openImport] without importing anything.
   Future<void> cancelImport();
@@ -47,4 +43,9 @@ abstract interface class BackupRepository {
   /// Makes a backup of the songs (a ZIP with the takes when [includeRecordings]) and opens the
   /// share sheet with it, so it can go to Google Drive or another app.
   Future<Result<void, BackupFailure>> shareBackup({required bool includeRecordings});
+
+  /// Makes a PDF of every song with its chords and tabs, each from a new page, after contents that link to them, and
+  /// saves it in a folder the user picks (titled [pickerTitle]), or downloads it in a browser. [labels] are the words
+  /// printed in it. Returns [BackupFailure.noSongs] when the library is empty.
+  Future<Result<void, BackupFailure>> exportSongbook({required SongbookLabels labels, required String pickerTitle});
 }

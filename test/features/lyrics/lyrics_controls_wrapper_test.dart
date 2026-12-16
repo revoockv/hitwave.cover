@@ -26,6 +26,7 @@ void main() {
                 onLeadInChosen: (double _) {},
                 leadInLabel: 'Відступ',
                 speedLabel: 'Швидкість',
+                speedTextOf: (int speed) => '$speed px/s',
                 stopLabel: 'Пауза',
                 startLabel: 'Старт',
                 stopRecordingLabel: 'Зупинити запис',
@@ -46,6 +47,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('12:34'), findsOneWidget);
+      expect(find.text('10 px/s'), findsOneWidget);
     });
   }
 }

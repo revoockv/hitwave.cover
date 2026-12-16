@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/presentation/theme.dart';
+import '../../domain/entities/sync_category.dart';
 import '../../domain/entities/sync_change.dart';
-import 'sync_change_widget.dart';
+import 'sync_change_category_widget.dart';
 import 'sync_changes_widget.dart';
 
-/// The changes made on one device, under a heading with "all" checkbox; a sliver that builds only the changes on
-/// the screen, as there may be thousands.
+/// The changes made on one device, under a heading with "all" checkbox, by category; a sliver that builds only the
+/// changes on the screen, as there may be thousands.
 final class SyncChangeGroupWidget extends StatelessWidget {
   /// Title of the group ("to here", "to there").
   final String title;
@@ -19,6 +20,12 @@ final class SyncChangeGroupWidget extends StatelessWidget {
   /// The ids of the chosen changes.
   final Set<String> chosen;
 
+  /// The sections whose changes are hidden.
+  final Set<String> closed;
+
+  /// The key of the section of a category of this group.
+  final String Function(SyncCategory category) sectionOf;
+
   /// The texts.
   final SyncChangesTexts texts;
 
@@ -28,6 +35,9 @@ final class SyncChangeGroupWidget extends StatelessWidget {
   /// Called with the changes of the group and whether they are all chosen now.
   final void Function(List<SyncChange> changes, bool isChosen) onAllChosenChanged;
 
+  /// Called with a section by the button that shows or hides its changes.
+  final ValueChanged<String> onClosedToggled;
+
   /// Creates a new [SyncChangeGroupWidget].
   const SyncChangeGroupWidget({
     super.key,
@@ -35,9 +45,12 @@ final class SyncChangeGroupWidget extends StatelessWidget {
     required this.icon,
     required this.changes,
     required this.chosen,
+    required this.closed,
+    required this.sectionOf,
     required this.texts,
     required this.onChosenChanged,
     required this.onAllChosenChanged,
+    required this.onClosedToggled,
   });
 
   @override
@@ -65,19 +78,18 @@ final class SyncChangeGroupWidget extends StatelessWidget {
             ),
           ),
         ),
-        SliverList.builder(
-          itemCount: changes.length,
-          itemBuilder: (BuildContext context, int index) {
-            final SyncChange change = changes[index];
-            return SyncChangeWidget(
-              key: ValueKey<String>(change.id),
-              change: change,
-              isChosen: chosen.contains(change.id),
+        for (final SyncCategory category in SyncCategory.values)
+          if (changes.any(category.contains))
+            SyncChangeCategoryWidget(
+              category: category,
+              changes: changes.where(category.contains).toList(),
+              chosen: chosen,
+              isClosed: closed.contains(sectionOf(category)),
               texts: texts,
-              onChanged: (bool? value) => onChosenChanged(change, value ?? false),
-            );
-          },
-        ),
+              onChosenChanged: onChosenChanged,
+              onAllChosenChanged: onAllChosenChanged,
+              onClosedToggled: () => onClosedToggled(sectionOf(category)),
+            ),
       ],
     );
   }

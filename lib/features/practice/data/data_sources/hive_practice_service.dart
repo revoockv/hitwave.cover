@@ -41,5 +41,8 @@ final class HivePracticeService {
   Future<void> markDeleted(Iterable<String> ids) =>
       _deletedBox!.putAll(<String, String>{for (final String id in ids) id: DateTime.now().toUtc().toIso8601String()});
 
+  /// Forgets that the sessions [ids] were deleted.
+  Future<void> unmarkDeleted(Iterable<String> ids) => _deletedBox!.deleteAll(ids);
+
   PracticeSessionModel _toModel(dynamic value) => PracticeSessionModel.fromStored(value);
 }

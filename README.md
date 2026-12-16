@@ -52,6 +52,8 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
   ([revoockv_audio_enhance](https://pub.dev/packages/revoockv_audio_enhance)): it removes rumble and steady noise,
   evens out the loudness and, optionally, trims the silence before and after the singing. The
   original and the enhanced take are both kept.
+- Takes are kept as **FLAC**: lossless, so not a single sample changes, at about half the size of WAV. The takes of
+  older versions are converted in the background, and a device with an older version still gets WAV.
 - **Your own sound**: Settings → Recording → **Vocal enhancement**. Pick a starting point (Natural, Studio,
   Loudness only, Classic), move the seven main sliders (noise reduction, clarity, brightness, boom, soft “s”,
   evenness, loudness) or any of the 37 values under **Advanced**, and listen to a test clip as it is and
@@ -81,8 +83,15 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
 - **Sync between devices** over the local Wi‑Fi network: one device shows a QR code, the other
   scans it. Songs, covers, practice and history are merged; nothing is deleted without asking —
   the app shows the differences and lets you choose what to do on both devices.
-- **Backup**: export the songs to a file and import them back; with the takes, the file is a
-  ZIP archive.
+- **Transfer by QR codes** for the web version, or without Wi‑Fi: one device shows changing QR codes, the other reads
+  them with its camera and lets you choose what to take. It carries songs, practice and history; covers are too big.
+  There is one pair of buttons for both ways: **Show QR code** asks what the other device is, and **Scan QR code**
+  reads either kind of code.
+- **Backup**: export the songs, practice and history to a file; with the takes, the file is a ZIP archive. An import
+  compares the file with the device and lets you choose what to take, like the sync does. It works on every platform,
+  so a file also moves everything between the web version and the apps.
+- **Songbook (PDF)**: every song with its chords and tabs, each from a new page, after contents whose lines jump to
+  the songs; the songs are bookmarks too, and every song page links back to the contents. Print it or read it anywhere.
 - **Settings → Data** also clears the songs, the covers, the practice statistics or the history.
 
 ### Settings
@@ -103,8 +112,24 @@ flutter pub get
 flutter run
 ```
 
-The web build has no file system and no sync between devices: there the app keeps the songs and
-the lyrics without recording and vocal enhancement.
+The web version is an installable app (PWA): `tool/build_web.sh` builds it into `build/web`, with a service worker
+(`web/service_worker.js`) that keeps every file in the browser, so it opens without a network. A new version downloads
+in the background and starts the next time the app is opened. Serve it over HTTPS (browsers allow the offline mode and
+the microphone only there and on `localhost`); for a subfolder pass `--base-href /folder/`. `flutter build web` alone
+makes a version without the offline mode.
+
+A browser gives a page no folder, so the takes are kept in its storage (IndexedDB, `BrowserFilesDataSource`), and the
+enhancement and the MP3s are made in a Web Worker: `tool/build_web.sh` compiles it from `lib/audio_worker.dart`. Under
+`flutter run -d chrome` there is no worker, and the page stands still during that work.
+
+The web version syncs with other devices through changing QR codes (Sync → Show QR code → The web version).
+
+**GitHub Pages.** `.github/workflows/pages.yml` publishes the web version at `https://<owner>.github.io/<repository>/`
+with every release, when it reaches main (or by hand, "Run workflow"); once, set Settings → Pages → Source to "GitHub Actions". Users open
+the address and save the app: Safari → Share → Add to Home Screen on an iPhone, "Install" in Chrome. All the sites of
+one GitHub account share one address, and with it the storage of the browser, so the app names its storage with the
+prefix `hitwave_cover_` (`LocalStorageService.webPrefix`) and its caches `hitwave-…`: other web apps beside it do not
+touch its data.
 
 ## Development
 
@@ -132,16 +157,22 @@ template version is wanted) in one commit. To try an unreleased skill once:
 `CLEAN_ARCH_DIR=~/.agents/skills/revoockv-flutter-clean-arch tool/check.sh`.
 
 **Release**: `tool/release.sh X.Y.Z` on `develop`, after the CI of `develop` passed. It refuses to run on a
-dirty or unpushed `develop`, on a version that is not higher or a tag that exists, and when the checks fail; then
-it merges into `main`, tags `vX.Y.Z` and pushes everything at once. A tag is never moved: a failed release is
-fixed on `develop` and released as the next patch version.
+dirty or unpushed `develop`, on a version that is not higher or a tag that exists, without notes in the changelog, and
+when the checks fail; then it merges into `main`, tags `vX.Y.Z` and pushes everything at once. A tag is never moved: a
+failed release is fixed on `develop` and released as the next patch version.
+
+**Changelog**: every change that a user notices gets a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md), as a
+breaking change, a feature or a fix; `tool/release.sh` turns the section into the new version and checks that the number
+fits it (semver). `tool/release_notes.sh` makes the notes of the GitHub release from it, with download links and
+install instructions. Do not edit the notes on GitHub: a change of `CHANGELOG.md` on `develop` writes them all again.
 
 **CI** (`.github/workflows/ci.yml`): every push to `develop` and every pull request runs
 `flutter analyze`, the tests and the architecture linter. A pushed tag `vX.Y.Z` also builds the app
 for Android (APK), Windows, Linux and the web and attaches the builds to the GitHub release of that tag;
 **Run workflow** in the Actions tab makes the same builds as workflow artifacts. The macOS build is off for now
 (GitHub's macOS runners are often unavailable): build it on a Mac with `flutter build macos --release` and add
-it to the release by hand. The Windows build is not signed, so Windows asks to confirm the first start.
+it to the release by hand, then run the **Release notes** workflow to give it a download link.
+The Windows build is not signed, so Windows asks to confirm the first start.
 
 **Screenshots**: run on macOS (the demo data lives in its own storage folder and is deleted afterwards),
 then copy the PNGs from the printed folder to `docs/screenshots/` (`themes.png` is `phone_settings` and the four

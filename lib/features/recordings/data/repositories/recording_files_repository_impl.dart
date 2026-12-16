@@ -7,14 +7,15 @@ import '../../domain/entities/recording.dart';
 import '../../domain/entities/recording_version.dart';
 import '../../domain/entities/shared_song.dart';
 import '../../domain/repositories/recording_files_repository.dart';
+import '../../../../core/data/data_sources/app_files_data_source.dart';
 import '../data_sources/mp3_encoder_service.dart';
 import '../../../../core/data/data_sources/system_files_data_source.dart';
 import '../../domain/entities/recordings_failure.dart';
 
 /// [RecordingFilesRepository] on the system share sheet, the file manager and an MP3 encoder.
 ///
-/// A cover is shared as MP3 (the library keeps WAV): the recordings repository makes the MP3s
-/// beside the WAVs right after the enhancement; one still missing is made on sharing.
+/// A cover is shared as MP3 (the library keeps FLAC): the recordings repository makes the MP3s
+/// beside the takes right after the enhancement; one still missing is made on sharing.
 final class RecordingFilesRepositoryImpl implements RecordingFilesRepository {
   static const String _shareLog = 'ShareRecording: failure — ';
   static const String _folderLog = 'ShowRecordingInFolder: failure — ';
@@ -32,11 +33,17 @@ final class RecordingFilesRepositoryImpl implements RecordingFilesRepository {
   static final RegExp _unsafeCharacters = RegExp(r'[\\/:*?"<>|]');
 
   final SystemFilesDataSource _system;
+  final AppFilesDataSource _files;
   final Mp3EncoderService _encoder;
   final Logger _logger;
 
   /// Creates a [RecordingFilesRepositoryImpl].
-  RecordingFilesRepositoryImpl({required this._system, required this._encoder, required this._logger});
+  RecordingFilesRepositoryImpl({
+    required this._system,
+    required this._files,
+    required this._encoder,
+    required this._logger,
+  });
 
   @override
   Future<Result<bool, RecordingsFailure>> shareRecording({
@@ -47,7 +54,7 @@ final class RecordingFilesRepositoryImpl implements RecordingFilesRepository {
     final String? enhanced = recording.enhancedPath;
     final String path = version == RecordingVersion.enhanced && enhanced != null ? enhanced : recording.rawPath;
     try {
-      if (!await File(path).exists()) return const Result.failure(RecordingsFailure.fileMissing);
+      if (!await _files.exists(path)) return const Result.failure(RecordingsFailure.fileMissing);
       final String mp3 = await _mp3Of(recording, path);
       return Result.success(
         await _system.shareFile(path: mp3, fileName: fileName(recording, song), text: message(song)),
@@ -58,12 +65,12 @@ final class RecordingFilesRepositoryImpl implements RecordingFilesRepository {
     }
   }
 
-  /// The MP3 kept beside the WAV at [wavPath]; made now (and kept) when it is not there yet.
-  Future<String> _mp3Of(Recording recording, String wavPath) async {
-    final String mp3 = Mp3EncoderService.mp3PathOf(wavPath);
-    if (await File(mp3).exists()) return mp3;
+  /// The MP3 kept beside the take at [takePath]; made now (and kept) when it is not there yet.
+  Future<String> _mp3Of(Recording recording, String takePath) async {
+    final String mp3 = Mp3EncoderService.mp3PathOf(takePath);
+    if (await _files.exists(mp3)) return mp3;
     final Stopwatch stopwatch = Stopwatch()..start();
-    await _encoder.encode(wavPath: wavPath, mp3Path: mp3);
+    await _encoder.encode(takePath: takePath, mp3Path: mp3);
     _logger.i('$_encodeLog$_successLog${recording.id} ${stopwatch.elapsedMilliseconds}$_millisecondsLog');
     return mp3;
   }

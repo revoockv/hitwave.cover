@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../domain/entities/recording_analysis.dart';
 
 /// Measurements of a recording as the audio engine sends them (JSON, `null` for `-inf`).
@@ -95,6 +97,28 @@ final class RecordingAnalysisModel {
       isNoisy: entity.isNoisy,
     );
   }
+
+  /// Reads the `analysis` object as JSON text.
+  factory RecordingAnalysisModel.fromJsonText(String text) =>
+      RecordingAnalysisModel.fromJson(jsonDecode(text) as Map<String, dynamic>);
+
+  /// The `analysis` object as JSON text.
+  String toJsonText() => jsonEncode(toJson());
+
+  /// The `analysis` object.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    _durationKey: durationSeconds,
+    _sampleRateKey: sampleRate,
+    _channelsKey: channels,
+    _lufsKey: integratedLufs,
+    _truePeakKey: truePeakDb,
+    _clippedKey: clippedPercent,
+    _noiseFloorKey: noiseFloorDb,
+    _snrKey: signalToNoiseDb,
+    _isClippedKey: isClipped,
+    _isTooQuietKey: isTooQuiet,
+    _isNoisyKey: isNoisy,
+  };
 
   /// Converts the model into a domain entity.
   RecordingAnalysis toEntity() {

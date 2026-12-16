@@ -58,20 +58,20 @@ void main() {
     await repository.addSong(author: 'A', name: 'B', lyrics: 'c');
     await _settle();
     final String id = repository.watchSongs().value.single.id;
-    await repository.updateSongScrollSpeed(songId: id, layout: LyricsLayout.compact, speed: 0.3);
+    await repository.updateSongScrollSpeed(songId: id, layout: LyricsLayout.compact, speed: 3);
     await repository.updateSongLeadIn(songId: id, layout: LyricsLayout.compact, leadIn: 0.2);
     await _settle();
 
     Song song = repository.watchSongs().value.single;
-    expect((song.scrollSpeedOn(LyricsLayout.wide), song.leadInOn(LyricsLayout.wide)), (0.3, 0.2));
+    expect((song.scrollSpeedOn(LyricsLayout.wide), song.leadInOn(LyricsLayout.wide)), (3.0, 0.2));
 
-    await repository.updateSongScrollSpeed(songId: id, layout: LyricsLayout.wide, speed: 0.6);
+    await repository.updateSongScrollSpeed(songId: id, layout: LyricsLayout.wide, speed: 6);
     await repository.updateSongLeadIn(songId: id, layout: LyricsLayout.wide, leadIn: 0.5);
     await _settle();
 
     song = repository.watchSongs().value.single;
-    expect((song.scrollSpeedOn(LyricsLayout.wide), song.leadInOn(LyricsLayout.wide)), (0.6, 0.5));
-    expect((song.scrollSpeedOn(LyricsLayout.compact), song.leadInOn(LyricsLayout.compact)), (0.3, 0.2));
+    expect((song.scrollSpeedOn(LyricsLayout.wide), song.leadInOn(LyricsLayout.wide)), (6.0, 0.5));
+    expect((song.scrollSpeedOn(LyricsLayout.compact), song.leadInOn(LyricsLayout.compact)), (3.0, 0.2));
   });
 
   test('the songs survive a restart', () async {

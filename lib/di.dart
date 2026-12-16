@@ -1,5 +1,6 @@
 import 'package:watch_it/watch_it.dart';
 
+import 'audio_work.dart';
 import 'core/presentation/di/core_di.dart';
 import 'features/backup/presentation/di/backup_di.dart';
 import 'features/history/presentation/di/history_di.dart';
@@ -16,7 +17,7 @@ import 'features/vocal_enhance/presentation/di/vocal_enhance_di.dart';
 Future<void> registerAndInit() async {
   await di.reset();
 
-  registerAndInitCore();
+  registerAndInitCore(audioWork: runAudioWork);
   registerAndInitSettings();
 
   registerAndInitSong();

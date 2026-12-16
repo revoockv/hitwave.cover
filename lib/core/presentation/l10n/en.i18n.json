@@ -1,34 +1,36 @@
 {
   "appTitle": "Hitwave Cover",
   "backup": {
-    "cancelImport": "Cancel import",
-    "conflictMessage": "“{song}” is already in your songs.",
-    "conflictTitle": "This song is already here",
     "exportDialogTitle": "Choose a folder for the export",
     "failure": {
+      "exportSongbook": "Could not make the songbook",
       "exportSongs": "Could not export the songs",
       "importSongs": "Could not import the songs",
+      "noSongs": "There are no songs for a songbook yet",
+      "notABackup": "This file is not a backup of Hitwave Cover",
       "shareBackup": "Could not share the backup"
     },
-    "forOthers": {
-      "one": "Do the same for the other {n} song",
-      "other": "Do the same for the other {n} songs"
-    },
+    "fromFile": "From «{file}»",
+    "importChosen": "Import the ticked ({n})",
     "importHint": "From a file, also from Google Drive",
-    "importSummary": "Import finished: added {added}, replaced {replaced}, skipped {skipped}",
+    "importResult": "Import finished: {list}",
     "includeRecordings": "Include takes",
-    "keepBoth": "Keep both",
-    "keepBothHint": "Add the song from the file next to yours, with a number",
-    "otherLyrics": "The lyrics in the file are different.",
+    "nothingNew": "Everything in this file is already here",
     "recordingsNote": "Takes are kept only on this device; with them the file becomes a ZIP archive.",
-    "replace": "Replace",
-    "replaceHint": "Take the lyrics from the file; your covers and takes stay",
-    "sameLyrics": "The lyrics in the file are the same.",
+    "reviewMessage": "Only the ticked changes are made; the rest of this device stays as it is. What would replace or delete something here is not ticked at first.",
+    "reviewTitle": "Choose what to import",
     "share": "Share a backup",
     "shareHint": "Save it to Google Drive or send it to another app",
-    "shareQuestion": "The songs will be shared as a file you can save to Google Drive. Takes come only in a ZIP archive.",
-    "skip": "Skip",
-    "skipHint": "Keep yours as it is"
+    "shareQuestion": "The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.",
+    "songbook": {
+      "open": "Songbook (PDF)",
+      "hint": "Every song with its chords and tabs, each from a new page, after contents that link to them",
+      "title": "Songbook",
+      "contents": "Contents",
+      "subtitle": "Songs: {count} · {date}",
+      "done": "The songbook is saved",
+      "dialogTitle": "Choose a folder for the songbook"
+    }
   },
   "common": {
     "cancel": "Cancel",
@@ -148,7 +150,8 @@
       "share": "Could not share the take",
       "showInFolder": "Could not open the folder",
       "start": "Could not start recording",
-      "enhanceSample": "Could not prepare the test clip"
+      "enhanceSample": "Could not prepare the test clip",
+      "writeWav": "Could not write the take as WAV for the older version of the app"
     },
     "microphoneHint": "If headphones are plugged into the jack, the system may record from them. Choose the built-in microphone.",
     "microphoneTitle": "Microphone",
@@ -196,13 +199,22 @@
     },
     "data": "Data",
     "language": "Language",
-    "recording": "Recording",
     "open": "Settings",
     "openMailFailed": "Could not open the mail app",
     "openProjectFailed": "Could not open the project page",
     "project": "Project on GitHub",
     "projectHint": "To learn more about the project or support it, visit its page",
+    "recording": "Recording",
     "saveFailed": "Could not save the settings",
+    "storage": {
+      "title": "Storage",
+      "usedOf": "${used} of ${quota} used",
+      "usedOfAbout": "${used} of about ${quota} used",
+      "megabytes": "${value} MB",
+      "gigabytes": "${value} GB",
+      "nearlyFull": "Almost full: export a backup and delete old covers, or new takes may not be saved",
+      "notKept": "The browser may delete this data when the device runs out of space, so keep a backup"
+    },
     "support": "Support",
     "theme": "Theme",
     "themes": {
@@ -231,7 +243,7 @@
     "edit": "Edit",
     "editSong": "Edit song",
     "exportDone": "Export finished",
-    "exportQuestion": "The songs will be saved to a file in the chosen folder.",
+    "exportQuestion": "The songs, practice and history will be saved to a file. On import you choose what to take from it.",
     "exportSongs": "Export",
     "failure": {
       "addCover": "Could not add the cover.",
@@ -245,7 +257,6 @@
       "updateSong": "Could not update the song.",
       "updateSpeed": "Could not save the speed."
     },
-    "importQuestion": "The songs from the file will be added to yours; for a song you already have, you choose what to do. Takes come only from a ZIP archive.",
     "importSongs": "Import",
     "leadIn": "Lead-in",
     "lyrics": "Lyrics",
@@ -279,6 +290,7 @@
       "recent": "Recent"
     },
     "speed": "Speed",
+    "speedValue": "{n} px/s",
     "start": "Start",
     "statistics": "Statistics",
     "stopRecording": "Stop recording",
@@ -301,6 +313,13 @@
       "update": "Change"
     },
     "codeCopied": "Code copied",
+    "codes": {
+      "nothingNew": "Everything from the other device is already here",
+      "progress": "Read {percent}%. Keep the camera on the codes.",
+      "receiveHint": "Point the camera at the QR code on the other device so that the whole code is visible.",
+      "send": "Show the codes",
+      "sendHint": "On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s."
+    },
     "connect": "Connect",
     "copyCode": "Copy code",
     "coverTitle": "Cover of “{song}” from {date}",
@@ -325,14 +344,22 @@
       "noNetwork": "No network connection. Connect to Wi‑Fi.",
       "notACode": "This is not a sync code of Hitwave Cover",
       "nothingWaits": "No sync is waiting for decisions",
-      "peerStopped": "The other device stopped syncing"
+      "peerStopped": "The other device stopped syncing",
+      "tooBigForCodes": "There is too much data for QR codes. Use Export and Import."
     },
     "goneSong": "a song that is gone",
+    "hideList": "Hide the list",
     "intro": "Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.",
     "orPaste": "or paste the code from another device",
+    "peer": {
+      "title": "What is the other device?",
+      "app": "The app on the same Wi‑Fi",
+      "appHint": "Android or a computer. Everything goes, covers too.",
+      "codes": "The web version, or no Wi‑Fi",
+      "codesHint": "An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay."
+    },
     "peerStep": "{device}: {step}",
     "peerStopped": "{device} stopped syncing: {reason}",
-    "practiceItem": "Practice sessions: {n}",
     "qrHint": "On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.",
     "received": "Added here",
     "restoredHere": "Was deleted on this device",
@@ -343,6 +370,7 @@
     "scanTitle": "Scan the QR code",
     "sent": "Added to the other device",
     "sessionsCount": "practice: {n}",
+    "showList": "Show the list",
     "showQr": "Show QR code",
     "songItem": "Song «{song}»",
     "songsCount": "songs: {n}",
@@ -364,6 +392,7 @@
     "updateThere": "«{device}» takes the {list} of this device",
     "updatedCount": "updated: {n}",
     "waiting": "Waiting for the other device to scan the code…",
+    "webCantConnect": "This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.",
     "withCovers": "with covers: {n}"
   },
   "tuner": {
@@ -393,7 +422,7 @@
       "analyze": "Could not measure the take",
       "enhance": "Could not enhance the take",
       "negativeLeadIn": "The silence at the start cannot be negative",
-      "notWav": "The enhanced take must be a .wav file",
+      "notWav": "The enhanced take must be a .flac or .wav file",
       "samePath": "The enhanced take must be a separate file",
       "unavailable": "Sound enhancement is not available on this platform",
       "saveOptions": "Could not save the enhancement settings"

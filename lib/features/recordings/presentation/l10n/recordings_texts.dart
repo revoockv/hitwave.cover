@@ -24,6 +24,7 @@ extension RecordingsFailureText on RecordingsFailure {
     RecordingsFailure.importRecordings => t.recordings.failure.importRecordings,
     RecordingsFailure.savePreferences => t.recordings.failure.savePreferences,
     RecordingsFailure.enhanceSample => t.recordings.failure.enhanceSample,
+    RecordingsFailure.writeWav => t.recordings.failure.writeWav,
   };
 }
 

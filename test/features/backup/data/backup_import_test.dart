@@ -1,111 +1,46 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hitwave.cover/core/data/data_sources/disk_files_data_source.dart';
+import 'package:hitwave.cover/core/data/data_sources/local_storage_service.dart';
 import 'package:hitwave.cover/core/data/data_sources/system_files_data_source.dart';
 import 'package:hitwave.cover/core/domain/entities/result.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_archive_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_data_source.dart';
+import 'package:hitwave.cover/features/backup/data/data_sources/songbook_pdf_data_source.dart';
+import 'package:hitwave.cover/features/backup/data/data_sources/songbook_picture_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/repositories/backup_repository_impl.dart';
 import 'package:hitwave.cover/features/backup/domain/entities/backup_failure.dart';
-import 'package:hitwave.cover/features/backup/domain/entities/import_choice.dart';
-import 'package:hitwave.cover/features/backup/domain/entities/import_decision.dart';
-import 'package:hitwave.cover/features/backup/domain/entities/import_conflict.dart';
-import 'package:hitwave.cover/features/backup/domain/entities/import_plan.dart';
-import 'package:hitwave.cover/features/backup/domain/entities/import_summary.dart';
-import 'package:hitwave.cover/features/recordings/domain/entities/imported_recording.dart';
+import 'package:hitwave.cover/features/backup/domain/entities/import_review.dart';
+import 'package:hitwave.cover/features/backup/domain/entities/songbook_labels.dart';
+import 'package:hitwave.cover/features/history/domain/entities/usage_history.dart';
+import 'package:hitwave.cover/features/practice/domain/entities/practice_session.dart';
 import 'package:hitwave.cover/features/recordings/domain/entities/recording.dart';
-import 'package:hitwave.cover/features/recordings/domain/entities/recording_status.dart';
-import 'package:hitwave.cover/features/recordings/domain/entities/recordings_failure.dart';
-import 'package:hitwave.cover/features/recordings/domain/repositories/recordings_repository.dart';
-import 'package:hitwave.cover/features/song/domain/entities/cover.dart';
 import 'package:hitwave.cover/features/song/domain/entities/song.dart';
-import 'package:hitwave.cover/features/song/domain/entities/song_failure.dart';
-import 'package:hitwave.cover/features/song/domain/repositories/song_repository.dart';
+import 'package:hitwave.cover/features/sync/data/data_sources/hive_sync_tombstone_service.dart';
+import 'package:hitwave.cover/features/sync/data/models/sync_song_key_model.dart';
+import 'package:hitwave.cover/features/sync/data/repositories/library_merger.dart';
+import 'package:hitwave.cover/features/sync/data/repositories/snapshot_repository_impl.dart';
+import 'package:hitwave.cover/features/sync/domain/entities/sync_change.dart';
+import 'package:hitwave.cover/features/sync/domain/entities/sync_summary.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:logger/logger.dart';
 
-Song song(String id, String author, String name, {String lyrics = 'la la'}) =>
-    Song(id: id, author: author, name: name, lyrics: lyrics, covers: const <Cover>[]);
+import '../../sync/fakes.dart';
 
-/// Songs in memory; added songs get the ids `new-1`, `new-2`…
-final class FakeSongs implements SongRepository {
-  final ValueNotifier<List<Song>> songs;
-  int _next = 0;
-
-  FakeSongs(List<Song> initial) : songs = ValueNotifier<List<Song>>(initial);
-
-  @override
-  ValueListenable<List<Song>> watchSongs() => songs;
-
-  @override
-  Future<Result<List<String>, SongFailure>> addSongs(List<Song> added) async {
-    final List<String> ids = <String>[for (final Song _ in added) 'new-${++_next}'];
-    songs.value = <Song>[
-      ...songs.value,
-      for (int i = 0; i < added.length; i++) song(ids[i], added[i].author, added[i].name, lyrics: added[i].lyrics),
-    ];
-    return Result.success(ids);
-  }
-
-  @override
-  Future<Result<void, SongFailure>> updateSong({
-    required String songId,
-    required String author,
-    required String name,
-    String? album,
-    required String lyrics,
-  }) async {
-    songs.value = <Song>[
-      for (final Song s in songs.value) s.id == songId ? song(s.id, author, name, lyrics: lyrics) : s,
-    ];
-    return Result.ok;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// Recordings in memory; imported ones get the ids `take-1`, `take-2`…
-final class FakeRecordings implements RecordingsRepository {
-  final ValueNotifier<List<Recording>> recordings = ValueNotifier<List<Recording>>(const <Recording>[]);
-  int _next = 0;
-
-  @override
-  ValueListenable<List<Recording>> watchRecordings() => recordings;
-
-  @override
-  Future<Result<void, RecordingsFailure>> importRecordings(List<ImportedRecording> imported) async {
-    recordings.value = <Recording>[
-      ...recordings.value,
-      for (final ImportedRecording recording in imported)
-        take('take-${++_next}', recording.songId, recording.recordedAt, rawPath: recording.rawFilePath),
-    ];
-    return Result.ok;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-Recording take(String id, String songId, DateTime at, {String rawPath = ''}) => Recording(
-  id: id,
-  songId: songId,
-  recordedAt: at,
-  durationSeconds: 30,
-  rawPath: rawPath,
-  enhancedPath: null,
-  keptFromSeconds: 0,
-  keptToSeconds: null,
-  status: RecordingStatus.recorded,
-  enhanceFailure: null,
-);
-
-/// Gives the file it was made with to the import.
+/// Exports into [folder] and gives [file] to the import.
 final class FakePicker implements BackupDataSource {
-  final PickedBackupFile? file;
+  final String folder;
+  PickedBackupFile? file;
 
-  FakePicker(this.file);
+  FakePicker(this.folder);
+
+  @override
+  bool get supportsDirectorySelection => true;
+
+  @override
+  Future<String?> pickExportDirectory(String title) async => folder;
 
   @override
   Future<PickedBackupFile?> pickBackupFile() async => file;
@@ -114,157 +49,322 @@ final class FakePicker implements BackupDataSource {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Map<String, dynamic> backupSong(String id, String author, String name, String lyrics) => <String, dynamic>{
-  'id': id,
-  'author': author,
-  'name': name,
-  'album': null,
-  'lyrics': lyrics,
-  'coverIds': const <String>[],
-};
+/// One device with its library and its backups.
+final class Device {
+  final FakeSongs songs;
+  final FakeRecordings recordings;
+  final FakePractice practice;
+  final FakeHistory history;
+  final HiveSyncTombstoneService tombstones;
+  final FakePicker picker;
+  final BackupRepositoryImpl backup;
 
-String backupJson(List<Map<String, dynamic>> songs, {List<Map<String, dynamic>> recordings = const []}) =>
+  Device._(this.songs, this.recordings, this.practice, this.history, this.tombstones, this.picker, this.backup);
+
+  static Future<Device> create(
+    String name,
+    Directory root, {
+    List<Song> songs = const <Song>[],
+    List<PracticeSession> sessions = const <PracticeSession>[],
+    UsageHistory? history,
+  }) async {
+    final FakeSongs fakeSongs = FakeSongs(songs);
+    final FakeRecordings recordings = FakeRecordings(await Directory('${root.path}/$name').create());
+    final FakePractice practice = FakePractice(sessions);
+    final FakeHistory fakeHistory = FakeHistory(history ?? UsageHistory.empty);
+    final HiveSyncTombstoneService tombstones = await HiveSyncTombstoneService(
+      storage: LocalStorageService(),
+      boxName: 'tombstones_$name',
+    ).init();
+    final FakePicker picker = FakePicker((await Directory('${root.path}/${name}_export').create()).path);
+    final Logger logger = Logger(level: Level.off);
+    final BackupRepositoryImpl backup = BackupRepositoryImpl(
+      snapshots: SnapshotRepositoryImpl(
+        merger: LibraryMerger(
+          songs: fakeSongs,
+          recordings: recordings,
+          practice: practice,
+          history: fakeHistory,
+          tombstones: tombstones,
+          files: const DiskFilesDataSource(),
+        ),
+        recordings: recordings,
+        files: const DiskFilesDataSource(),
+        logger: logger,
+      ),
+      dataSource: picker,
+      archive: BackupArchiveDataSource(),
+      system: SystemFilesDataSource(),
+      songs: fakeSongs,
+      songbook: const SongbookPdfDataSource(pictures: SongbookPictureDataSource()),
+      logger: logger,
+    );
+    return Device._(fakeSongs, recordings, practice, fakeHistory, tombstones, picker, backup);
+  }
+
+  /// Exports the library and gives the file to [other].
+  Future<File> exportTo(Device other, {required bool withTakes}) async {
+    expect((await backup.exportSongs(includeRecordings: withTakes, pickerTitle: '')).isSuccess, isTrue);
+    final File file = File('${picker.folder}/backup.${withTakes ? 'zip' : 'json'}');
+    expect(file.existsSync(), isTrue);
+    other.picker.file = PickedBackupFile(name: file.uri.pathSegments.last, path: file.path, bytes: null);
+    return file;
+  }
+
+  Future<List<SyncChange>> open() async {
+    final Result<ImportReview?, BackupFailure> result = await backup.openImport();
+    return (result as SuccessResult<ImportReview?, BackupFailure>).value!.changes;
+  }
+
+  Future<SyncSummary> apply(Iterable<SyncChange> chosen) async {
+    final Result<SyncSummary, BackupFailure> result = await backup.applyImport(<String>{
+      for (final SyncChange change in chosen) change.id,
+    });
+    return (result as SuccessResult<SyncSummary, BackupFailure>).value;
+  }
+
+  void pickText(String text) =>
+      picker.file = PickedBackupFile(name: 'backup.json', path: null, bytes: utf8.encode(text));
+
+  String lyricsOf(String name) => songs.songs.value.singleWhere((Song s) => s.name == name).lyrics;
+}
+
+bool ticked(SyncChange change) => change.chosenFirst;
+
+/// A backup as version 1.3.0 wrote it.
+String oldBackup({List<Map<String, dynamic>> recordings = const <Map<String, dynamic>>[]}) =>
     jsonEncode(<String, dynamic>{
       'version': '1.1',
       'exportedAt': DateTime(2026, 11, 16).toIso8601String(),
-      'songs': songs,
+      'songs': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'b1',
+          'author': 'The Beatles',
+          'name': 'Blackbird',
+          'album': null,
+          'lyrics': 'new words',
+          'coverIds': const <String>[],
+        },
+        <String, dynamic>{'id': 'b2', 'author': 'Elvis', 'name': 'Devil in disguise', 'lyrics': 'elvis words'},
+      ],
       if (recordings.isNotEmpty) 'recordings': recordings,
     });
 
-BackupRepositoryImpl repositoryOf(FakeSongs songs, FakeRecordings recordings, PickedBackupFile? file) =>
-    BackupRepositoryImpl(
-      songRepository: songs,
-      recordingsRepository: recordings,
-      dataSource: FakePicker(file),
-      archive: BackupArchiveDataSource(),
-      system: SystemFilesDataSource(),
-      logger: Logger(level: Level.off),
-    );
-
-PickedBackupFile jsonFile(String json) =>
-    PickedBackupFile(name: 'backup.json', path: null, bytes: Uint8List.fromList(utf8.encode(json)));
-
-Future<ImportPlan> open(BackupRepositoryImpl repository, {bool includeRecordings = false}) async {
-  final Result<ImportPlan?, BackupFailure> result = await repository.openImport(includeRecordings: includeRecordings);
-  return (result as SuccessResult<ImportPlan?, BackupFailure>).value!;
-}
-
-Future<ImportSummary> apply(BackupRepositoryImpl repository, Map<int, ImportChoice> choices) async {
-  final Result<ImportSummary, BackupFailure> result = await repository.applyImport(<ImportDecision>[
-    for (final MapEntry<int, ImportChoice> entry in choices.entries)
-      ImportDecision(index: entry.key, choice: entry.value),
-  ]);
-  return (result as SuccessResult<ImportSummary, BackupFailure>).value;
-}
+Map<String, dynamic> oldRecording(String id, DateTime at) => <String, dynamic>{
+  'songId': 'b1',
+  'recordedAt': at.toIso8601String(),
+  'durationSeconds': 30,
+  'keptFromSeconds': 0,
+  'keptToSeconds': null,
+  'rawFile': 'recordings/${id}_raw.wav',
+  'enhancedFile': null,
+};
 
 void main() {
-  final String file = backupJson(<Map<String, dynamic>>[
-    backupSong('b1', 'The Beatles', 'Blackbird', 'new words'),
-    backupSong('b2', 'the beatles ', 'SOMETHING', 'same words'),
-    backupSong('b3', 'Elvis', 'Devil in disguise', 'elvis words'),
-    backupSong('b4', 'The Kinks', 'Sunny afternoon', 'kinks words'),
-  ]);
+  // The songbook reads its fonts from the assets.
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory root;
 
-  List<Song> library() => <Song>[
-    song('s1', 'The Beatles', 'Blackbird', lyrics: 'old words'),
-    song('s2', 'The Beatles', 'Something', lyrics: 'same words'),
-    song('s3', 'The Kinks', 'Sunny afternoon', lyrics: 'kinks old'),
-    song('s4', 'The Kinks', 'Sunny afternoon (2)', lyrics: 'kinks copy'),
-  ];
-
-  test('finds the songs already in the library, with author and name case ignored', () async {
-    final FakeSongs songs = FakeSongs(library());
-    final ImportPlan plan = await open(repositoryOf(songs, FakeRecordings(), jsonFile(file)));
-
-    expect(plan.songCount, 4);
-    expect(plan.conflicts.map((ImportConflict c) => c.index), <int>[0, 1, 3]);
-    expect(plan.conflicts.map((ImportConflict c) => c.hasSameLyrics), <bool>[false, true, false]);
-    expect(songs.songs.value, hasLength(4));
+  setUp(() async {
+    root = await Directory.systemTemp.createTemp('hitwave_backup_test');
+    Hive.init(root.path);
   });
 
-  test('replaces, keeps both under a free number or skips, as chosen', () async {
-    final FakeSongs songs = FakeSongs(library());
-    final BackupRepositoryImpl repository = repositoryOf(songs, FakeRecordings(), jsonFile(file));
-    await open(repository);
-
-    final ImportSummary summary = await apply(repository, <int, ImportChoice>{
-      0: ImportChoice.replace,
-      1: ImportChoice.skip,
-      3: ImportChoice.keepBoth,
-    });
-
-    expect((summary.added, summary.replaced, summary.skipped), (2, 1, 1));
-    final Map<String, String> lyricsByName = <String, String>{for (final Song s in songs.songs.value) s.name: s.lyrics};
-    expect(lyricsByName['Blackbird'], 'new words');
-    expect(lyricsByName['Something'], 'same words');
-    expect(lyricsByName['Devil in disguise'], 'elvis words');
-    expect(lyricsByName['Sunny afternoon'], 'kinks old');
-    expect(lyricsByName['Sunny afternoon (2)'], 'kinks copy');
-    expect(lyricsByName['Sunny afternoon (3)'], 'kinks words');
-    expect(songs.songs.value, hasLength(6));
+  tearDown(() async {
+    await Hive.close();
+    await root.delete(recursive: true);
   });
 
-  test('a conflict without a choice is skipped', () async {
-    final FakeSongs songs = FakeSongs(library());
-    final BackupRepositoryImpl repository = repositoryOf(songs, FakeRecordings(), jsonFile(file));
-    await open(repository);
+  test('a backup with takes moves everything to an empty device', () async {
+    final Device from = await Device.create(
+      'from',
+      root,
+      songs: <Song>[song('a', 'Kalush', 'Stefania', lyrics: 'mamo')],
+      sessions: <PracticeSession>[session('p', 'a')],
+      history: UsageHistory(
+        songsOpened: <UsageTime>[UsageTime(id: 'a', at: DateTime(2026, 12))],
+        coversPlayed: <UsageTime>[UsageTime(id: 'c', at: DateTime(2026, 12, 2))],
+      ),
+    );
+    from.recordings.add('c', 'a', enhanced: true);
+    final Device to = await Device.create('to', root);
+    await from.exportTo(to, withTakes: true);
 
-    final ImportSummary summary = await apply(repository, const <int, ImportChoice>{});
+    final List<SyncChange> changes = await to.open();
+    expect(changes.map((SyncChange c) => (c.subject, c.direction, c.chosenFirst)), <(SyncSubject, SyncDirection, bool)>[
+      (SyncSubject.song, SyncDirection.toHere, true),
+      (SyncSubject.practice, SyncDirection.toHere, true),
+      (SyncSubject.songsOpened, SyncDirection.toHere, true),
+      (SyncSubject.coversPlayed, SyncDirection.toHere, true),
+    ]);
+    expect(to.songs.songs.value, isEmpty);
 
-    expect((summary.added, summary.replaced, summary.skipped), (1, 0, 3));
-    expect(songs.songs.value.firstWhere((Song s) => s.id == 's1').lyrics, 'old words');
+    final SyncSummary summary = await to.apply(changes);
+
+    expect((summary.songsReceived, summary.coversReceived, summary.sessionsReceived), (1, 1, 1));
+    expect(to.lyricsOf('Stefania'), 'mamo');
+    final Recording take = to.recordings.recordings.value.single;
+    expect((take.id, take.songId), ('c', 'new-1'));
+    expect(File(take.rawPath).readAsBytesSync(), <int>[1, 2, 3]);
+    expect(File(take.enhancedPath!).readAsBytesSync(), <int>[4, 5]);
+    expect(to.practice.sessions.value.single.songId, 'new-1');
+    expect(to.history.history.value.songOpenedAt('new-1'), DateTime(2026, 12));
+    expect(to.history.history.value.coverPlayedAt('c'), DateTime(2026, 12, 2));
+
+    // The same file has nothing more to offer, and the device it came from was not touched.
+    expect(await to.open(), isEmpty);
+    expect(File(from.recordings.recordings.value.single.rawPath).existsSync(), isTrue);
   });
 
-  test('a cancelled import adds nothing and cannot be applied after', () async {
-    final FakeSongs songs = FakeSongs(library());
-    final BackupRepositoryImpl repository = repositoryOf(songs, FakeRecordings(), jsonFile(file));
-    await open(repository);
+  test('only what is ticked is taken; replacing and deleting are offered unticked', () async {
+    final Device from = await Device.create(
+      'from',
+      root,
+      songs: <Song>[
+        song('a1', 'A', 'Edited', lyrics: 'file words'),
+        song('a2', 'B', 'New'),
+        song('a3', 'C', 'Also new'),
+        song('a4', 'D', 'Gone there'),
+      ],
+    );
+    await from.tombstones.putSong(const SyncSongKeyModel(author: 'D', name: 'Gone there'));
+    from.songs.songs.value = from.songs.songs.value.take(3).toList();
+    final Device to = await Device.create(
+      'to',
+      root,
+      songs: <Song>[
+        song('b1', 'a ', 'EDITED', lyrics: 'my words'),
+        song('b4', 'D', 'Gone there'),
+        song('b5', 'E', 'Only here'),
+      ],
+    );
+    await from.exportTo(to, withTakes: false);
 
-    await repository.cancelImport();
+    final List<SyncChange> changes = await to.open();
+    expect(changes.every((SyncChange c) => c.direction == SyncDirection.toHere), isTrue);
+    expect(changes.map((SyncChange c) => (c.kind, c.chosenFirst)), <(SyncChangeKind, bool)>[
+      (SyncChangeKind.update, false),
+      (SyncChangeKind.add, true),
+      (SyncChangeKind.add, true),
+      (SyncChangeKind.delete, false),
+    ]);
 
-    expect(await repository.applyImport(const <ImportDecision>[]), isA<FailureResult<ImportSummary, BackupFailure>>());
-    expect(songs.songs.value, hasLength(4));
+    await to.apply(<SyncChange>[changes[1]]);
+    expect(to.songs.songs.value.map((Song s) => s.name), <String>['EDITED', 'Gone there', 'Only here', 'New']);
+    expect(to.lyricsOf('EDITED'), 'my words');
+
+    final List<SyncChange> rest = await to.open();
+    final SyncSummary summary = await to.apply(rest.where((SyncChange c) => c.kind != SyncChangeKind.add));
+    expect((summary.songsReceived, summary.updatedHere, summary.deletedHere), (0, 1, 1));
+    expect(to.lyricsOf('Edited'), 'file words');
+    expect(to.songs.songs.value.map((Song s) => s.name), <String>['Edited', 'Only here', 'New']);
   });
 
-  test('a replaced song gets only the takes it does not have yet', () async {
-    final Directory dir = await Directory.systemTemp.createTemp('import_test_');
-    addTearDown(() => dir.delete(recursive: true));
-    final DateTime old = DateTime(2026, 11, 1, 10);
-    final DateTime fresh = DateTime(2026, 11, 2, 10);
-    final File raw = File('${dir.path}/raw.wav')..writeAsBytesSync(<int>[1, 2, 3]);
-    Map<String, dynamic> recordingJson(String name, DateTime at) => <String, dynamic>{
-      'songId': 'b1',
-      'recordedAt': at.toIso8601String(),
-      'durationSeconds': 30,
-      'keptFromSeconds': 0,
-      'keptToSeconds': null,
-      'rawFile': 'recordings/$name.wav',
-      'enhancedFile': null,
-    };
-    final String zip = '${dir.path}/backup.zip';
+  test('what was deleted here comes back from a backup, ticked at first', () async {
+    final Device from = await Device.create('from', root, songs: <Song>[song('a', 'A', 'Lost')]);
+    final Device to = await Device.create('to', root);
+    await to.tombstones.putSong(const SyncSongKeyModel(author: 'A', name: 'Lost'));
+    await from.exportTo(to, withTakes: false);
+
+    final List<SyncChange> changes = await to.open();
+    expect((changes.single.restores, changes.single.chosenFirst), (true, true));
+    await to.apply(changes.where(ticked));
+
+    expect(to.songs.songs.value.single.name, 'Lost');
+    expect(to.tombstones.deletedSongs(), isEmpty);
+  });
+
+  test('a backup of version 1.3.0 opens; a take that is already here is not offered again', () async {
+    final DateTime old = DateTime(2026, 11, 12, 9);
+    final File raw = File('${root.path}/raw.wav')..writeAsBytesSync(<int>[7]);
+    final String zip = '${root.path}/backup.zip';
     await BackupArchiveDataSource().writeZip(
       path: zip,
-      json: backupJson(
-        <Map<String, dynamic>>[backupSong('b1', 'The Beatles', 'Blackbird', 'new words')],
-        recordings: <Map<String, dynamic>>[recordingJson('old', old), recordingJson('fresh', fresh)],
+      json: oldBackup(
+        recordings: <Map<String, dynamic>>[
+          oldRecording('old', old),
+          oldRecording('fresh', DateTime(2026, 11, 13)),
+          oldRecording('lost', DateTime(2026, 11, 14)),
+        ],
       ),
-      files: <String, String>{'recordings/old.wav': raw.path, 'recordings/fresh.wav': raw.path},
+      files: <String, String>{'recordings/old_raw.wav': raw.path, 'recordings/fresh_raw.wav': raw.path},
     );
-    final FakeSongs songs = FakeSongs(library());
-    final FakeRecordings recordings = FakeRecordings();
-    recordings.recordings.value = <Recording>[take('mine', 's1', old)];
-    final BackupRepositoryImpl repository = repositoryOf(
-      songs,
-      recordings,
-      PickedBackupFile(name: 'backup.zip', path: zip, bytes: null),
-    );
-    await open(repository, includeRecordings: true);
+    final Device to = await Device.create('to', root, songs: <Song>[song('s', 'the beatles', 'blackbird')]);
+    to.recordings.add('mine', 's', enhanced: false); // the take `old`, imported by an older version under a new id
+    to.picker.file = PickedBackupFile(name: 'backup.zip', path: zip, bytes: null);
 
-    await apply(repository, const <int, ImportChoice>{0: ImportChoice.replace});
+    final List<SyncChange> changes = await to.open();
+    expect(changes.map((SyncChange c) => (c.subject, c.kind)), <(SyncSubject, SyncChangeKind)>[
+      (SyncSubject.song, SyncChangeKind.update),
+      (SyncSubject.song, SyncChangeKind.add),
+      (SyncSubject.cover, SyncChangeKind.add),
+    ]);
+    await to.apply(changes);
 
-    expect(recordings.recordings.value.map((Recording r) => (r.songId, r.recordedAt)), <(String, DateTime)>[
-      ('s1', old),
-      ('s1', fresh),
+    expect(to.lyricsOf('Blackbird'), 'new words');
+    expect(to.recordings.recordings.value.map((Recording r) => (r.id, r.songId)), <(String, String)>[
+      ('mine', 's'),
+      ('fresh', 's'),
     ]);
   });
+
+  test('a JSON kept once more as a text opens', () async {
+    final Device to = await Device.create('to', root);
+    to.pickText(jsonEncode(oldBackup()));
+    expect(await to.open(), hasLength(2));
+  });
+
+  test('a file that is not a backup, and one whose take leads out of the folder, are refused', () async {
+    final Device to = await Device.create('to', root);
+    for (final String text in <String>[
+      'not json',
+      '{"songs": 5}',
+      '[1, 2]',
+      oldBackup(recordings: <Map<String, dynamic>>[oldRecording('../../secret', DateTime(2026))]),
+    ]) {
+      to.pickText(text);
+      final Result<ImportReview?, BackupFailure> result = await to.backup.openImport();
+      expect((result as FailureResult<ImportReview?, BackupFailure>).failure, BackupFailure.notABackup, reason: text);
+    }
+  });
+
+  test('a cancelled import takes nothing and cannot be applied after', () async {
+    final Device to = await Device.create('to', root);
+    to.pickText(oldBackup());
+    final List<SyncChange> changes = await to.open();
+    await to.backup.cancelImport();
+
+    expect((await to.backup.applyImport(<String>{changes.first.id})).isFailure, isTrue);
+    expect(to.songs.songs.value, isEmpty);
+  });
+
+  test('the songbook PDF is saved in the picked folder; an empty library has none', () async {
+    final Device empty = await Device.create('empty', root);
+    expect(
+      await empty.backup.exportSongbook(labels: _labels, pickerTitle: ''),
+      isA<FailureResult<void, BackupFailure>>().having(
+        (FailureResult<void, BackupFailure> result) => result.failure,
+        'failure',
+        BackupFailure.noSongs,
+      ),
+    );
+    final Device device = await Device.create(
+      'book',
+      root,
+      songs: <Song>[
+        song('a', 'Kalush', 'Stefania', lyrics: 'Am   C\nмамо'),
+        song('b', 'Okean Elzy', 'Obijmy'),
+      ],
+    );
+    expect(
+      await device.backup.exportSongbook(labels: _labels, pickerTitle: ''),
+      isA<SuccessResult<void, BackupFailure>>(),
+    );
+    final List<File> saved = Directory(device.picker.folder).listSync().whereType<File>().toList();
+    expect(saved, hasLength(1));
+    expect(saved.single.path, matches(RegExp(r'hitwave_cover_songbook_\d{4}-\d{2}-\d{2}\.pdf$')));
+    expect(ascii.decode(saved.single.readAsBytesSync().sublist(0, 5)), '%PDF-');
+  });
 }
+
+const SongbookLabels _labels = SongbookLabels(title: 'Songbook', contents: 'Contents', subtitle: 'Songs: 2');

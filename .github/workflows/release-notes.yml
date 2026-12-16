@@ -1,0 +1,24 @@
+# Keeps the notes of the GitHub releases equal to CHANGELOG.md: a correction of an old section reaches its release once
+# it is on develop. Run it by hand ("Run workflow") after adding a file to a release, such as the macOS build, so that
+# the file gets its download link.
+name: Release notes
+
+on:
+  push:
+    branches: [develop]
+    paths: [CHANGELOG.md, tool/release_notes.sh, tool/publish_release_notes.sh]
+  workflow_dispatch:
+
+concurrency:
+  group: release-notes
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: tool/publish_release_notes.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

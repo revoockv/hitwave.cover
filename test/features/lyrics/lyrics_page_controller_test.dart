@@ -4,21 +4,21 @@ import 'package:hitwave.cover/features/lyrics/presentation/controllers/lyrics_pa
 
 void main() {
   test('starts at the speed saved with the song', () {
-    final LyricsPageController lyricsPageController = LyricsPageController(lyrics: 'la', initialSpeed: 0.8);
+    final LyricsPageController lyricsPageController = LyricsPageController(lyrics: 'la', initialSpeed: 8);
     addTearDown(lyricsPageController.dispose);
 
-    expect(lyricsPageController.speedController.value, 0.8);
+    expect(lyricsPageController.speedController.value, 8);
   });
 
   test('only a changed speed may be saved', () {
-    final LyricsPageController lyricsPageController = LyricsPageController(lyrics: 'la', initialSpeed: 0.5);
+    final LyricsPageController lyricsPageController = LyricsPageController(lyrics: 'la', initialSpeed: 5);
     addTearDown(lyricsPageController.dispose);
 
-    expect(lyricsPageController.canSaveSpeed(0.5), isFalse);
-    expect(lyricsPageController.canSaveSpeed(0.7), isTrue);
+    expect(lyricsPageController.canSaveSpeed(5), isFalse);
+    expect(lyricsPageController.canSaveSpeed(7), isTrue);
 
-    lyricsPageController.markSpeedSaved(0.7);
-    expect(lyricsPageController.canSaveSpeed(0.7), isFalse);
+    lyricsPageController.markSpeedSaved(7);
+    expect(lyricsPageController.canSaveSpeed(7), isFalse);
   });
 
   test('no second speed save while one runs', () {
@@ -27,7 +27,7 @@ void main() {
 
     lyricsPageController.speedSavingStateController.value = ResultState.loading;
 
-    expect(lyricsPageController.canSaveSpeed(0.9), isFalse);
+    expect(lyricsPageController.canSaveSpeed(9), isFalse);
   });
 
   test('starts at the space saved with the song, or the default', () {
