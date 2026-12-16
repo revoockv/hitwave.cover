@@ -100,6 +100,8 @@ class Translations$backup$en {
 
 	/// en: 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.'
 	String get shareQuestion => 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.';
+
+	late final Translations$backup$songbook$en songbook = Translations$backup$songbook$en.internal(_root);
 }
 
 // Path: common
@@ -879,17 +881,53 @@ class Translations$backup$failure$en {
 
 	// Translations
 
+	/// en: 'Could not make the songbook'
+	String get exportSongbook => 'Could not make the songbook';
+
 	/// en: 'Could not export the songs'
 	String get exportSongs => 'Could not export the songs';
 
 	/// en: 'Could not import the songs'
 	String get importSongs => 'Could not import the songs';
 
+	/// en: 'There are no songs for a songbook yet'
+	String get noSongs => 'There are no songs for a songbook yet';
+
 	/// en: 'This file is not a backup of Hitwave Cover'
 	String get notABackup => 'This file is not a backup of Hitwave Cover';
 
 	/// en: 'Could not share the backup'
 	String get shareBackup => 'Could not share the backup';
+}
+
+// Path: backup.songbook
+class Translations$backup$songbook$en {
+	Translations$backup$songbook$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Songbook (PDF)'
+	String get open => 'Songbook (PDF)';
+
+	/// en: 'Every song with its chords and tabs, each from a new page, after contents that link to them'
+	String get hint => 'Every song with its chords and tabs, each from a new page, after contents that link to them';
+
+	/// en: 'Songbook'
+	String get title => 'Songbook';
+
+	/// en: 'Contents'
+	String get contents => 'Contents';
+
+	/// en: 'Songs: {count} · {date}'
+	String subtitle({required Object count, required Object date}) => 'Songs: ${count} · ${date}';
+
+	/// en: 'The songbook is saved'
+	String get done => 'The songbook is saved';
+
+	/// en: 'Choose a folder for the songbook'
+	String get dialogTitle => 'Choose a folder for the songbook';
 }
 
 // Path: history.failure
@@ -1671,8 +1709,10 @@ extension on Translations {
 		return switch (path) {
 			'appTitle' => 'Hitwave Cover',
 			'backup.exportDialogTitle' => 'Choose a folder for the export',
+			'backup.failure.exportSongbook' => 'Could not make the songbook',
 			'backup.failure.exportSongs' => 'Could not export the songs',
 			'backup.failure.importSongs' => 'Could not import the songs',
+			'backup.failure.noSongs' => 'There are no songs for a songbook yet',
 			'backup.failure.notABackup' => 'This file is not a backup of Hitwave Cover',
 			'backup.failure.shareBackup' => 'Could not share the backup',
 			'backup.fromFile' => ({required Object file}) => 'From «${file}»',
@@ -1687,6 +1727,13 @@ extension on Translations {
 			'backup.share' => 'Share a backup',
 			'backup.shareHint' => 'Save it to Google Drive or send it to another app',
 			'backup.shareQuestion' => 'The songs, practice and history will be shared as a file you can save to Google Drive or open on another device. Takes come only in a ZIP archive.',
+			'backup.songbook.open' => 'Songbook (PDF)',
+			'backup.songbook.hint' => 'Every song with its chords and tabs, each from a new page, after contents that link to them',
+			'backup.songbook.title' => 'Songbook',
+			'backup.songbook.contents' => 'Contents',
+			'backup.songbook.subtitle' => ({required Object count, required Object date}) => 'Songs: ${count} · ${date}',
+			'backup.songbook.done' => 'The songbook is saved',
+			'backup.songbook.dialogTitle' => 'Choose a folder for the songbook',
 			'common.cancel' => 'Cancel',
 			'common.clear' => 'Clear',
 			'common.delete' => 'Delete',

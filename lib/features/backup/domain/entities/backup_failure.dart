@@ -11,4 +11,10 @@ enum BackupFailure {
 
   /// The backup could not be shared.
   shareBackup,
+
+  /// The songbook could not be made or saved.
+  exportSongbook,
+
+  /// There are no songs to put in the songbook.
+  noSongs,
 }

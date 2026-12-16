@@ -13,7 +13,9 @@ void main() {
 
   Future<void> show(WidgetTester tester, StorageUsage usage) => tester.pumpWidget(
     MaterialApp(
-      home: Scaffold(body: StorageUsageWidget(usage: usage, texts: texts)),
+      home: Scaffold(
+        body: StorageUsageWidget(usage: usage, texts: texts),
+      ),
     ),
   );
 

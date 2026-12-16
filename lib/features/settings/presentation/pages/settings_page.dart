@@ -122,6 +122,13 @@ final class SettingsPage extends WatchingWidget {
             enabled: !isBackupRunning,
             onTap: () => _onExportPressed(context),
           ),
+          ListTile(
+            leading: const Icon(Icons.picture_as_pdf_outlined),
+            title: Text(t.backup.songbook.open),
+            subtitle: Text(t.backup.songbook.hint),
+            enabled: !isBackupRunning,
+            onTap: () => _onSongbookPressed(context),
+          ),
           if (!kIsWeb)
             ListTile(
               leading: const Icon(Icons.ios_share),
@@ -176,6 +183,20 @@ final class SettingsPage extends WatchingWidget {
     _showMessage(
       ScaffoldMessenger.of(context),
       result.when(success: (void _) => t.song.exportDone, failure: (BackupFailure failure) => failure.text(t)),
+    );
+  }
+
+  /// Makes the PDF songbook of every song and saves it where the user picks.
+  Future<void> _onSongbookPressed(BuildContext context) async {
+    final Translations t = context.t;
+    final Result<void, BackupFailure> result = await exportSongbookUseCase(
+      labels: t.songbookLabels(songCount: watchListOfSongsUseCase().value.length, date: DateTime.now()),
+      pickerTitle: t.backup.songbook.dialogTitle,
+    );
+    if (!context.mounted) return;
+    _showMessage(
+      ScaffoldMessenger.of(context),
+      result.when(success: (void _) => t.backup.songbook.done, failure: (BackupFailure failure) => failure.text(t)),
     );
   }
 

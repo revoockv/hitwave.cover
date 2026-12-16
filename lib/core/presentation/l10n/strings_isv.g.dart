@@ -74,6 +74,7 @@ class _Translations$backup$isv extends Translations$backup$en {
 	@override String get share => 'Подєлити резервну копију';
 	@override String get shareHint => 'Схраните ју в Google Drive или пошлите в другу апликацију';
 	@override String get shareQuestion => 'Пєсње, тренингы и хисторија будут подєљене како фајл, кторы можете схранити в Google Drive или отворити на другом устројству. Записы идут само в ZIP-архиву.';
+	@override late final _Translations$backup$songbook$isv songbook = _Translations$backup$songbook$isv._(_root);
 }
 
 // Path: common
@@ -449,10 +450,28 @@ class _Translations$backup$failure$isv extends Translations$backup$failure$en {
 	final TranslationsIsv _root; // ignore: unused_field
 
 	// Translations
+	@override String get exportSongbook => 'Не удало се направити пєснарник';
 	@override String get exportSongs => 'Не удало се експортовати пєсње';
 	@override String get importSongs => 'Не удало се импортовати пєсње';
+	@override String get noSongs => 'Још нема пєсњ за пєснарник';
 	@override String get notABackup => 'Тој фајл не јест резервна копија Hitwave Cover';
 	@override String get shareBackup => 'Не удало се подєлити резервну копију';
+}
+
+// Path: backup.songbook
+class _Translations$backup$songbook$isv extends Translations$backup$songbook$en {
+	_Translations$backup$songbook$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get open => 'Пєснарник (PDF)';
+	@override String get hint => 'Вси пєсње с акордами и табами, кажда од нове страницы, и садржанје со связами к њим';
+	@override String get title => 'Пєснарник';
+	@override String get contents => 'Садржанје';
+	@override String subtitle({required Object count, required Object date}) => 'Пєсње: ${count} · ${date}';
+	@override String get done => 'Пєснарник сохранены';
+	@override String get dialogTitle => 'Изберите папку за пєснарник';
 }
 
 // Path: history.failure
@@ -874,8 +893,10 @@ extension on TranslationsIsv {
 		return switch (path) {
 			'appTitle' => 'Hitwave Cover',
 			'backup.exportDialogTitle' => 'Изберите папку за експорт',
+			'backup.failure.exportSongbook' => 'Не удало се направити пєснарник',
 			'backup.failure.exportSongs' => 'Не удало се експортовати пєсње',
 			'backup.failure.importSongs' => 'Не удало се импортовати пєсње',
+			'backup.failure.noSongs' => 'Још нема пєсњ за пєснарник',
 			'backup.failure.notABackup' => 'Тој фајл не јест резервна копија Hitwave Cover',
 			'backup.failure.shareBackup' => 'Не удало се подєлити резервну копију',
 			'backup.fromFile' => ({required Object file}) => 'Из «${file}»',
@@ -890,6 +911,13 @@ extension on TranslationsIsv {
 			'backup.share' => 'Подєлити резервну копију',
 			'backup.shareHint' => 'Схраните ју в Google Drive или пошлите в другу апликацију',
 			'backup.shareQuestion' => 'Пєсње, тренингы и хисторија будут подєљене како фајл, кторы можете схранити в Google Drive или отворити на другом устројству. Записы идут само в ZIP-архиву.',
+			'backup.songbook.open' => 'Пєснарник (PDF)',
+			'backup.songbook.hint' => 'Вси пєсње с акордами и табами, кажда од нове страницы, и садржанје со связами к њим',
+			'backup.songbook.title' => 'Пєснарник',
+			'backup.songbook.contents' => 'Садржанје',
+			'backup.songbook.subtitle' => ({required Object count, required Object date}) => 'Пєсње: ${count} · ${date}',
+			'backup.songbook.done' => 'Пєснарник сохранены',
+			'backup.songbook.dialogTitle' => 'Изберите папку за пєснарник',
 			'common.cancel' => 'Ануловати',
 			'common.clear' => 'Очистити',
 			'common.delete' => 'Одстранити',

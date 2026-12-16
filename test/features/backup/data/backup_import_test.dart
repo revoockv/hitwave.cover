@@ -8,9 +8,11 @@ import 'package:hitwave.cover/core/data/data_sources/system_files_data_source.da
 import 'package:hitwave.cover/core/domain/entities/result.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_archive_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/data_sources/backup_data_source.dart';
+import 'package:hitwave.cover/features/backup/data/data_sources/songbook_pdf_data_source.dart';
 import 'package:hitwave.cover/features/backup/data/repositories/backup_repository_impl.dart';
 import 'package:hitwave.cover/features/backup/domain/entities/backup_failure.dart';
 import 'package:hitwave.cover/features/backup/domain/entities/import_review.dart';
+import 'package:hitwave.cover/features/backup/domain/entities/songbook_labels.dart';
 import 'package:hitwave.cover/features/history/domain/entities/usage_history.dart';
 import 'package:hitwave.cover/features/practice/domain/entities/practice_session.dart';
 import 'package:hitwave.cover/features/recordings/domain/entities/recording.dart';
@@ -92,6 +94,8 @@ final class Device {
       dataSource: picker,
       archive: BackupArchiveDataSource(),
       system: SystemFilesDataSource(),
+      songs: fakeSongs,
+      songbook: const SongbookPdfDataSource(),
       logger: logger,
     );
     return Device._(fakeSongs, recordings, practice, fakeHistory, tombstones, picker, backup);
@@ -156,6 +160,8 @@ Map<String, dynamic> oldRecording(String id, DateTime at) => <String, dynamic>{
 };
 
 void main() {
+  // The songbook reads its fonts from the assets.
+  TestWidgetsFlutterBinding.ensureInitialized();
   late Directory root;
 
   setUp(() async {
@@ -330,4 +336,34 @@ void main() {
     expect((await to.backup.applyImport(<String>{changes.first.id})).isFailure, isTrue);
     expect(to.songs.songs.value, isEmpty);
   });
+
+  test('the songbook PDF is saved in the picked folder; an empty library has none', () async {
+    final Device empty = await Device.create('empty', root);
+    expect(
+      await empty.backup.exportSongbook(labels: _labels, pickerTitle: ''),
+      isA<FailureResult<void, BackupFailure>>().having(
+        (FailureResult<void, BackupFailure> result) => result.failure,
+        'failure',
+        BackupFailure.noSongs,
+      ),
+    );
+    final Device device = await Device.create(
+      'book',
+      root,
+      songs: <Song>[
+        song('a', 'Kalush', 'Stefania', lyrics: 'Am   C\nмамо'),
+        song('b', 'Okean Elzy', 'Obijmy'),
+      ],
+    );
+    expect(
+      await device.backup.exportSongbook(labels: _labels, pickerTitle: ''),
+      isA<SuccessResult<void, BackupFailure>>(),
+    );
+    final List<File> saved = Directory(device.picker.folder).listSync().whereType<File>().toList();
+    expect(saved, hasLength(1));
+    expect(saved.single.path, matches(RegExp(r'hitwave_cover_songbook_\d{4}-\d{2}-\d{2}\.pdf$')));
+    expect(ascii.decode(saved.single.readAsBytesSync().sublist(0, 5)), '%PDF-');
+  });
 }
+
+const SongbookLabels _labels = SongbookLabels(title: 'Songbook', contents: 'Contents', subtitle: 'Songs: 2');
