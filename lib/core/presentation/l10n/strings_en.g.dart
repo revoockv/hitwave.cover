@@ -694,6 +694,8 @@ class Translations$sync$en {
 	/// en: 'or paste the code from another device'
 	String get orPaste => 'or paste the code from another device';
 
+	late final Translations$sync$peer$en peer = Translations$sync$peer$en.internal(_root);
+
 	/// en: '{device}: {step}'
 	String peerStep({required Object device, required Object step}) => '${device}: ${step}';
 
@@ -767,6 +769,9 @@ class Translations$sync$en {
 
 	/// en: 'Waiting for the other device to scan the code…'
 	String get waiting => 'Waiting for the other device to scan the code…';
+
+	/// en: 'This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.'
+	String get webCantConnect => 'This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.';
 
 	/// en: 'with covers: {n}'
 	String withCovers({required Object n}) => 'with covers: ${n}';
@@ -1214,29 +1219,20 @@ class Translations$sync$codes$en {
 
 	// Translations
 
-	/// en: 'One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.'
-	String get message => 'One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.';
-
 	/// en: 'Everything from the other device is already here'
 	String get nothingNew => 'Everything from the other device is already here';
 
 	/// en: 'Read {percent}%. Keep the camera on the codes.'
 	String progress({required Object percent}) => 'Read ${percent}%. Keep the camera on the codes.';
 
-	/// en: 'Read the codes'
-	String get receive => 'Read the codes';
-
-	/// en: 'On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.'
-	String get receiveHint => 'On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.';
+	/// en: 'Point the camera at the QR code on the other device so that the whole code is visible.'
+	String get receiveHint => 'Point the camera at the QR code on the other device so that the whole code is visible.';
 
 	/// en: 'Show the codes'
 	String get send => 'Show the codes';
 
-	/// en: 'On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s.'
-	String sendHint({required Object n}) => 'On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.';
-
-	/// en: 'With the web version, or without Wi‑Fi'
-	String get title => 'With the web version, or without Wi‑Fi';
+	/// en: 'On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about {n} s.'
+	String sendHint({required Object n}) => 'On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.';
 }
 
 // Path: sync.difference
@@ -1294,6 +1290,30 @@ class Translations$sync$failure$en {
 
 	/// en: 'There is too much data for QR codes. Use Export and Import.'
 	String get tooBigForCodes => 'There is too much data for QR codes. Use Export and Import.';
+}
+
+// Path: sync.peer
+class Translations$sync$peer$en {
+	Translations$sync$peer$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'What is the other device?'
+	String get title => 'What is the other device?';
+
+	/// en: 'The app on the same Wi‑Fi'
+	String get app => 'The app on the same Wi‑Fi';
+
+	/// en: 'Android or a computer. Everything goes, covers too.'
+	String get appHint => 'Android or a computer. Everything goes, covers too.';
+
+	/// en: 'The web version, or no Wi‑Fi'
+	String get codes => 'The web version, or no Wi‑Fi';
+
+	/// en: 'An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay.'
+	String get codesHint => 'An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay.';
 }
 
 // Path: sync.step
@@ -1963,14 +1983,11 @@ extension on Translations {
 			'sync.badge.delete' => 'Delete',
 			'sync.badge.update' => 'Change',
 			'sync.codeCopied' => 'Code copied',
-			'sync.codes.message' => 'One device shows changing QR codes, the other reads them with its camera and lets you choose what to take. This carries songs, practice and history; to move covers, use Export and Import.',
 			'sync.codes.nothingNew' => 'Everything from the other device is already here',
 			'sync.codes.progress' => ({required Object percent}) => 'Read ${percent}%. Keep the camera on the codes.',
-			'sync.codes.receive' => 'Read the codes',
-			'sync.codes.receiveHint' => 'On the other device open “Sync” → “Show the codes” and point the camera at them so that the whole code is visible.',
+			'sync.codes.receiveHint' => 'Point the camera at the QR code on the other device so that the whole code is visible.',
 			'sync.codes.send' => 'Show the codes',
-			'sync.codes.sendHint' => ({required Object n}) => 'On the other device open “Sync” → “Read the codes” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.',
-			'sync.codes.title' => 'With the web version, or without Wi‑Fi',
+			'sync.codes.sendHint' => ({required Object n}) => 'On the other device open “Sync” → “Scan QR code” and point its camera here. Keep this page open until it says that everything is read. Once through takes about ${n} s.',
 			'sync.connect' => 'Connect',
 			'sync.copyCode' => 'Copy code',
 			'sync.coverTitle' => ({required Object song, required Object date}) => 'Cover of “${song}” from ${date}',
@@ -1998,6 +2015,11 @@ extension on Translations {
 			'sync.hideList' => 'Hide the list',
 			'sync.intro' => 'Move songs, covers, practice and history between devices. Before anything changes, you see every change for both devices, additions and deletions, and tick the ones to make.',
 			'sync.orPaste' => 'or paste the code from another device',
+			'sync.peer.title' => 'What is the other device?',
+			'sync.peer.app' => 'The app on the same Wi‑Fi',
+			'sync.peer.appHint' => 'Android or a computer. Everything goes, covers too.',
+			'sync.peer.codes' => 'The web version, or no Wi‑Fi',
+			'sync.peer.codesHint' => 'An iPhone, a browser, or a device on another network. Songs, practice and history go; covers stay.',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} stopped syncing: ${reason}',
 			'sync.qrHint' => 'On the other device open “Sync” → “Scan QR code”. Both devices must be on the same Wi‑Fi network.',
@@ -2030,6 +2052,7 @@ extension on Translations {
 			'sync.updateThere' => ({required Object device, required Object list}) => '«${device}» takes the ${list} of this device',
 			'sync.updatedCount' => ({required Object n}) => 'updated: ${n}',
 			'sync.waiting' => 'Waiting for the other device to scan the code…',
+			'sync.webCantConnect' => 'This code is for sync over Wi‑Fi, which the web version cannot do. On the other device, choose “The web version, or no Wi‑Fi”.',
 			'sync.withCovers' => ({required Object n}) => 'with covers: ${n}',
 			'tuner.title' => 'Tuner',
 			'tuner.open' => 'Tune the instrument',

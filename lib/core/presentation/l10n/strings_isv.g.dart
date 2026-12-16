@@ -359,6 +359,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String get hideList => 'Скрыти список';
 	@override String get intro => 'Прєнесите пєсње, каверы, тренингы и хисторију међу устројствами. Прєд каждоју измєноју видите все измєны за оба устројства, додавања и одстрањења, и означајете те, кторе трєба внести.';
 	@override String get orPaste => 'или вставите код из другого устројства';
+	@override late final _Translations$sync$peer$isv peer = _Translations$sync$peer$isv._(_root);
 	@override String peerStep({required Object device, required Object step}) => '${device}: ${step}';
 	@override String peerStopped({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}';
 	@override String get qrHint => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.';
@@ -384,6 +385,7 @@ class _Translations$sync$isv extends Translations$sync$en {
 	@override String updateThere({required Object device, required Object list}) => '«${device}» бере ${list} из того устројства';
 	@override String updatedCount({required Object n}) => 'обновјено: ${n}';
 	@override String get waiting => 'Чекајемо, доколє друго устројство сканује код…';
+	@override String get webCantConnect => 'Тој код јест за синхронизацију прєз Wi‑Fi, ктору веб-версија не умєје. На другом устројству изберите «Веб-версија или без Wi‑Fi».';
 	@override String withCovers({required Object n}) => 'с каверами: ${n}';
 }
 
@@ -627,14 +629,11 @@ class _Translations$sync$codes$isv extends Translations$sync$codes$en {
 	final TranslationsIsv _root; // ignore: unused_field
 
 	// Translations
-	@override String get message => 'Једно устројство показује QR-коды, кторе се мєњајут, друго чита их камероју и даваје избрати, что взети. Тако идут пєсње, тренингы и хисторија; каверы прєносите прєз експорт и импорт.';
 	@override String get nothingNew => 'Все из другого устројства уж јест ту';
 	@override String progress({required Object percent}) => 'Прочитано ${percent}%. Држите камеру на кодах.';
-	@override String get receive => 'Читати коды';
-	@override String get receiveHint => 'На другом устројству отворите «Синхронизација» → «Показати коды» и наведите камеру, да был видны цєлы код.';
+	@override String get receiveHint => 'Наведите камеру на QR-код другого устројства, да был видны цєлы код.';
 	@override String get send => 'Показати коды';
-	@override String sendHint({required Object n}) => 'На другом устројству отворите «Синхронизација» → «Читати коды» и наведите камеру сјемо. Не затварајте страницу, доколє оно не каже, же все прочитано. Једен круг траје около ${n} с.';
-	@override String get title => 'С веб-версијеју или без Wi‑Fi';
+	@override String sendHint({required Object n}) => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код» и наведите камеру сјемо. Не затварајте страницу, доколє оно не каже, же все прочитано. Једен круг траје около ${n} с.';
 }
 
 // Path: sync.difference
@@ -666,6 +665,20 @@ class _Translations$sync$failure$isv extends Translations$sync$failure$en {
 	@override String get nothingWaits => 'Нема синхронизације, ктора чека на рєшења';
 	@override String get peerStopped => 'Друго устројство зауставило синхронизацију';
 	@override String get tooBigForCodes => 'Даных јест много за QR-коды. Користајте експорт и импорт.';
+}
+
+// Path: sync.peer
+class _Translations$sync$peer$isv extends Translations$sync$peer$en {
+	_Translations$sync$peer$isv._(TranslationsIsv root) : this._root = root, super.internal(root);
+
+	final TranslationsIsv _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Что јест друго устројство?';
+	@override String get app => 'Апликација в тој самој сєти Wi‑Fi';
+	@override String get appHint => 'Android или компјутер. Иде все, такоже каверы.';
+	@override String get codes => 'Веб-версија или без Wi‑Fi';
+	@override String get codesHint => 'iPhone, прегледач или устројство в другој сєти. Идут пєсње, тренингы и хисторија; каверы остајут.';
 }
 
 // Path: sync.step
@@ -1147,14 +1160,11 @@ extension on TranslationsIsv {
 			'sync.badge.delete' => 'Одстранити',
 			'sync.badge.update' => 'Измєнити',
 			'sync.codeCopied' => 'Код скопированы',
-			'sync.codes.message' => 'Једно устројство показује QR-коды, кторе се мєњајут, друго чита их камероју и даваје избрати, что взети. Тако идут пєсње, тренингы и хисторија; каверы прєносите прєз експорт и импорт.',
 			'sync.codes.nothingNew' => 'Все из другого устројства уж јест ту',
 			'sync.codes.progress' => ({required Object percent}) => 'Прочитано ${percent}%. Држите камеру на кодах.',
-			'sync.codes.receive' => 'Читати коды',
-			'sync.codes.receiveHint' => 'На другом устројству отворите «Синхронизација» → «Показати коды» и наведите камеру, да был видны цєлы код.',
+			'sync.codes.receiveHint' => 'Наведите камеру на QR-код другого устројства, да был видны цєлы код.',
 			'sync.codes.send' => 'Показати коды',
-			'sync.codes.sendHint' => ({required Object n}) => 'На другом устројству отворите «Синхронизација» → «Читати коды» и наведите камеру сјемо. Не затварајте страницу, доколє оно не каже, же все прочитано. Једен круг траје около ${n} с.',
-			'sync.codes.title' => 'С веб-версијеју или без Wi‑Fi',
+			'sync.codes.sendHint' => ({required Object n}) => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код» и наведите камеру сјемо. Не затварајте страницу, доколє оно не каже, же все прочитано. Једен круг траје около ${n} с.',
 			'sync.connect' => 'Подкључити се',
 			'sync.copyCode' => 'Копировати код',
 			'sync.coverTitle' => ({required Object song, required Object date}) => 'Кавер «${song}» од ${date}',
@@ -1182,6 +1192,11 @@ extension on TranslationsIsv {
 			'sync.hideList' => 'Скрыти список',
 			'sync.intro' => 'Прєнесите пєсње, каверы, тренингы и хисторију међу устројствами. Прєд каждоју измєноју видите все измєны за оба устројства, додавања и одстрањења, и означајете те, кторе трєба внести.',
 			'sync.orPaste' => 'или вставите код из другого устројства',
+			'sync.peer.title' => 'Что јест друго устројство?',
+			'sync.peer.app' => 'Апликација в тој самој сєти Wi‑Fi',
+			'sync.peer.appHint' => 'Android или компјутер. Иде все, такоже каверы.',
+			'sync.peer.codes' => 'Веб-версија или без Wi‑Fi',
+			'sync.peer.codesHint' => 'iPhone, прегледач или устројство в другој сєти. Идут пєсње, тренингы и хисторија; каверы остајут.',
 			'sync.peerStep' => ({required Object device, required Object step}) => '${device}: ${step}',
 			'sync.peerStopped' => ({required Object device, required Object reason}) => '${device} зауставил синхронизацију: ${reason}',
 			'sync.qrHint' => 'На другом устројству отворите «Синхронизација» → «Скановати QR-код». Оба устројства мора быти в једној сєти Wi‑Fi.',
@@ -1214,6 +1229,7 @@ extension on TranslationsIsv {
 			'sync.updateThere' => ({required Object device, required Object list}) => '«${device}» бере ${list} из того устројства',
 			'sync.updatedCount' => ({required Object n}) => 'обновјено: ${n}',
 			'sync.waiting' => 'Чекајемо, доколє друго устројство сканује код…',
+			'sync.webCantConnect' => 'Тој код јест за синхронизацију прєз Wi‑Fi, ктору веб-версија не умєје. На другом устројству изберите «Веб-версија или без Wi‑Fi».',
 			'sync.withCovers' => ({required Object n}) => 'с каверами: ${n}',
 			'tuner.title' => 'Тјунер',
 			'tuner.open' => 'Настројити инструмент',

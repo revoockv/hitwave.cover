@@ -85,6 +85,8 @@ The screenshots are made from demo songs by `integration_test/readme_screenshots
   the app shows the differences and lets you choose what to do on both devices.
 - **Transfer by QR codes** for the web version, or without Wi‑Fi: one device shows changing QR codes, the other reads
   them with its camera and lets you choose what to take. It carries songs, practice and history; covers are too big.
+  There is one pair of buttons for both ways: **Show QR code** asks what the other device is, and **Scan QR code**
+  reads either kind of code.
 - **Backup**: export the songs, practice and history to a file; with the takes, the file is a ZIP archive. An import
   compares the file with the device and lets you choose what to take, like the sync does. It works on every platform,
   so a file also moves everything between the web version and the apps.

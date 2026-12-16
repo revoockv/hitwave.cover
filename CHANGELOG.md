@@ -41,6 +41,8 @@ breaking changes the first one. Write a change under **Unreleased** in the branc
   new page, and the contents at the beginning jump to the songs when tapped. Chords stay over their words and the tabs
   keep their columns; a tab too wide for the page is printed smaller instead of wrapping. Songs in any language print:
   text in other scripts (Chinese, Arabic, Hindi…) is drawn by your device with its own fonts.
+- Sync has one pair of buttons: Show QR code asks whether the other device is the app on the same Wi‑Fi or the web
+  version (or a device without Wi‑Fi) and shows the right code, and Scan QR code reads either kind.
 
 ### Fixes
 
